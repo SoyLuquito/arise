@@ -1,0 +1,290 @@
+// Arise — criação do caçador (primeiro acesso) e tela principal.
+// O caçador vive em hunters/{uid} no Firestore, com o nickname reservado
+// em nicknames/{nicknameLower} na mesma transação (unicidade de verdade).
+// Se o Firestore ainda não estiver ativo, o jogador pode testar em modo
+// local e sincronizar depois — sem perder o personagem criado.
+import { auth, db, friendlyFirestoreError } from "./firebase.js";
+import {
+  APTITUDES, ATTRIBUTES, aptitudeById, baseAttributes,
+  derivedStats, newHunter, validateNickname, xpForNextLevel
+} from "./game-data.js";
+import { onAuthStateChanged, signOut, updateProfile }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { doc, getDoc, runTransaction, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let currentHunter = null;
+let selectedAptitude = "vanguardista";
+let toastTimer;
+
+function showToast(message) {
+  $("toastMessage").textContent = message;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3600);
+}
+function showScreen(id) {
+  ["loadingScreen", "creationScreen", "dashboardScreen"].forEach((screen) =>
+    $(screen).classList.toggle("hidden", screen !== id));
+  window.scrollTo({ top: 0 });
+}
+function localKey(uid) { return `arise_hunter_${uid}`; }
+function loadLocalHunter(uid) {
+  try { return JSON.parse(localStorage.getItem(localKey(uid))); } catch { return null; }
+}
+function saveLocalHunter(hunter) {
+  localStorage.setItem(localKey(hunter.uid), JSON.stringify(hunter));
+}
+
+/* ---------- Criação do caçador ---------- */
+function renderAptitudeGrid() {
+  $("aptitudeGrid").innerHTML = APTITUDES.map((aptitude) => `
+    <button type="button" class="aptitude-card ${aptitude.id === selectedAptitude ? "selected" : ""}"
+      style="--card-accent:${aptitude.color}" data-aptitude="${aptitude.id}"
+      role="radio" aria-checked="${aptitude.id === selectedAptitude}">
+      <span class="aptitude-dot"></span>
+      <strong>${aptitude.name}</strong>
+      <small>${aptitude.title}</small>
+      <p>${aptitude.description}</p>
+      <span class="aptitude-bonus">${Object.entries(aptitude.bonus).map(([key, value]) => {
+        const attr = ATTRIBUTES.find((a) => a.key === key);
+        return `<span>+${value} ${attr.short}</span>`;
+      }).join("")}</span>
+    </button>`).join("");
+  document.querySelectorAll(".aptitude-card").forEach((card) =>
+    card.addEventListener("click", () => {
+      selectedAptitude = card.dataset.aptitude;
+      renderAptitudeGrid();
+      renderCreationPreview();
+    }));
+}
+
+function renderCreationPreview() {
+  const aptitude = aptitudeById(selectedAptitude);
+  const nickname = $("hunterNickname").value.trim();
+  $("creationPreview").style.setProperty("--accent", aptitude.color);
+  $("previewName").textContent = nickname || "Seu nome";
+  $("previewTitle").textContent = `${aptitude.name} · ${aptitude.title}`;
+  const attrs = baseAttributes(selectedAptitude);
+  $("previewStats").innerHTML = ATTRIBUTES.map((attr) => `
+    <span class="preview-stat ${aptitude.bonus[attr.key] ? "boosted" : ""}">
+      ${attr.short}<strong>${attrs[attr.key]}</strong>
+    </span>`).join("");
+}
+
+async function saveHunterToCloud(hunter) {
+  const hunterRef = doc(db, "hunters", hunter.uid);
+  const nicknameRef = doc(db, "nicknames", hunter.nicknameLower);
+  await runTransaction(db, async (transaction) => {
+    const [existingHunter, existingNickname] = await Promise.all([
+      transaction.get(hunterRef),
+      transaction.get(nicknameRef)
+    ]);
+    if (existingHunter.exists()) throw { code: "arise/hunter-exists" };
+    if (existingNickname.exists() && existingNickname.data().uid !== hunter.uid) {
+      throw { code: "arise/nickname-taken" };
+    }
+    transaction.set(nicknameRef, { uid: hunter.uid, nickname: hunter.nickname });
+    transaction.set(hunterRef, {
+      ...hunter,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  });
+}
+
+function creationErrorMessage(error) {
+  if (error?.code === "arise/nickname-taken") {
+    return "Esse nickname já pertence a outro caçador. Escolha outro nome.";
+  }
+  if (error?.code === "arise/hunter-exists") {
+    return "Sua conta já tem um caçador. Recarregue a página para entrar.";
+  }
+  return friendlyFirestoreError(error);
+}
+
+async function handleCreateHunter(localOnly = false) {
+  const nickname = $("hunterNickname").value.trim();
+  const errorBox = $("creationError");
+  errorBox.textContent = "";
+  const nicknameError = validateNickname(nickname);
+  if (nicknameError) { errorBox.textContent = nicknameError; $("hunterNickname").focus(); return; }
+
+  const hunter = newHunter({ uid: currentUser.uid, nickname, aptitudeId: selectedAptitude });
+  const button = $("createHunterButton");
+  button.disabled = true;
+  $("createHunterLabel").textContent = "Despertando...";
+
+  try {
+    if (!localOnly) await saveHunterToCloud(hunter);
+    hunter.localOnly = localOnly;
+    if (localOnly) saveLocalHunter(hunter);
+    await updateProfile(currentUser, { displayName: nickname }).catch(() => {});
+    currentHunter = hunter;
+    renderDashboard();
+    showScreen("dashboardScreen");
+    showToast(localOnly
+      ? `[ Despertar concluído em modo local. Bem-vindo, ${nickname}. ]`
+      : `[ Despertar concluído. Bem-vindo ao Sistema, ${nickname}. ]`);
+  } catch (error) {
+    errorBox.textContent = creationErrorMessage(error);
+    // Sem Firestore ativo, ninguém fica travado na tela de criação.
+    if (!localOnly && error?.code !== "arise/nickname-taken") {
+      $("localModeButton").classList.remove("hidden");
+    }
+  } finally {
+    button.disabled = false;
+    $("createHunterLabel").textContent = "Despertar";
+  }
+}
+
+/* ---------- Tela principal ---------- */
+function renderDashboard() {
+  const hunter = currentHunter;
+  const aptitude = aptitudeById(hunter.aptitude);
+  const { hpMax, manaMax, energyMax } = derivedStats(hunter);
+  const xpNext = xpForNextLevel(hunter.level);
+  const pct = (value, max) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
+
+  document.documentElement.style.setProperty("--accent", aptitude.color);
+  $("characterCard").style.setProperty("--accent", aptitude.color);
+  $("rankBadge").textContent = hunter.rank;
+  $("hunterKicker").textContent = `[ Caçador Rank ${hunter.rank} ]`;
+  $("hunterName").textContent = hunter.nickname;
+  $("hunterTitle").textContent = `${aptitude.name} · ${aptitude.title}`;
+  $("levelChip").textContent = `Nv. ${hunter.level}`;
+  $("xpFill").style.width = pct(hunter.xp, xpNext);
+  $("xpText").textContent = `${hunter.xp} / ${xpNext} XP`;
+  $("hpFill").style.width = pct(hunter.hp, hpMax);
+  $("hpText").textContent = `${hunter.hp}/${hpMax}`;
+  $("manaFill").style.width = pct(hunter.mana, manaMax);
+  $("manaText").textContent = `${hunter.mana}/${manaMax}`;
+  $("energyFill").style.width = pct(hunter.energy, energyMax);
+  $("energyText").textContent = `${hunter.energy}/${energyMax}`;
+  $("goldValue").textContent = hunter.gold;
+  $("crystalValue").textContent = hunter.crystals;
+  $("localBanner").classList.toggle("hidden", !hunter.localOnly);
+
+  $("attributeGrid").innerHTML = ATTRIBUTES.map((attr) => `
+    <div class="attribute-tile ${aptitude.bonus[attr.key] ? "boosted" : ""}" title="${attr.label}">
+      <small>${attr.short}</small>
+      <strong>${hunter.attributes[attr.key] ?? 1}</strong>
+    </div>`).join("");
+
+  const weapon = (hunter.inventory || []).find((item) => item.type === "arma");
+  $("weaponRow").innerHTML = weapon ? `
+    <span class="item-icon"><svg viewBox="0 0 24 24"><path d="M4 20 15.5 8.5M14 4l6 6-8.5 2L9 9.5 14 4Zm-8.5 12.5L4 20l3.5-1.5"/></svg></span>
+    <span><strong>${weapon.name}</strong><small>Arma · dano ${weapon.damage}${weapon.equipped ? " · equipada" : " · no inventário"}</small></span>
+    <span class="rank-chip">RANK ${weapon.rank}</span>` : `
+    <span><strong>Nenhuma arma</strong><small>Visite a loja quando ela abrir.</small></span>`;
+
+  const quests = [
+    { label: "Entrar no Sistema", progress: "[1/1]", done: true },
+    { label: "Despertar como caçador", progress: "[1/1]", done: true },
+    { label: "Completar o primeiro portal", progress: "[0/1]", done: false }
+  ];
+  $("questList").innerHTML = quests.map((quest) => `
+    <li class="quest-item ${quest.done ? "done" : ""}">
+      <span class="quest-check">${quest.done ? "✓" : ""}</span>
+      <span>${quest.label}</span>
+      <span class="quest-progress">${quest.progress}</span>
+    </li>`).join("");
+}
+
+async function handleSync() {
+  const button = $("syncButton");
+  button.disabled = true;
+  button.textContent = "Sincronizando...";
+  try {
+    const { localOnly, ...hunter } = currentHunter;
+    await saveHunterToCloud(hunter);
+    currentHunter.localOnly = false;
+    localStorage.removeItem(localKey(currentHunter.uid));
+    renderDashboard();
+    showToast("[ Caçador sincronizado com a nuvem. ]");
+  } catch (error) {
+    showToast(creationErrorMessage(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Tentar sincronizar";
+  }
+}
+
+/* ---------- Fluxo ---------- */
+async function loadHunter(user) {
+  $("loadingText").textContent = "[ Lendo sua ficha de caçador... ]";
+  try {
+    const snapshot = await getDoc(doc(db, "hunters", user.uid));
+    if (snapshot.exists()) {
+      currentHunter = snapshot.data();
+      localStorage.removeItem(localKey(user.uid));
+      renderDashboard();
+      showScreen("dashboardScreen");
+      return;
+    }
+  } catch (error) {
+    // Firestore indisponível: se já existe um caçador local, entra com ele.
+    const local = loadLocalHunter(user.uid);
+    if (local) {
+      currentHunter = { ...local, localOnly: true };
+      renderDashboard();
+      showScreen("dashboardScreen");
+      showToast(friendlyFirestoreError(error));
+      return;
+    }
+    showToast(friendlyFirestoreError(error));
+  }
+
+  const local = loadLocalHunter(user.uid);
+  if (local) {
+    currentHunter = { ...local, localOnly: true };
+    renderDashboard();
+    showScreen("dashboardScreen");
+    return;
+  }
+
+  // Primeiro acesso: criação do caçador.
+  if (user.displayName) $("hunterNickname").value = user.displayName;
+  renderAptitudeGrid();
+  renderCreationPreview();
+  showScreen("creationScreen");
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.replace("index.html");
+    return;
+  }
+  currentUser = user;
+  loadHunter(user);
+});
+
+$("hunterNickname").addEventListener("input", renderCreationPreview);
+$("createHunterButton").addEventListener("click", () => handleCreateHunter(false));
+$("localModeButton").addEventListener("click", () => handleCreateHunter(true));
+$("syncButton").addEventListener("click", handleSync);
+
+async function handleLogout() {
+  await signOut(auth).catch(() => {});
+  window.location.replace("index.html");
+}
+$("logoutButton").addEventListener("click", handleLogout);
+$("creationLogout").addEventListener("click", handleLogout);
+
+document.querySelectorAll("[data-section]").forEach((button) =>
+  button.addEventListener("click", () => {
+    const section = button.dataset.section;
+    if (section === "inicio") {
+      document.querySelectorAll("[data-section]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.section === "inicio"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const names = { portais: "Portais", inventario: "Inventário", arena: "Arena", guilda: "Guilda" };
+    showToast(`[ ${names[section]} ainda está sendo construído pelo Sistema. ]`);
+  }));
+document.querySelectorAll("[data-soon]").forEach((button) =>
+  button.addEventListener("click", () =>
+    showToast(`[ ${button.dataset.soon} ainda está sendo construído pelo Sistema. ]`)));

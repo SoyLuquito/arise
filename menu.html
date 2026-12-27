@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07050e">
+  <meta name="description" content="Arise — sua ficha de caçador.">
+  <title>Arise — Ficha do Caçador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="menu.css">
+  <script type="module" src="menu.js"></script>
+</head>
+<body>
+  <!-- Carregando -->
+  <section class="loading-screen" id="loadingScreen" aria-label="Carregando">
+    <span class="brand brand-loading">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>ARISE</span>
+    </span>
+    <div class="kicker" id="loadingText">[ Conectando ao Sistema... ]</div>
+    <div class="bar bar-xp loading-bar"><i id="loadingFill"></i></div>
+  </section>
+
+  <!-- Criação do caçador (primeiro acesso) -->
+  <main class="creation hidden" id="creationScreen">
+    <header class="creation-head">
+      <span class="brand brand-small">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>ARISE</span>
+      </span>
+      <button class="btn-ghost btn-small" id="creationLogout" type="button">Sair</button>
+    </header>
+
+    <div class="creation-grid">
+      <section class="character-card creation-preview" id="creationPreview" aria-label="Prévia do caçador">
+        <img class="character-art" src="assets/hunter-shadow.webp" alt="" aria-hidden="true">
+        <div class="character-shade"></div>
+        <div class="character-info">
+          <div class="kicker" id="previewKicker">[ Novo despertar ]</div>
+          <h2 class="character-name" id="previewName">Seu nome</h2>
+          <p class="character-title" id="previewTitle">Escolha uma aptidão</p>
+          <div class="preview-stats" id="previewStats"></div>
+        </div>
+      </section>
+
+      <section class="system-window creation-panel" aria-label="Criação do caçador">
+        <div class="panel-content">
+          <div class="kicker">[ Criação do caçador ]</div>
+          <h2 class="creation-title">Quem é você, <span>caçador?</span></h2>
+          <p class="creation-subtitle">Escolha o nome pelo qual o Sistema vai te chamar e a aptidão que define seu estilo de caça.</p>
+
+          <div class="field-group">
+            <label for="hunterNickname">NICKNAME</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a8 8 0 0 0-16 0m8-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+              <input id="hunterNickname" type="text" placeholder="Como será conhecido?" autocomplete="nickname" maxlength="20">
+            </div>
+            <small class="field-hint">Único no Arise — ninguém mais poderá usar esse nome.</small>
+          </div>
+
+          <div class="field-group">
+            <label>APTIDÃO</label>
+            <div class="aptitude-grid" id="aptitudeGrid" role="radiogroup" aria-label="Aptidão"></div>
+          </div>
+
+          <div class="form-error" id="creationError" role="alert" aria-live="polite"></div>
+          <button class="btn-primary creation-submit" id="createHunterButton" type="button">
+            <span id="createHunterLabel">Despertar</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <button class="btn-ghost creation-local hidden" id="localModeButton" type="button">
+            Continuar em modo local (teste, sem salvar na nuvem)
+          </button>
+          <p class="creation-note">Você começa no <strong>Rank E</strong>, nível 1, com 100 de ouro e uma <strong>Faca de Ferro Rank F</strong> no inventário.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Tela principal do caçador -->
+  <main class="dashboard hidden" id="dashboardScreen">
+    <header class="topbar">
+      <span class="brand brand-small">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>ARISE</span>
+      </span>
+      <nav class="topnav" aria-label="Seções do jogo">
+        <button class="topnav-item active" type="button" data-section="inicio">Início</button>
+        <button class="topnav-item" type="button" data-section="portais">Portais</button>
+        <button class="topnav-item" type="button" data-section="inventario">Inventário</button>
+        <button class="topnav-item" type="button" data-section="arena">Arena</button>
+        <button class="topnav-item" type="button" data-section="guilda">Guilda</button>
+      </nav>
+      <div class="resources" aria-label="Recursos">
+        <span class="resource" title="Ouro"><i class="resource-dot dot-gold"></i><strong id="goldValue">0</strong></span>
+        <span class="resource" title="Cristais"><i class="resource-dot dot-crystal"></i><strong id="crystalValue">0</strong></span>
+        <button class="btn-ghost btn-small" id="logoutButton" type="button">Sair</button>
+      </div>
+    </header>
+
+    <div class="local-banner hidden" id="localBanner">
+      <span><strong>Modo local:</strong> este caçador está salvo só neste navegador. Ative o Firestore para salvar na nuvem.</span>
+      <button class="btn-ghost btn-small" id="syncButton" type="button">Tentar sincronizar</button>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Card do personagem: arte grande + círculo do portal -->
+      <section class="character-card" id="characterCard" aria-label="Seu caçador">
+        <img class="character-art" src="assets/hunter-shadow.webp" alt="" aria-hidden="true">
+        <div class="character-shade"></div>
+        <div class="rank-badge" id="rankBadge" title="Rank do caçador">E</div>
+        <div class="character-info">
+          <div class="kicker" id="hunterKicker">[ Caçador Rank E ]</div>
+          <h2 class="character-name" id="hunterName">—</h2>
+          <p class="character-title" id="hunterTitle">—</p>
+          <div class="level-row">
+            <span class="level-chip" id="levelChip">Nv. 1</span>
+            <div class="bar bar-xp level-bar"><i id="xpFill"></i></div>
+            <small id="xpText">0 / 100 XP</small>
+          </div>
+          <div class="vital-list">
+            <div class="vital"><span>HP</span><div class="bar bar-hp"><i id="hpFill"></i></div><strong id="hpText">100</strong></div>
+            <div class="vital"><span>MP</span><div class="bar bar-mana"><i id="manaFill"></i></div><strong id="manaText">100</strong></div>
+            <div class="vital"><span>EN</span><div class="bar bar-energy"><i id="energyFill"></i></div><strong id="energyText">100</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="dashboard-column">
+        <section class="card quest-card" aria-label="Missão diária">
+          <div class="card-title">
+            <h3>Missão diária</h3>
+            <span class="kicker">[ Daily Quest ]</span>
+          </div>
+          <p class="quest-name">Treino estranho — primeiros passos</p>
+          <ul class="quest-list" id="questList"></ul>
+          <div class="quest-reward">
+            <span>Recompensa</span>
+            <strong>XP 50</strong><strong>Ouro 30</strong>
+            <button class="btn-primary btn-small-primary" id="questButton" type="button" disabled>Em breve</button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Atributos">
+          <div class="card-title">
+            <h3>Atributos</h3>
+            <span class="kicker">[ Status ]</span>
+          </div>
+          <div class="attribute-grid" id="attributeGrid"></div>
+          <p class="card-note">A cada nível: +1 em todos os atributos e 3 pontos para distribuir.</p>
+        </section>
+
+        <section class="card" aria-label="Equipamento">
+          <div class="card-title">
+            <h3>Equipamento</h3>
+            <span class="kicker">[ Inventário ]</span>
+          </div>
+          <div class="item-row" id="weaponRow"></div>
+        </section>
+      </div>
+
+      <div class="dashboard-column">
+        <section class="card portal-card" aria-label="Próximo portal">
+          <div class="card-title">
+            <h3>Portais</h3>
+            <span class="kicker">[ Idle ]</span>
+          </div>
+          <p class="card-text">Envie seu caçador para uma caçada, feche o jogo e volte para colher XP, ouro e drops.</p>
+          <div class="portal-options">
+            <div class="portal-option"><strong>Rank E</strong><small>5 min · seguro</small></div>
+            <div class="portal-option"><strong>Rank D</strong><small>15 min · risco médio</small></div>
+            <div class="portal-option"><strong>Rank C</strong><small>60 min · risco alto</small></div>
+          </div>
+          <button class="btn-primary portal-button" type="button" data-soon="Portais">Entrar no portal</button>
+        </section>
+
+        <section class="card" aria-label="Sistemas em breve">
+          <div class="card-title">
+            <h3>Em breve</h3>
+            <span class="kicker">[ Roadmap ]</span>
+          </div>
+          <div class="soon-list">
+            <button class="soon-item" type="button" data-soon="Arena"><strong>Arena</strong><small>Duelos assíncronos contra outros caçadores</small></button>
+            <button class="soon-item" type="button" data-soon="Guilda"><strong>Guilda</strong><small>Una-se a outros caçadores e dispute território</small></button>
+            <button class="soon-item" type="button" data-soon="Ranking"><strong>Ranking</strong><small>Os caçadores mais fortes do servidor</small></button>
+            <button class="soon-item" type="button" data-soon="Loja"><strong>Loja</strong><small>Equipamentos, poções e itens de Rank</small></button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="bottomnav" aria-label="Navegação">
+      <button class="bottomnav-item active" type="button" data-section="inicio"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg><span>Início</span></button>
+      <button class="bottomnav-item" type="button" data-section="portais"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Portais</span></button>
+      <button class="bottomnav-item" type="button" data-section="inventario"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></svg><span>Itens</span></button>
+      <button class="bottomnav-item" type="button" data-section="arena"><svg viewBox="0 0 24 24"><path d="M5 4v6a7 7 0 0 0 14 0V4M5 4H3v3h2M19 4h2v3h-2M12 17v3m-4 1h8"/></svg><span>Arena</span></button>
+      <button class="bottomnav-item" type="button" data-section="guilda"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 4 4V20"/></svg><span>Guilda</span></button>
+    </nav>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span></div>
+</body>
+</html>

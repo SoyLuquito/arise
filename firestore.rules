@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Arise — regras do Firestore.
+// Como publicar: console do Firebase → Firestore Database → Regras →
+// colar este conteúdo → Publicar.
+//
+// hunters/{uid}    → a ficha do caçador; só o dono lê e altera.
+// nicknames/{nome} → reserva de nickname único; qualquer caçador logado
+//                    pode consultar se um nome está livre, mas só o dono
+//                    cria/apaga a própria reserva.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /hunters/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.nickname is string
+        && request.resource.data.level == 1;
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid;
+      allow delete: if false;
+    }
+
+    match /nicknames/{nickname} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+
+    // Todo o resto fica fechado até existir um sistema que precise.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
