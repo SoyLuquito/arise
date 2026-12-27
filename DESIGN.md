@@ -21,8 +21,13 @@ Definida em 27/12/2026 a partir das referências do Luca:
 - Botões principais em pílula com gradiente roxo e brilho.
 - Barras: XP roxa, HP verde, mana azul, energia amarela.
 - Desktop com navegação no topo; mobile com navegação inferior fixa.
-- Arte principal: `assets/hunter-shadow.webp` (caçador em silhueta com
-  aura e portal roxos), usada no login, na criação e na ficha.
+- Arte principal: `assets/hunter-shadow.webp` — silhueta preta do caçador
+  de duas adagas, só os olhos brilhando em violeta, usada no login, na
+  criação e na ficha. Personagem sempre na parte alta da composição,
+  sem texto por cima dele.
+- Minimalismo (ajuste de 27/12/2026): poucos textos, nada de frases
+  soltas ou chips decorativos; a janela do Sistema e as cores carregam
+  a identidade. Funcionalidade não se perde para enfeite.
 
 ## Estrutura atual
 

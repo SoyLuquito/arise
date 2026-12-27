@@ -46,11 +46,11 @@ function setMode(nextMode) {
   nicknameInput.required = registering;
   confirmInput.required = registering;
   passwordInput.autocomplete = registering ? "new-password" : "current-password";
-  $("panelKicker").textContent = registering ? "[ Novo despertar detectado ]" : "[ Acesso ao Sistema ]";
+  $("panelKicker").textContent = registering ? "Novo caçador" : "Sistema";
   $("formTitle").innerHTML = registering ? 'Crie seu <span>caçador.</span>' : 'Entre no <span>portal.</span>';
   $("formSubtitle").textContent = registering
-    ? "Seu nome será lembrado pelo Sistema."
-    : "Retome sua jornada, caçador.";
+    ? "Escolha como será chamado."
+    : "Continue de onde parou.";
   submitLabel.textContent = registering ? "Criar personagem" : "Entrar no Sistema";
   formError.textContent = "";
 }
