@@ -261,10 +261,25 @@ function renderDashboard() {
   $("localBanner").classList.toggle("hidden", !hunter.localOnly);
 
   $("attributeGrid").innerHTML = ATTRIBUTES.map((attr) => `
-    <div class="attribute-tile" title="${attr.label}">
+    <button type="button" class="attribute-tile" data-attr="${attr.key}" title="${attr.label}">
       <small>${attr.short}</small>
       <strong>${hunter.attributes[attr.key] ?? 1}</strong>
-    </div>`).join("");
+    </button>`).join("");
+  let pinnedAttr = null;
+  document.querySelectorAll("[data-attr]").forEach((tile) => {
+    tile.addEventListener("mouseenter", () => showAttributeDetail(tile.dataset.attr));
+    tile.addEventListener("mouseleave", () => {
+      if (pinnedAttr) showAttributeDetail(pinnedAttr);
+      else $("attributeDetail").classList.add("hidden");
+    });
+    tile.addEventListener("click", () => {
+      pinnedAttr = pinnedAttr === tile.dataset.attr ? null : tile.dataset.attr;
+      document.querySelectorAll("[data-attr]").forEach((t) =>
+        t.classList.toggle("selected", t.dataset.attr === pinnedAttr));
+      if (pinnedAttr) showAttributeDetail(pinnedAttr);
+      else $("attributeDetail").classList.add("hidden");
+    });
+  });
 
 
   const quests = [
@@ -278,6 +293,28 @@ function renderDashboard() {
       <span>${quest.label}</span>
       <span class="quest-progress">${quest.progress}</span>
     </li>`).join("");
+}
+
+
+function attributeSummary(key) {
+  const a = currentHunter.attributes;
+  const stats = derivedStats(a);
+  const v = a[key] ?? 1;
+  const summaries = {
+    forca: ["Aumenta o dano físico das suas armas.", `Bônus atual: +${damageBonus(v)} de dano em espada, faca, porrete e cajadada.`],
+    vitalidade: ["Aumenta seu HP máximo.", `HP atual: ${stats.hpMax} (100 base + ${(v - 1) * 10} de Vitalidade).`],
+    intelecto: ["Aumenta seu MP máximo e o dano mágico.", `MP atual: ${stats.manaMax} (100 base + ${(v - 1) * 10} de Intelecto) · bônus de dano mágico: +${damageBonus(v)}.`],
+    agilidade: ["Define sua iniciativa nos turnos e sua chance de esquiva.", `Iniciativa atual: ${v} · esquiva atual: ${v}%.`],
+    percepcao: ["Aumenta o dano de armas de precisão e sua chance de crítico.", `Bônus atual: +${damageBonus(v)} de dano com arco · crítico atual: ${5 + v}%.`]
+  };
+  return summaries[key];
+}
+function showAttributeDetail(key) {
+  const attr = ATTRIBUTES.find((x) => x.key === key);
+  const [what, now] = attributeSummary(key);
+  const box = $("attributeDetail");
+  box.innerHTML = `<strong>${attr.label} ${currentHunter.attributes[key] ?? 1}</strong><span>${what}</span><span class="attr-now">${now}</span>`;
+  box.classList.remove("hidden");
 }
 
 async function handleSync() {
@@ -679,9 +716,19 @@ document.querySelectorAll("[data-section]").forEach((button) =>
       showDashboardView(section);
       return;
     }
-    const names = { portais: "Portais", arena: "Arena", guilda: "Guilda" };
+    const names = { habilidades: "Habilidades", portais: "Portais", mercado: "Mercado", arena: "Arena", guilda: "Guilda" };
     showToast(`${names[section]} ainda está sendo construído pelo Sistema.`);
+    $("perfilMenu")?.classList.add("hidden");
   }));
+$("perfilToggle")?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const menu = $("perfilMenu");
+  const open = menu.classList.toggle("hidden") === false;
+  $("perfilToggle").setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".bottomnav-group")) $("perfilMenu")?.classList.add("hidden");
+});
 document.querySelectorAll("[data-soon]").forEach((button) =>
   button.addEventListener("click", () =>
-    showToast(`[ ${button.dataset.soon} ainda está sendo construído pelo Sistema. ]`)));
+    showToast(`${button.dataset.soon} ainda está sendo construído pelo Sistema.`)));
