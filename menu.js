@@ -836,13 +836,17 @@ function startTutorialBattle(withIntro) {
   else beginRound();
 }
 
+function weaponArticle(name) {
+  const feminine = ["espada", "faca", "lança", "maça", "adaga", "machadinha"];
+  return feminine.includes(name.split(" ")[0].toLowerCase()) ? "uma" : "um";
+}
 function showBattleIntro() {
   const weapon = equippedItem("arma1");
   $("battleModalKicker").textContent = "Missão tutorial";
   $("battleModalTitle").textContent = "O metrô abandonado";
   $("battleModalText").innerHTML = `
     <p>Você sente que o seu despertar está chegando — e que precisa se pôr à prova.</p>
-    <p>Com <strong>${weapon ? weapon.name : "sua arma"}</strong> na mão, você desce as escadas de uma estação onde aconteceu uma quebra de dungeon. O ar está pesado. Algo se move entre os vagões.</p>
+    <p>Com <strong>${weapon ? `${weaponArticle(weapon.name)} ${weapon.name}` : "sua arma"}</strong> na mão, você desce as escadas de uma estação onde aconteceu uma quebra de dungeon. O ar está pesado. Algo se move entre os vagões.</p>
     <p>Um <strong>Presa de Aço</strong> surge das sombras: um lobo vermelho enorme, com próteses metálicas, capaz de acabar com a sua vida.</p>`;
   $("battleModalActions").innerHTML =
     `<button class="btn-primary" id="battleStart" type="button">Enfrentar o Presa de Aço</button>`;

@@ -174,3 +174,8 @@
   0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 10px rgba(139, 92, 246, .45)); }
   50% { background-position: 100% 50%; filter: drop-shadow(0 0 26px rgba(167, 139, 250, .85)); }
 }
+
+/* Logo: o I entra no mesmo degradê da palavra, sem animação própria */
+.hero-logo .logo-i, .wordmark .logo-i {
+  background: none; animation: none; color: transparent;
+}

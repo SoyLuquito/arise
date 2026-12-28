@@ -1032,3 +1032,11 @@
   .battle-hint { bottom: 196px; }
   .battle-grid { top: 40%; height: 36%; }
 }
+
+/* Logo: o I entra no mesmo degradê da palavra, sem animação própria */
+.hero-logo .logo-i, .wordmark .logo-i {
+  background: none; animation: none; color: transparent;
+}
+
+.battle-hint { bottom: 152px; }
+@media (max-width: 820px) { .battle-hint { bottom: 232px; } }
