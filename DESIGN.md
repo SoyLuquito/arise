@@ -79,3 +79,13 @@ Card do item: desktop mostra ao passar o mouse e fixa ao clicar; mobile
 abre ao tocar como janela flutuante fechável. Detalhes na cor do Rank,
 com equipar/desequipar e descartar com confirmação (exceto itens de
 missão/evento). Inventário no desktop cabe na tela, só o grid rola.
+
+## Atributos — conceitos (Luca, 28/12/2026)
+
+- **Força**: aumenta o dano físico das armas corpo a corpo. Bônus de dano físico exibido no resumo.
+- **Vitalidade**: aumenta HP máximo (+10 por ponto acima de 1, base 100) e regeneração passiva de HP: 5 HP a cada 3 minutos, +1 HP curado por ponto acima de 1.
+- **Intelecto**: aumenta MP máximo (+10 por ponto acima de 1, base 100), regeneração passiva de MP (mesma conta do HP) e dano mágico.
+- **Agilidade**: define iniciativa nos turnos (depende do inimigo, não exibida) e esquiva: 3% base + 0,1% por ponto.
+- **Percepção**: aumenta dano de armas de longa distância e crítico: 5% base + 0,1% por ponto.
+- Resumo do atributo no início: descrição em tamanho normal, linhas de bônus menores, como detalhe.
+- **Progressão**: ao subir de nível, +1 em todos os atributos e +3 pontos para distribuir (`gainXp` em `game-data.js`; XP do próximo nível = 100 + (nível-1)×50). Falta a tela de distribuir os pontos e a fonte de XP (portais).

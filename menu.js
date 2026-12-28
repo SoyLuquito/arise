@@ -6,8 +6,8 @@
 import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
   APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATALOG, ITEM_CATEGORIES, aptitudeById,
-  baseAttributes, damageBonus, derivedStats, masteryLevel, masteryProgress,
-  newHunter, skillDamageRange,
+  baseAttributes, critChance, damageBonus, derivedStats, dodgeChance, masteryLevel, masteryProgress,
+  newHunter, regenPerTick, skillDamageRange,
   rankColor, validateNickname,
   xpForNextLevel
 } from "./game-data.js";
@@ -300,20 +300,31 @@ function attributeSummary(key) {
   const a = currentHunter.attributes;
   const stats = derivedStats(a);
   const v = a[key] ?? 1;
+  const pct = (n) => n.toFixed(1).replace(".", ",");
   const summaries = {
-    forca: ["Aumenta o dano físico das suas armas.", `Bônus atual: +${damageBonus(v)} de dano em espada, faca, porrete e cajadada.`],
-    vitalidade: ["Aumenta seu HP máximo.", `HP atual: ${stats.hpMax} (100 base + ${(v - 1) * 10} de Vitalidade).`],
-    intelecto: ["Aumenta seu MP máximo e o dano mágico.", `MP atual: ${stats.manaMax} (100 base + ${(v - 1) * 10} de Intelecto) · bônus de dano mágico: +${damageBonus(v)}.`],
-    agilidade: ["Define sua iniciativa nos turnos e sua chance de esquiva.", `Iniciativa atual: ${v} · esquiva atual: ${v}%.`],
-    percepcao: ["Aumenta o dano de armas de precisão e sua chance de crítico.", `Bônus atual: +${damageBonus(v)} de dano com arco · crítico atual: ${5 + v}%.`]
+    forca: ["Aumenta o dano físico das suas armas corpo a corpo.",
+      [`Bônus de dano físico: +${damageBonus(v)} dano físico.`]],
+    vitalidade: ["Aumenta seu HP máximo e sua regeneração passiva.",
+      [`HP atual: ${stats.hpMax} (100 base + ${(v - 1) * 10} de Vitalidade).`,
+       `Regeneração de HP: ${regenPerTick(v)} HP a cada 3 minutos (5 base + ${v - 1} de Vitalidade).`]],
+    intelecto: ["Aumenta seu MP máximo, sua regeneração passiva e seu dano mágico.",
+      [`MP atual: ${stats.manaMax} (100 base + ${(v - 1) * 10} de Intelecto).`,
+       `Regeneração de MP: ${regenPerTick(v)} MP a cada 3 minutos (5 base + ${v - 1} de Intelecto).`,
+       `Bônus de dano mágico: +${damageBonus(v)} dano mágico.`]],
+    agilidade: ["Define sua iniciativa nos turnos e sua chance de esquiva.",
+      [`Esquiva atual: ${pct(dodgeChance(v))}% (3% base + ${pct(v * 0.1)}% de bônus, +0,1% por ponto).`]],
+    percepcao: ["Aumenta o dano de armas de longa distância e sua chance de crítico.",
+      [`Bônus de dano à distância: +${damageBonus(v)} dano à distância.`,
+       `Crítico atual: ${pct(critChance(v))}% (5% base + ${pct(v * 0.1)}% de bônus, +0,1% por ponto).`]]
   };
   return summaries[key];
 }
 function showAttributeDetail(key) {
   const attr = ATTRIBUTES.find((x) => x.key === key);
-  const [what, now] = attributeSummary(key);
+  const [what, bonuses] = attributeSummary(key);
   const box = $("attributeDetail");
-  box.innerHTML = `<strong>${attr.label} ${currentHunter.attributes[key] ?? 1}</strong><span>${what}</span><span class="attr-now">${now}</span>`;
+  box.innerHTML = `<strong>${attr.label}</strong><span>${what}</span>` +
+    bonuses.map((line) => `<span class="attr-bonus">${line}</span>`).join("");
   box.classList.remove("hidden");
 }
 

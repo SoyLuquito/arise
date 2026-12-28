@@ -156,3 +156,21 @@
   4%, 30% { opacity: 1; transform: none; }
   36%, 100% { opacity: 0; transform: translateY(-4px); }
 }
+
+/* Logo ARISE em chamas roxas (todas as telas) */
+.hero-logo, .wordmark {
+  background: linear-gradient(100deg, #ffffff 15%, #c4b5fd 35%, #7c3aed 50%, #e9d5ff 65%, #8b5cf6 85%, #ffffff 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: arise-flames 3.6s ease-in-out infinite;
+}
+.hero-logo .logo-i, .wordmark .logo-i {
+  background: linear-gradient(100deg, #e9d5ff, #a78bfa 45%, #6d28d9 70%, #e9d5ff);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: arise-flames 3.6s ease-in-out infinite reverse;
+}
+@keyframes arise-flames {
+  0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 10px rgba(139, 92, 246, .45)); }
+  50% { background-position: 100% 50%; filter: drop-shadow(0 0 26px rgba(167, 139, 250, .85)); }
+}

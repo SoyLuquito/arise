@@ -200,6 +200,21 @@ export function derivedStats(hunter) {
   };
 }
 
+
+// Conceitos de atributo (definidos por Luca em 28/12/2026):
+// regeneração passiva de HP/MP: 5 a cada 3 min, +1 por ponto acima de 1;
+// esquiva: 3% base + 0,1% por ponto de Agilidade;
+// crítico: 5% base + 0,1% por ponto de Percepção.
+export function regenPerTick(attributeValue) {
+  return 5 + Math.max(0, (attributeValue || 1) - 1);
+}
+export function dodgeChance(agility) {
+  return 3 + (agility || 1) * 0.1;
+}
+export function critChance(perception) {
+  return 5 + (perception || 1) * 0.1;
+}
+
 export function xpForNextLevel(level) {
   return 100 + (level - 1) * 50;
 }
@@ -223,7 +238,8 @@ export function newHunter({ uid, nickname, aptitudeId }) {
     energy: energyMax,
     attributes,
     inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true })),
-    mastery: {}, // por tipo de arma: { Espada: { level, uses } }
+    mastery: {},
+    unspentPoints: 0, // por tipo de arma: { Espada: { level, uses } }
     guildId: null
   };
 }
@@ -233,4 +249,21 @@ export function validateNickname(nickname) {
   if (name.length < 3 || name.length > 20) return "Seu nickname deve ter entre 3 e 20 caracteres.";
   if (!/^[\p{L}\p{N}_ -]+$/u.test(name)) return "Use apenas letras, números, espaços, hífen ou underline no nickname.";
   return null;
+}
+
+// Núcleo de progressão: ganha XP, sobe de nível (+1 em todos os atributos
+// e +3 pontos para distribuir por nível). Retorna quantos níveis subiu.
+export function gainXp(hunter, amount) {
+  hunter.xp = (hunter.xp || 0) + amount;
+  let levels = 0;
+  while (hunter.xp >= xpForNextLevel(hunter.level)) {
+    hunter.xp -= xpForNextLevel(hunter.level);
+    hunter.level += 1;
+    levels += 1;
+    for (const attr of ATTRIBUTES) {
+      hunter.attributes[attr.key] = (hunter.attributes[attr.key] ?? 1) + 1;
+    }
+    hunter.unspentPoints = (hunter.unspentPoints || 0) + 3;
+  }
+  return levels;
 }
