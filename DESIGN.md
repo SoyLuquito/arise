@@ -119,3 +119,10 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 - Diferença de nível: +2% por nível acima do jogador, −2% por nível abaixo, limitado a ±20%; XP final arredondado, mínimo 1.
 - Missão tutorial tem recompensa fixa sem modificadores: 34 + 33 + 33 = 100 XP, nível 2 ao matar o terceiro Presa.
 - Funções: `creatureBaseXp` e `creatureXp` em `game-data.js`.
+
+## Despertar e naturezas (28/12/2026)
+- Após os dois Presas, tela do despertar e sorteio de 3 naturezas distintas entre 8 (mesma chance); jogador escolhe 1, salvo em `nature` na ficha.
+- Em Arma, botão da natureza ao lado do golpe: ataque normal + bônus mágico 2–6, custa 10 MP acertando ou não.
+- Efeitos fixos: Fogo 20% Queimando (= Sangramento); Gelo 25% Resfriado 2 rodadas (AGI metade), reaplicar = Congelado pula 1; Raio 10% Paralisado pula 1 e cadeia 20%/15%/10% até 3 saltos; Terra 15% Atordoado pula 1; Vento 15% Impulso 1–3 mágico +10% esquiva até próxima rodada; Luz 20% Benção cura metade do bônus e remove 1 efeito negativo; Sombras 20% Dreno cura o bônus; Reforço 20% Postura escudo igual ao bônus até próxima rodada.
+- Terceira batalha: Presa de Aço Elite nível 5 no B1, sprite 1 maior, mais forte; XP pela regra geral de Elite (base ×3 com diferença de nível).
+- Subir de nível restaura todo HP e MP na hora.
