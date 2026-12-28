@@ -813,7 +813,7 @@ function startTutorialBattle(withIntro) {
   window.scrollTo({ top: 0 });
   battleGrid("enemyGrid", `
     <div class="combatant wolf" id="wolfSprite">
-      <div class="nameplate"><strong>${PRESA.name} ${rankTag(PRESA.rank)}</strong>
+      <div class="nameplate"><strong>${PRESA.name} ${rankTag(PRESA.rank)} <span class="bleed-badge hidden" id="wolfBleedBadge"></span></strong>
         <div class="bar bar-hp"><i id="wolfHpFill"></i></div></div>
       <img src="assets/presa-de-aco.svg" alt="${PRESA.name}">
     </div>`, "enemy");
@@ -825,6 +825,12 @@ function startTutorialBattle(withIntro) {
     if (battle?.turn === "hero" && battle.selectedSkill !== null) playerAttack();
   });
   $("battleLog").innerHTML = "";
+  $("battleDust").innerHTML = Array.from({ length: 30 }, () => {
+    const size = 2 + Math.random() * 3.5;
+    return `<i style="left:${Math.random() * 100}%;top:${15 + Math.random() * 80}%;
+      width:${size}px;height:${size}px;animation-duration:${7 + Math.random() * 9}s;
+      animation-delay:${-Math.random() * 10}s"></i>`;
+  }).join("");
   renderBattle();
   if (withIntro) showBattleIntro();
   else beginRound();
@@ -886,6 +892,17 @@ function renderBattle() {
   $("battleHpText").textContent = `${Math.max(0, currentHunter.hp)}/${stats.hpMax}`;
   $("battleMpFill").style.width = pctBar(currentHunter.mana, stats.manaMax);
   $("battleMpText").textContent = `${currentHunter.mana}/${stats.manaMax}`;
+  const xpNeed = xpForNextLevel(currentHunter.level);
+  $("battleXpFill").style.width = pctBar(currentHunter.xp, xpNeed);
+  $("battleXpText").textContent = `${currentHunter.xp}/${xpNeed}`;
+  const wolfBadge = $("wolfBleedBadge");
+  if (wolfBadge) {
+    wolfBadge.classList.toggle("hidden", !battle.wolfBleed);
+    if (battle.wolfBleed) wolfBadge.textContent = `🩸 ${battle.wolfBleed.turns}`;
+  }
+  $("battlePlayerName").innerHTML =
+    `${currentHunter.nickname} · Nv. ${currentHunter.level}` +
+    (battle.playerBleed ? ` <span class="bleed-badge">🩸 ${battle.playerBleed.turns}</span>` : "");
   renderBattleActions();
   $("wolfSprite")?.classList.toggle("targetable",
     battle.turn === "hero" && battle.selectedSkill !== null && !battle.over);
@@ -976,7 +993,6 @@ async function heroTurnStart() {
     await sleep(650);
   }
   battle.selectedSkill = null;
-  battle.menu = null;
   if (battle.tutorial) {
     battleHint(battle.round === 1
       ? "Sua vez. Clique em Arma para ver os golpes da sua arma."
