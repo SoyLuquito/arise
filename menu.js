@@ -50,6 +50,12 @@ function withTimeout(promise, ms = 7000) {
 }
 
 /* ---------- Criação do caçador ---------- */
+function selectedClassIndex() {
+  return Math.max(0, APTITUDES.findIndex((a) => a.id === selectedAptitude));
+}
+function isMobileCarousel() {
+  return window.matchMedia("(max-width: 820px)").matches;
+}
 function renderAptitudeGrid() {
   $("aptitudeGrid").innerHTML = APTITUDES.map((aptitude) => `
     <button type="button" class="aptitude-card ${aptitude.id === selectedAptitude ? "selected" : ""}"
@@ -63,13 +69,26 @@ function renderAptitudeGrid() {
         const attr = ATTRIBUTES.find((a) => a.key === key);
         return `<span>+${value} ${attr.short}</span>`;
       }).join("")}</span>
+      <span class="aptitude-gear">${(aptitude.starter || []).map((item) =>
+        `${item.name} <b>[${item.rank}]</b>`).join(" · ")}</span>
     </button>`).join("");
   document.querySelectorAll(".aptitude-card").forEach((card) =>
-    card.addEventListener("click", () => {
-      selectedAptitude = card.dataset.aptitude;
-      renderAptitudeGrid();
-      renderCreationPreview();
-    }));
+    card.addEventListener("click", () => selectClass(card.dataset.aptitude)));
+  $("classDots").innerHTML = APTITUDES.map((aptitude) =>
+    `<span class="${aptitude.id === selectedAptitude ? "active" : ""}" style="--card-accent:${aptitude.color}"></span>`).join("");
+  // Mobile: um card por vez, deslizando para a classe escolhida.
+  $("aptitudeGrid").style.transform = isMobileCarousel()
+    ? `translateX(-${selectedClassIndex() * 100}%)` : "";
+}
+function selectClass(id) {
+  if (id === selectedAptitude) { renderAptitudeGrid(); return; }
+  selectedAptitude = id;
+  renderAptitudeGrid();
+  renderCreationPreview();
+}
+function stepClass(delta) {
+  const next = (selectedClassIndex() + delta + APTITUDES.length) % APTITUDES.length;
+  selectClass(APTITUDES[next].id);
 }
 
 function renderCreationPreview() {
@@ -79,6 +98,8 @@ function renderCreationPreview() {
   $("previewName").textContent = nickname || "Seu nome";
   $("previewTitle").textContent = `${aptitude.name} · ${aptitude.title}`;
   const attrs = baseAttributes(selectedAptitude);
+  const gear = (aptitude.starter || []).map((item) => `<strong>${item.name} [${item.rank}]</strong>`).join(" e ");
+  $("creationNote").innerHTML = `Você começa no <strong>Rank E</strong>, nível 1, com 100 de ouro e ${gear} equipado.`;
   $("previewStats").innerHTML = ATTRIBUTES.map((attr) => `
     <span class="preview-stat ${aptitude.bonus[attr.key] ? "boosted" : ""}">
       ${attr.short}<strong>${attrs[attr.key]}</strong>
@@ -184,12 +205,14 @@ function renderDashboard() {
       <strong>${hunter.attributes[attr.key] ?? 1}</strong>
     </div>`).join("");
 
-  const weapon = (hunter.inventory || []).find((item) => item.type === "arma");
-  $("weaponRow").innerHTML = weapon ? `
-    <span class="item-icon"><svg viewBox="0 0 24 24"><path d="M4 20 15.5 8.5M14 4l6 6-8.5 2L9 9.5 14 4Zm-8.5 12.5L4 20l3.5-1.5"/></svg></span>
-    <span><strong>${weapon.name}</strong><small>Arma · dano ${weapon.damage}${weapon.equipped ? " · equipada" : " · no inventário"}</small></span>
-    <span class="rank-chip">RANK ${weapon.rank}</span>` : `
-    <span><strong>Nenhuma arma</strong><small>Visite a loja quando ela abrir.</small></span>`;
+  const items = hunter.inventory || [];
+  $("weaponRow").innerHTML = items.length ? items.map((item) => `
+    <div class="item-row">
+      <span class="item-icon"><svg viewBox="0 0 24 24"><path d="M4 20 15.5 8.5M14 4l6 6-8.5 2L9 9.5 14 4Zm-8.5 12.5L4 20l3.5-1.5"/></svg></span>
+      <span><strong>${item.name}</strong><small>${item.type === "escudo" ? `Escudo · defesa +${item.defense ?? 0}` : `Arma · dano ${item.damage}`}${item.equipped ? " · equipado" : " · no inventário"}</small></span>
+      <span class="rank-chip">RANK ${item.rank}</span>
+    </div>`).join("") : `
+    <div class="item-row"><span><strong>Nenhum equipamento</strong><small>Visite a loja quando ela abrir.</small></span></div>`;
 
   const quests = [
     { label: "Entrar no Sistema", progress: "[1/1]", done: true },
@@ -273,6 +296,9 @@ onAuthStateChanged(auth, (user) => {
 });
 
 $("hunterNickname").addEventListener("input", renderCreationPreview);
+$("classPrev").addEventListener("click", () => stepClass(-1));
+$("classNext").addEventListener("click", () => stepClass(1));
+window.addEventListener("resize", renderAptitudeGrid);
 $("createHunterButton").addEventListener("click", () => handleCreateHunter(false));
 $("localModeButton").addEventListener("click", () => handleCreateHunter(true));
 $("syncButton").addEventListener("click", handleSync);

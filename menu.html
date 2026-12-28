@@ -8,7 +8,7 @@
   <title>Arise — Ficha do Caçador</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="menu.css">
   <script type="module" src="menu.js"></script>
@@ -16,8 +16,7 @@
 <body>
   <!-- Carregando -->
   <section class="loading-screen" id="loadingScreen" aria-label="Carregando">
-    <span class="brand brand-loading">
-      <span class="brand-mark"><span></span><span></span><span></span></span>
+    <span class="brand brand-loading"><span class="wordmark" aria-label="Arise">AR<span class="logo-i">I</span>SE</span></span>
       <span>ARISE</span>
     </span>
     <div class="kicker" id="loadingText">[ Conectando ao Sistema... ]</div>
@@ -27,8 +26,7 @@
   <!-- Criação do caçador (primeiro acesso) -->
   <main class="creation hidden" id="creationScreen">
     <header class="creation-head">
-      <span class="brand brand-small">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span class="brand brand-small"><span class="wordmark" aria-label="Arise">AR<span class="logo-i">I</span>SE</span></span>
         <span>ARISE</span>
       </span>
       <button class="btn-ghost btn-small" id="creationLogout" type="button">Sair</button>
@@ -36,21 +34,19 @@
 
     <div class="creation-grid">
       <section class="character-card creation-preview" id="creationPreview" aria-label="Prévia do caçador">
-        <img class="character-art" src="assets/hunter-silhouette.png" alt="" aria-hidden="true">
+        <img class="character-art neutral-art" src="assets/hunter-neutral.png" alt="" aria-hidden="true">
         <div class="character-shade"></div>
         <div class="character-info">
-          <div class="kicker" id="previewKicker">[ Novo despertar ]</div>
           <h2 class="character-name" id="previewName">Seu nome</h2>
-          <p class="character-title" id="previewTitle">Escolha uma aptidão</p>
+          <p class="character-title" id="previewTitle">Escolha uma classe</p>
           <div class="preview-stats" id="previewStats"></div>
         </div>
       </section>
 
       <section class="system-window creation-panel" aria-label="Criação do caçador">
         <div class="panel-content">
-          <div class="kicker">[ Criação do caçador ]</div>
           <h2 class="creation-title">Quem é você, <span>caçador?</span></h2>
-          <p class="creation-subtitle">Escolha o nome pelo qual o Sistema vai te chamar e a aptidão que define seu estilo de caça.</p>
+          <p class="creation-subtitle">Escolha o nome pelo qual o Sistema vai te chamar e a classe que define seu estilo de caça.</p>
 
           <div class="field-group">
             <label for="hunterNickname">NICKNAME</label>
@@ -62,8 +58,15 @@
           </div>
 
           <div class="field-group">
-            <label>APTIDÃO</label>
-            <div class="aptitude-grid" id="aptitudeGrid" role="radiogroup" aria-label="Aptidão"></div>
+            <label>CLASSE</label>
+            <div class="class-carousel">
+              <button class="carousel-arrow prev" id="classPrev" type="button" aria-label="Classe anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg></button>
+              <div class="carousel-viewport">
+                <div class="aptitude-grid" id="aptitudeGrid" role="radiogroup" aria-label="Classe"></div>
+              </div>
+              <button class="carousel-arrow next" id="classNext" type="button" aria-label="Próxima classe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg></button>
+            </div>
+            <div class="carousel-dots" id="classDots" aria-hidden="true"></div>
           </div>
 
           <div class="form-error" id="creationError" role="alert" aria-live="polite"></div>
@@ -74,7 +77,7 @@
           <button class="btn-ghost creation-local hidden" id="localModeButton" type="button">
             Continuar em modo local (teste, sem salvar na nuvem)
           </button>
-          <p class="creation-note">Você começa no <strong>Rank E</strong>, nível 1, com 100 de ouro e uma <strong>Faca de Ferro Rank F</strong> no inventário.</p>
+          <p class="creation-note" id="creationNote"></p>
         </div>
       </section>
     </div>
@@ -83,8 +86,7 @@
   <!-- Tela principal do caçador -->
   <main class="dashboard hidden" id="dashboardScreen">
     <header class="topbar">
-      <span class="brand brand-small">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span class="brand brand-small"><span class="wordmark" aria-label="Arise">AR<span class="logo-i">I</span>SE</span></span>
         <span>ARISE</span>
       </span>
       <nav class="topnav" aria-label="Seções do jogo">
@@ -158,7 +160,7 @@
             <h3>Equipamento</h3>
             <span class="kicker">[ Inventário ]</span>
           </div>
-          <div class="item-row" id="weaponRow"></div>
+          <div class="item-list" id="weaponRow"></div>
         </section>
       </div>
 

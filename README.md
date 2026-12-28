@@ -15,7 +15,7 @@ Auth e a ficha do caçador fica no Firestore.
 - `index.html/css/js` — acesso (login/cadastro).
 - `menu.html/css/js` — criação do caçador e tela principal.
 - `firebase.js` — configuração compartilhada do Firebase.
-- `game-data.js` — aptidões, atributos e caçador inicial.
+- `game-data.js` — classes, atributos e caçador inicial.
 - `theme.css` — identidade visual compartilhada.
 - `firestore.rules` — regras de segurança para publicar no console.
 - `DESIGN.md` — identidade visual do jogo.

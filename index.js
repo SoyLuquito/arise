@@ -1,10 +1,9 @@
 // Arise — acesso (login/cadastro). A base do Firebase vive em firebase.js.
 import { auth, googleProvider, friendlyAuthError } from "./firebase.js";
-import { validateNickname } from "./game-data.js";
 import {
   onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signInWithPopup,
-  updateProfile, sendPasswordResetEmail
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const $ = (id) => document.getElementById(id);
@@ -12,9 +11,7 @@ const form = $("authForm");
 const loginTab = $("loginTab");
 const registerTab = $("registerTab");
 const tabs = document.querySelector(".auth-tabs");
-const nicknameGroup = $("nicknameGroup");
 const confirmGroup = $("confirmGroup");
-const nicknameInput = $("nickname");
 const emailInput = $("email");
 const passwordInput = $("password");
 const confirmInput = $("confirmPassword");
@@ -41,17 +38,15 @@ function setMode(nextMode) {
   loginTab.setAttribute("aria-selected", String(!registering));
   registerTab.setAttribute("aria-selected", String(registering));
   tabs.classList.toggle("register", registering);
-  nicknameGroup.classList.toggle("visible", registering);
   confirmGroup.classList.toggle("visible", registering);
-  nicknameInput.required = registering;
   confirmInput.required = registering;
   passwordInput.autocomplete = registering ? "new-password" : "current-password";
   $("panelKicker").textContent = registering ? "Novo caçador" : "Sistema";
   $("formTitle").innerHTML = registering ? 'Crie seu <span>caçador.</span>' : 'Entre no <span>portal.</span>';
   $("formSubtitle").textContent = registering
-    ? "Escolha como será chamado."
+    ? "Depois você cria seu caçador."
     : "Continue de onde parou.";
-  submitLabel.textContent = registering ? "Criar personagem" : "Entrar no Sistema";
+  submitLabel.textContent = registering ? "Criar conta" : "Entrar no Sistema";
   formError.textContent = "";
 }
 
@@ -105,8 +100,6 @@ form.addEventListener("submit", async (event) => {
   if (!email || !password) { formError.textContent = "Preencha seu e-mail e sua senha."; return; }
 
   if (mode === "register") {
-    const nicknameError = validateNickname(nicknameInput.value);
-    if (nicknameError) { formError.textContent = nicknameError; nicknameInput.focus(); return; }
     if (password.length < 6) { formError.textContent = "A senha precisa ter pelo menos 6 caracteres."; passwordInput.focus(); return; }
     if (password !== confirmInput.value) { formError.textContent = "As senhas não coincidem."; confirmInput.focus(); return; }
   }
@@ -114,10 +107,8 @@ form.addEventListener("submit", async (event) => {
   setLoading(true);
   try {
     if (mode === "register") {
-      const credential = await createUserWithEmailAndPassword(auth, email, password);
-      // O nickname definitivo (único) é confirmado na criação do caçador;
-      // aqui ele só pré-preenche aquela tela.
-      await updateProfile(credential.user, { displayName: nicknameInput.value.trim() }).catch(() => {});
+      // O nickname é escolhido na criação do caçador, logo após o cadastro.
+      await createUserWithEmailAndPassword(auth, email, password);
     } else {
       await signInWithEmailAndPassword(auth, email, password);
     }
@@ -194,3 +185,4 @@ function createEmbers() {
   }
 }
 createEmbers();
+

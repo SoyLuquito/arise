@@ -1,6 +1,8 @@
-// Arise — dados base do jogo (aptidões, atributos e caçador inicial).
+// Arise — dados base do jogo (classes, atributos e caçador inicial).
+// Combate 100% por turnos: PvE é o jogador contra uma horda de 1 a 6
+// criaturas, e cada arma terá suas próprias skills de ataque.
 // Atributos iguais aos da versão Roblox: Força, Vitalidade, Intelecto,
-// Agilidade e Percepção, todos começando em 1, com bônus da aptidão.
+// Agilidade e Percepção, todos começando em 1, com bônus da classe.
 
 export const ATTRIBUTES = [
   { key: "forca", label: "Força", short: "FOR" },
@@ -10,22 +12,31 @@ export const ATTRIBUTES = [
   { key: "percepcao", label: "Percepção", short: "PER" }
 ];
 
-// Aptidões provisórias — fácil renomear/rebalancear aqui sem tocar nas telas.
+// Classes — fácil renomear/rebalancear aqui sem tocar nas telas.
+// Os ids antigos (vanguardista/curandeiro) ficam por compatibilidade
+// com fichas já salvas; o nome exibido é Tanque/Suporte.
 // bonus: pontos extras sobre a base 1 de cada atributo.
 export const APTITUDES = [
   {
     id: "vanguardista",
-    name: "Vanguardista",
-    title: "A muralha da linha de frente",
-    description: "Aguenta o impacto dos portais para que o resto da equipe sobreviva. Defesa e vida acima da média.",
+    name: "Tanque",
+    title: "[ A Muralha Inquebrável. ]",
+    description: "Uma muralha inabalável na linha de frente, criado para absorver impactos massivos e ser o último a cair no campo de batalha.",
+    starter: [
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" },
+      { id: "broquel-de-madeira", name: "Broquel de Madeira", type: "escudo", slot: "mao-secundaria", rank: "F", defense: 1 }
+    ],
     color: "#60a5fa",
     bonus: { vitalidade: 2, forca: 1 }
   },
   {
     id: "lutador",
     name: "Lutador",
-    title: "Punhos que quebram masmorras",
-    description: "Dano físico direto e presença constante no combate. Simples, brutal e confiável.",
+    title: "[ A ponta da lança. ]",
+    description: "A vanguarda equilibrada, que transforma força física e domínio de armas em pressão constante no corpo a corpo.",
+    starter: [
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" }
+    ],
     color: "#fb923c",
     bonus: { forca: 2, vitalidade: 1 }
   },
@@ -34,13 +45,19 @@ export const APTITUDES = [
     name: "Assassino",
     title: "A lâmina que ninguém vê",
     description: "Velocidade, crítico e o primeiro golpe. Termina a luta antes que ela comece.",
+    starter: [
+      { id: "faca-de-ferro", name: "Faca de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "1–3" }
+    ],
     color: "#a78bfa",
     bonus: { agilidade: 2, percepcao: 1 }
   },
   {
     id: "mago",
     name: "Mago",
-    title: "O portal responde a você",
+    title: "[ O artilheiro arcano. ]",
+    starter: [
+      { id: "cajado-de-madeira", name: "Cajado de Madeira", type: "arma", slot: "mao-principal", rank: "F", damage: "1–3" }
+    ],
     description: "Mana profunda e dano em área. Frágil de perto, devastador de longe.",
     color: "#e879f9",
     bonus: { intelecto: 2, percepcao: 1 }
@@ -48,16 +65,22 @@ export const APTITUDES = [
   {
     id: "atirador",
     name: "Atirador",
-    title: "Um tiro, um núcleo",
+    title: "[ O predador de longa distância. ]",
+    starter: [
+      { id: "arco-de-madeira", name: "Arco de Madeira", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" }
+    ],
     description: "Precisão cirúrgica à distância. Enxerga o ponto fraco antes de todo mundo.",
     color: "#4ade80",
     bonus: { percepcao: 2, agilidade: 1 }
   },
   {
     id: "curandeiro",
-    name: "Curandeiro",
-    title: "Nenhum caçador fica para trás",
-    description: "Sustenta a equipe dentro do portal e transforma derrota certa em volta para casa.",
+    name: "Suporte",
+    title: "[ O protetor invisível. ]",
+    description: "O pilar de sustentação, canalizando magia restauradora para fechar feridas fatais, purificar maldições e fortalecer aliados (e a si mesmo).",
+    starter: [
+      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "1–3" }
+    ],
     color: "#facc15",
     bonus: { intelecto: 1, vitalidade: 1, percepcao: 1 }
   }
@@ -107,16 +130,7 @@ export function newHunter({ uid, nickname, aptitudeId }) {
     mana: manaMax,
     energy: energyMax,
     attributes,
-    inventory: [
-      {
-        id: "faca-de-ferro",
-        name: "Faca de Ferro",
-        type: "arma",
-        rank: "F",
-        damage: "1–3",
-        equipped: false
-      }
-    ],
+    inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true })),
     guildId: null
   };
 }

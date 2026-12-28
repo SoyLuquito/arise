@@ -8,7 +8,7 @@ Definida em 27/12/2026 a partir das referências do Luca:
 2. **Cards de perfil coloridos** — personagem grande em destaque com um
    círculo atrás, nível + nome + classe em tipografia forte, time/guilda
    logo abaixo. No Arise, o círculo vira o portal e a cor chapada vira
-   a cor de destaque de cada aptidão sobre o fundo escuro.
+   a cor de destaque de cada classe sobre o fundo escuro.
 3. **Awaken (System de Solo Leveling)** — janelas translúcidas com borda
    luminosa fina, rótulos entre colchetes `[ DAILY QUEST ]`, progresso
    `[50 / 100]`, modal de "Quest Info" e avisos do Sistema.
@@ -16,7 +16,7 @@ Definida em 27/12/2026 a partir das referências do Luca:
 ## Regras
 
 - Fundo preto arroxeado (`#07050e`), painéis de vidro escuro com blur.
-- Roxo System como cor principal; cada aptidão tem sua cor de destaque.
+- Roxo System como cor principal; cada classe tem sua cor de destaque.
 - Rajdhani para títulos/números, DM Sans para texto.
 - Botões principais em pílula com gradiente roxo e brilho.
 - Barras: XP roxa, HP verde, mana azul, energia amarela.
@@ -35,6 +35,12 @@ Definida em 27/12/2026 a partir das referências do Luca:
 - `menu.html/css/js` — criação do caçador no primeiro acesso e tela
   principal (ficha, missão diária, atributos, equipamento, portais).
 - `firebase.js` — configuração compartilhada do Firebase (Auth + Firestore).
-- `game-data.js` — aptidões, atributos e caçador inicial.
+- `game-data.js` — classes, atributos e caçador inicial.
 - `theme.css` — variáveis e componentes visuais compartilhados.
 - `firestore.rules` — regras de segurança para publicar no console.
+
+## Combate
+
+- Lutas 100% por turnos. PvE: jogador contra uma horda de 1 a 6 criaturas.
+- Armas têm skills próprias, com ataques diferentes por arma; habilidades de classe entram por cima disso.
+- Classes: Tanque, Lutador, Assassino, Mago, Atirador e Suporte, cada uma com equipamento inicial próprio Rank F.
