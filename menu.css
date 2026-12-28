@@ -1108,3 +1108,50 @@
   .combatant.wolf.elite img { width: 158px; }
 }
 .hero-logo, .wordmark { animation-duration: 9s; }
+
+/* Sorteio em roleta, cards expansíveis, símbolos, seta na frente */
+.effect-icon { width: 16px; height: 16px; }
+.enemy-effects { height: 17px; }
+.combatant.targetable::after {
+  content: "▶"; left: -24px; bottom: auto; top: 46%;
+  animation: target-arrow-side .8s ease-in-out infinite;
+}
+@keyframes target-arrow-side {
+  0%, 100% { transform: translate(0,-50%); }
+  50% { transform: translate(6px,-50%); }
+}
+.battle-hint { bottom: 216px; }
+.nature-symbol {
+  display: inline-block; width: 26px; height: 26px; flex: none;
+  background: #f4f0ff;
+  -webkit-mask: var(--symbol) center/contain no-repeat;
+  mask: var(--symbol) center/contain no-repeat;
+}
+.nature-symbol.big { width: 40px; height: 40px; }
+.nature-toggle { display: grid; place-items: center; padding: 0 13px; }
+.nature-toggle .nature-symbol { background: #f4f0ff; }
+.nature-toggle.on .nature-symbol { background: var(--nature); filter: drop-shadow(0 0 8px var(--nature)); }
+.nature-toggle.on { background: rgba(10,7,20,.72); }
+.nature-line { padding: 8px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+  color: var(--nature); border: 1px solid var(--nature); background: rgba(10,7,20,.72); text-align: center; }
+.nature-slot { height: 92px; padding: 0; overflow: hidden; min-width: 150px; }
+.nature-reel { display: grid; }
+.nature-reel-item { height: 92px; display: grid; place-items: center; align-content: center; gap: 5px; }
+.nature-reel-item strong { font-family: Rajdhani, sans-serif; font-size: 18px; line-height: 1.05;
+  color: var(--nature); }
+.nature-reel-item .nature-symbol { background: var(--nature); }
+.nature-cards { grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+.nature-card { padding: 0; overflow: hidden; text-align: left; }
+.nature-card-head { width: 100%; display: flex; align-items: center; gap: 11px; cursor: pointer;
+  padding: 11px 15px; font: inherit; color: #fff; background: none; border: 0; }
+.nature-card-head strong { font-family: Rajdhani, sans-serif; font-size: 19px; color: var(--nature); flex: 1; }
+.nature-card-head .nature-symbol { background: var(--nature); }
+.nature-chevron { color: var(--muted); transition: .25s; }
+.nature-card.open .nature-chevron { transform: rotate(180deg); }
+.nature-card-body { display: none; gap: 8px; padding: 0 15px 14px; }
+.nature-card.open .nature-card-body { display: grid; }
+.nature-choose { justify-self: center; margin-top: 4px; }
+@media (max-width: 820px) {
+  .battle-hint { bottom: 286px; }
+  .nature-slot { min-width: 0; }
+}
