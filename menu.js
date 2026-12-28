@@ -101,7 +101,7 @@ async function registerWeaponUse(item) {
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
   try {
     await updateDoc(doc(db, "hunters", currentHunter.uid), {
-      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, updatedAt: serverTimestamp()
+      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, tutorialPotionGiven: !!currentHunter.tutorialPotionGiven, updatedAt: serverTimestamp()
     });
   } catch { /* o uso fica na memória e salva na próxima escrita */ }
   return { level: entry.level, uses: entry.uses, leveledUp };
@@ -776,7 +776,7 @@ async function persistHunter() {
       level: currentHunter.level, xp: currentHunter.xp, gold: currentHunter.gold,
       hp: currentHunter.hp, mana: currentHunter.mana,
       attributes: currentHunter.attributes, unspentPoints: currentHunter.unspentPoints || 0,
-      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, updatedAt: serverTimestamp()
+      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, tutorialPotionGiven: !!currentHunter.tutorialPotionGiven, updatedAt: serverTimestamp()
     });
   } catch { /* salva na próxima escrita */ }
 }
@@ -843,7 +843,8 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   for (const wolf of wolves) {
     enemyCells[wolf.row] = `
     <div class="combatant wolf ${wolf.elite ? "elite" : ""}" id="${wolf.id}Sprite" data-enemy="${wolf.id}">
-      <div class="nameplate"><strong>${wolf.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}</strong>
+      <div class="nameplate"><strong>${wolf.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}
+      <span id="${wolf.id}Channel"></span></strong>
         <div class="bar bar-hp"><i id="${wolf.id}HpFill"></i></div>
         <div class="enemy-effects" id="${wolf.id}Effects"></div></div>
       <img src="${wolf.sprite}" alt="${PRESA.name}">
@@ -895,6 +896,14 @@ function showBattleIntro() {
   });
 }
 
+let battleLogOpen = false;
+document.addEventListener("click", (event) => {
+  if (event.target.id === "battleLogToggle") {
+    battleLogOpen = !battleLogOpen;
+    $("battleLog").classList.toggle("open", battleLogOpen);
+    event.target.textContent = battleLogOpen ? "▴" : "▾";
+  }
+});
 function battleLog(text) {
   const log = $("battleLog");
   const line = document.createElement("div");
@@ -967,6 +976,9 @@ function renderBattle() {
   for (const wolf of battle.enemies) {
     const fill = $(`${wolf.id}HpFill`);
     if (fill) fill.style.width = pctBar(Math.max(0, wolf.hp), wolf.hpMax || PRESA.hpMax);
+    const channel = $(`${wolf.id}Channel`);
+    if (channel) channel.innerHTML = wolf.channeling
+      ? `<span class="channel-icon" title="Chamado da Matilha">🐺</span>` : "";
     const badge = $(`${wolf.id}Effects`);
     if (badge) badge.innerHTML = enemyEffectIcons(wolf);
     const sprite = $(`${wolf.id}Sprite`);
@@ -1003,16 +1015,11 @@ function renderBattleActions() {
     panel = `<div class="action-panel">${(weapon?.skills || []).map((skill, index) => {
       const cd = battle.cooldowns[skill.name] || 0;
       const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
-      const nature = NATURES.find((n) => n.id === currentHunter.nature);
       return `<div class="skill-row"><button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
         data-skill="${index}" ${!heroTurn || cd > 0 || noMp ? "disabled" : ""}>
         <strong>${skill.name}</strong>
         <small>DPS ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
-      </button>${nature ? `<button type="button" class="nature-toggle ${battle.natureOn ? "on" : ""}"
-        style="--nature:${nature.color}" data-nature-toggle
-        ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""}
-        title="${nature.name}: +2–6 mágico por 10 MP. ${nature.effect}">
-        <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span></button>` : ""}</div>`;
+      </button></div>`;
     }).join("")}</div>`;
   } else if (battle.menu === "habilidades") {
     panel = `<div class="action-panel"><div class="action-empty">Nenhuma habilidade registrada ainda.</div></div>`;
@@ -1025,11 +1032,12 @@ function renderBattleActions() {
           <span><strong>${item.name}</strong><small>Recupera ${item.heal || 0} de HP</small></span></span></button>`).join("")
       : `<div class="action-empty">Nenhum item consumível.</div>`}</div>`;
   }
-  const activeNature = battle.natureOn
-    ? NATURES.find((n) => n.id === currentHunter.nature) : null;
+  const nature = NATURES.find((n) => n.id === currentHunter.nature);
   $("battleActions").innerHTML = `
-    ${activeNature ? `<div class="nature-line" style="--nature:${activeNature.color}">
-      ${activeNature.name} ativada: +2–6 de dano mágico por 10 MP neste golpe.</div>` : ""}
+    <div class="nature-line ${battle.natureOn && nature ? "visible" : ""}"
+      ${nature ? `style="--nature:${nature.color}"` : ""}>
+      ${battle.natureOn && nature
+        ? `${nature.name} ativada: +2–6 de dano mágico por 10 MP neste golpe.` : ""}</div>
     <div class="action-menu">
       <button type="button" class="action-button ${battle.menu === "arma" ? "selected" : ""}
         ${battle.tutorial && heroTurn && !battle.menu && !battle.lockPotion ? "tutorial-glow" : ""}"
@@ -1334,6 +1342,7 @@ async function wolfTurn(wolf) {
     wolf.channeling = 2;
     floatSkillName("Chamado da Matilha", spriteId);
     battleLog("O Elite ergue a cabeça e uiva: Chamado da Matilha! Ele fica vulnerável enquanto chama.");
+    battleHint("Chamado da Matilha: o Elite vai passar 2 rodadas uivando sem atacar — aproveite! Na terceira, outro Presa chega.");
     renderBattle();
     await sleep(1000);
     return;
@@ -1368,6 +1377,7 @@ async function wolfTurn(wolf) {
         }
       }));
     battleLog("Um Presa de Aço respondeu ao chamado!");
+    battleHint("O reforço chegou. Termine os dois para fechar o tutorial.");
     renderBattle();
     await sleep(900);
     return;
@@ -1459,7 +1469,7 @@ async function battleVictory() {
   const wolves = battle.enemies.length;
   const xp = battle.phase === 1 ? 34 : battle.phase === 2 ? 33 * wolves
     : creatureXp(5, currentHunter.level, "elite") + (battle.summoned ? creatureXp(2, currentHunter.level) : 0);
-  const gold = battle.phase === 3 ? 45 + (battle.summoned ? 15 : 0) : PRESA.gold * wolves;
+  const gold = battle.phase === 3 ? 55 + (battle.summoned ? 15 : 0) : PRESA.gold * wolves;
   const levels = gainXp(currentHunter, xp);
   if (levels > 0) {
     const stats = derivedStats(currentHunter.attributes);
@@ -1524,7 +1534,7 @@ async function showNatureDraw() {
     <p class="nature-note">Independente do despertar, o caminho quem cria é o próprio
     jogador. Você pode escolher o Fogo e usá-lo para dano em área, queimadura, cura,
     buff em ataques — a natureza é o começo, não o limite.</p>
-    <div class="nature-cards" id="natureCards"></div>`;
+    <div class="nature-detail" id="natureCards"></div>`;
   $("battleModalActions").innerHTML = "";
   $("battleModal").classList.remove("hidden");
   const reelItem = (nature) => `
@@ -1547,35 +1557,41 @@ async function showNatureDraw() {
     $(`natureSlot${slot}`).classList.add("locked");
     $(`natureSlot${slot}`).style.setProperty("--nature", drawn[slot].color);
   }
-  $("natureCards").innerHTML = drawn.map((nature) => `
-    <div class="nature-card" data-nature-card="${nature.id}" style="--nature:${nature.color}">
-      <button type="button" class="nature-card-head" data-expand="${nature.id}">
-        <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span>
-        <strong>${nature.name}</strong><span class="nature-chevron">▾</span>
-      </button>
-      <div class="nature-card-body">
-        <span>${nature.intro}</span>
-        <small>${nature.effect}</small>
-        <button type="button" class="btn-primary nature-choose" data-nature="${nature.id}">
-          Tomar ${nature.name} para mim</button>
-      </div>
-    </div>`).join("");
-  document.querySelectorAll("[data-expand]").forEach((head) =>
-    head.addEventListener("click", () => {
-      const card = head.closest(".nature-card");
-      const wasOpen = card.classList.contains("open");
-      document.querySelectorAll(".nature-card").forEach((c) => c.classList.remove("open"));
-      if (!wasOpen) card.classList.add("open");
-    }));
-  document.querySelectorAll("[data-nature]").forEach((button) =>
-    button.addEventListener("click", async () => {
-      currentHunter.nature = button.dataset.nature;
-      await persistHunter();
-      $("battleModal").classList.add("hidden");
-      startTutorialBattle(false, 3, true);
-      const nature = NATURES.find((n) => n.id === currentHunter.nature);
-      battleHint(`Presa de Aço Elite! Em Arma, ative o símbolo de ${nature.name} ao lado do golpe.`);
-    }));
+  const openDetail = (nature) => {
+    $("natureCards").innerHTML = `
+      <div class="nature-card open" style="--nature:${nature.color}">
+        <div class="nature-card-head">
+          <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span>
+          <strong>${nature.name}</strong>
+        </div>
+        <div class="nature-card-body">
+          <span>${nature.intro}</span>
+          <small>${nature.effect}</small>
+          <button type="button" class="btn-primary nature-choose" data-nature="${nature.id}">
+            Tomar ${nature.name} para mim</button>
+        </div>
+      </div>`;
+    document.querySelectorAll("[data-nature]").forEach((button) =>
+      button.addEventListener("click", async () => {
+        currentHunter.nature = button.dataset.nature;
+        await persistHunter();
+        $("battleModal").classList.add("hidden");
+        startTutorialBattle(false, 3, true);
+        const chosen = NATURES.find((n) => n.id === currentHunter.nature);
+        battleHint(`Presa de Aço Elite! Em Arma, ative o símbolo de ${chosen.name} para reforçar o golpe.`);
+      }));
+  };
+  drawn.forEach((nature, i) => {
+    const slot = $(`natureSlot${i}`);
+    slot.classList.add("clickable");
+    slot.title = `Ver ${nature.name}`;
+    slot.addEventListener("click", () => {
+      document.querySelectorAll(".nature-slot").forEach((el) => el.classList.remove("selected"));
+      slot.classList.add("selected");
+      openDetail(nature);
+    });
+  });
+  battleHint(null);
 }
 
 function battleDefeat() {

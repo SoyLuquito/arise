@@ -1155,3 +1155,44 @@
   .battle-hint { bottom: 286px; }
   .nature-slot { min-width: 0; }
 }
+
+/* Log estreito recolhível, tutorial abaixo, skills achatadas com scroll */
+.battle-top-stack { position: absolute; z-index: 7; top: 58px; left: 50%; transform: translateX(-50%);
+  width: min(430px, 92%); display: grid; gap: 7px; }
+.battle-log-wrap { position: relative; }
+.battle-log { position: static; transform: none; width: 100%; max-height: 34px; overflow: hidden;
+  transition: max-height .3s ease; }
+.battle-log.open { max-height: 190px; overflow-y: auto; }
+.battle-log-toggle { position: absolute; right: 6px; top: 4px; width: 24px; height: 24px;
+  border-radius: 8px; border: 1px solid rgba(167,139,250,.4); background: rgba(10,7,20,.7);
+  color: #c4b5fd; cursor: pointer; font-size: 12px; }
+.battle-hint { position: static; transform: none; width: 100%; max-width: none;
+  white-space: normal; text-align: center; line-height: 1.45; }
+.action-scroll { display: grid; gap: 6px; max-height: 168px; overflow-y: auto; padding-right: 3px;
+  scrollbar-width: thin; scrollbar-color: rgba(167,139,250,.55) transparent; }
+.skill-button { padding: 8px 13px; border-radius: 12px; }
+.skill-button strong { font-size: 15.5px; }
+.skill-button small { font-size: 11.5px; }
+.nature-bar { width: 100%; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 7px 13px; margin-bottom: 6px; border-radius: 12px; font: inherit; color: #fff;
+  border: 1px solid var(--nature); background: rgba(10,7,20,.65); transition: .18s; }
+.nature-bar strong, .nature-bar span:nth-child(2) { font-family: Rajdhani, sans-serif; font-weight: 800; font-size: 15.5px; }
+.nature-bar small { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+.nature-bar .nature-symbol { width: 22px; height: 22px; background: #f4f0ff; }
+.nature-bar.on { box-shadow: 0 0 18px var(--nature); }
+.nature-bar.on .nature-symbol { background: var(--nature); filter: drop-shadow(0 0 7px var(--nature)); }
+.nature-bar:disabled { opacity: .35; cursor: not-allowed; }
+.nature-line { height: 30px; display: grid; place-items: center; visibility: hidden; margin-bottom: 7px; }
+.nature-line.visible { visibility: visible; }
+.nature-slot.clickable { cursor: pointer; }
+.nature-slot.selected { outline: 2px solid var(--nature); outline-offset: 2px; }
+.nature-detail { margin-top: 12px; }
+.channel-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 5px;
+  border-radius: 50%; border: 1px solid #f59e0b; background: rgba(69,26,3,.8); font-size: 11px;
+  animation: channel-pulse 1s ease-in-out infinite; vertical-align: -4px; }
+@keyframes channel-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.55); }
+  50% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } }
+@media (max-width: 820px) {
+  .battle-top-stack { top: 52px; }
+  .action-scroll { max-height: 156px; }
+}

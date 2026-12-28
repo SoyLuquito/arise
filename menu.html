@@ -215,7 +215,6 @@
         </div>
         <div class="battle-grid enemy-grid" id="enemyGrid"></div>
         <div class="battle-grid player-grid" id="playerGrid"></div>
-        <div class="battle-hint hidden" id="battleHint"></div>
         <div class="battle-floats" id="battleFloats"></div>
         <div class="battle-hud">
           <strong id="battlePlayerName">—</strong>
@@ -224,7 +223,13 @@
           <div class="vital"><span>XP</span><div class="bar bar-xp"><i id="battleXpFill"></i></div><strong id="battleXpText"></strong></div>
         </div>
         <div class="battle-actions" id="battleActions"></div>
-        <div class="battle-log" id="battleLog"></div>
+        <div class="battle-top-stack">
+          <div class="battle-log-wrap">
+            <div class="battle-log" id="battleLog"></div>
+            <button type="button" class="battle-log-toggle" id="battleLogToggle" title="Expandir/recolher registro">▾</button>
+          </div>
+          <div class="battle-hint hidden" id="battleHint"></div>
+        </div>
         <div class="battle-modal hidden" id="battleModal">
           <div class="battle-modal-card">
             <span class="kicker" id="battleModalKicker">Missão tutorial</span>
