@@ -144,6 +144,30 @@ export const ITEM_CATALOG = Object.fromEntries(
   APTITUDES.flatMap((a) => a.starter || []).map((item) => [item.id, item])
 );
 
+
+// Maestria por tipo de arma: usos necessários para sair de cada nível.
+// Começa no 0, o 10 é o máximo — um pináculo pensado para poucos.
+// Custo por nível: 10, 100, 500, 1k, 2k, 5k, 10k, 20k, 50k, 100k usos
+// (188.610 usos no total até o nível 10).
+export const MASTERY_COSTS = [10, 100, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+export const MASTERY_MAX = MASTERY_COSTS.length;
+export function masteryLevel(uses) {
+  let level = 0, remaining = uses || 0;
+  while (level < MASTERY_MAX && remaining >= MASTERY_COSTS[level]) {
+    remaining -= MASTERY_COSTS[level];
+    level += 1;
+  }
+  return level;
+}
+export function masteryProgress(uses) {
+  const level = masteryLevel(uses);
+  if (level >= MASTERY_MAX) return { level, current: uses, needed: null, pct: 100 };
+  const spent = MASTERY_COSTS.slice(0, level).reduce((a, b) => a + b, 0);
+  const current = (uses || 0) - spent;
+  const needed = MASTERY_COSTS[level];
+  return { level, current, needed, pct: Math.min(100, (current / needed) * 100) };
+}
+
 export function aptitudeById(id) {
   return APTITUDES.find((a) => a.id === id) || APTITUDES[0];
 }

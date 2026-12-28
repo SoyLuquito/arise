@@ -6,7 +6,8 @@
 import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
   APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATALOG, ITEM_CATEGORIES, aptitudeById,
-  baseAttributes, derivedStats, newHunter, rankColor, validateNickname,
+  baseAttributes, derivedStats, masteryLevel, masteryProgress, newHunter,
+  rankColor, validateNickname,
   xpForNextLevel
 } from "./game-data.js";
 import { onAuthStateChanged, signOut, updateProfile }
@@ -80,21 +81,26 @@ function normalizeHunter(hunter) {
 }
 function masteryOf(item) {
   if (!item.weaponCategory) return null;
-  return currentHunter.mastery?.[item.weaponCategory] || { level: 1, uses: 0 };
+  const entry = currentHunter.mastery?.[item.weaponCategory] || { uses: 0 };
+  return { uses: entry.uses || 0, ...masteryProgress(entry.uses || 0) };
 }
 // Cada habilidade de arma usada conta 1 uso na maestria daquele tipo.
 async function registerWeaponUse(item) {
   if (!item?.weaponCategory) return;
   currentHunter.mastery = currentHunter.mastery || {};
-  const entry = currentHunter.mastery[item.weaponCategory] || { level: 1, uses: 0 };
-  entry.uses += 1;
+  const entry = currentHunter.mastery[item.weaponCategory] || { uses: 0 };
+  const before = masteryLevel(entry.uses || 0);
+  entry.uses = (entry.uses || 0) + 1;
+  entry.level = masteryLevel(entry.uses);
   currentHunter.mastery[item.weaponCategory] = entry;
+  const leveledUp = entry.level > before;
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
   try {
     await updateDoc(doc(db, "hunters", currentHunter.uid), {
       mastery: currentHunter.mastery, updatedAt: serverTimestamp()
     });
   } catch { /* o uso fica na memória e salva na próxima escrita */ }
+  return { level: entry.level, uses: entry.uses, leveledUp };
 }
 async function persistInventory() {
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
@@ -330,7 +336,7 @@ function itemCardHTML(item, { actions }) {
   const stats = [
     item.damage ? `<span>Dano <strong>${item.damage}</strong></span>` : "",
     item.defense ? `<span>Defesa <strong>+${item.defense}</strong></span>` : "",
-    masteryOf(item) ? `<span>Maestria ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong> · ${masteryOf(item).uses} usos</span>` : ""
+    masteryOf(item) ? `<span>Maestria ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong>${masteryOf(item).needed ? ` · ${masteryOf(item).current.toLocaleString("pt-BR")}/${masteryOf(item).needed.toLocaleString("pt-BR")} usos` : " · máxima"}</span>` : ""
   ].join("");
   const skills = (item.skills || []).map((skill) => `
     <div class="skill-row">
@@ -353,6 +359,7 @@ function itemCardHTML(item, { actions }) {
         <span class="item-card-rank">${rankTag(item.rank)}</span>
       </div>
       ${stats ? `<div class="item-card-stats">${stats}</div>` : ""}
+      ${masteryOf(item) ? `<div class="mastery-bar"><i style="width:${masteryOf(item).pct}%"></i></div>` : ""}
       ${item.description ? `<p class="item-card-desc">${item.description}</p>` : ""}
       ${skills ? `<div class="item-card-skills">${skills}</div>` : ""}
       ${actions ? `<div class="item-card-actions">
