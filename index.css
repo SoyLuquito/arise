@@ -96,8 +96,8 @@
   .shell { grid-template-columns: 1fr; }
   .hero { min-height: 100svh; }
   .hero-top { justify-content: flex-end; }
-  .hero-art { height: 76svh; top: 10svh; right: 50%; transform: translateX(52%); }
-  .hero-copy { margin-top: 54svh; padding-bottom: 56px; }
+  .hero-art { height: 94svh; top: 15svh; right: 50%; transform: translateX(52%); }
+  .hero-copy { margin-top: 63svh; padding-bottom: 56px; }
   .hero-shade { background: linear-gradient(0deg, var(--bg) 2%, transparent 55%), linear-gradient(180deg, rgba(7,5,14,.6), transparent 32%); }
   .hero-logo { font-size: clamp(44px, 13vw, 64px); }
   .hero-features { gap: 18px; flex-wrap: nowrap; justify-content: space-between; }
