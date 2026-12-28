@@ -9,7 +9,7 @@ import {
   baseAttributes, critChance, damageBonusPct, derivedStats, dodgeChance, masteryLevel, masteryProgress,
   gainXp, newHunter, regenPerTick, rollSkillDamage, skillDps,
   rankColor, validateNickname,
-  xpForNextLevel
+  xpForNextLevel, NATURES, creatureXp
 } from "./game-data.js";
 import { onAuthStateChanged, signOut, updateProfile }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -101,7 +101,7 @@ async function registerWeaponUse(item) {
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
   try {
     await updateDoc(doc(db, "hunters", currentHunter.uid), {
-      mastery: currentHunter.mastery, inventory: currentHunter.inventory, updatedAt: serverTimestamp()
+      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, updatedAt: serverTimestamp()
     });
   } catch { /* o uso fica na memória e salva na próxima escrita */ }
   return { level: entry.level, uses: entry.uses, leveledUp };
@@ -776,7 +776,7 @@ async function persistHunter() {
       level: currentHunter.level, xp: currentHunter.xp, gold: currentHunter.gold,
       hp: currentHunter.hp, mana: currentHunter.mana,
       attributes: currentHunter.attributes, unspentPoints: currentHunter.unspentPoints || 0,
-      mastery: currentHunter.mastery, inventory: currentHunter.inventory, updatedAt: serverTimestamp()
+      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, updatedAt: serverTimestamp()
     });
   } catch { /* salva na próxima escrita */ }
 }
@@ -820,14 +820,18 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   }
   const wolves = phase === 1
     ? [makeWolf("wolf1", "assets/presa-2.svg", 1)]
-    : [makeWolf("wolf2", "assets/presa-3.svg", 0),
-       makeWolf("wolf3", "assets/presa-4.svg", 2)];
+    : phase === 2
+      ? [makeWolf("wolf2", "assets/presa-3.svg", 0),
+         makeWolf("wolf3", "assets/presa-4.svg", 2)]
+      : [{ ...makeWolf("wolfElite", "assets/presa-de-aco.svg", 1),
+           elite: true, level: 5, hp: 48, hpMax: 48, agi: 7, dmgBonus: 2 }];
   battle = {
     phase, round: 1, acts: 0, turn: null, selectedSkill: null,
     menu: battle?.menu || null, tutorial: true, over: false,
-    enemies: wolves, playerBleed: null, cooldowns: {}, lockPotion: false,
+    enemies: wolves, playerBleed: null, cooldowns: {}, lockPotion: false, natureOn: false, shield: 0, dodgeBuff: 0,
     queue: [
-      ...wolves.map((w) => ({ id: w.id, name: PRESA.name, agi: PRESA.attributes.agilidade })),
+      ...wolves.map((w) => ({ id: w.id, name: w.elite ? "Presa de Aço Elite" : PRESA.name,
+        agi: w.agi || PRESA.attributes.agilidade })),
       { id: "hero", name: currentHunter.nickname, agi: currentHunter.attributes.agilidade ?? 1 }
     ].sort((a, b) => b.agi - a.agi)
   };
@@ -838,12 +842,14 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   const enemyCells = {};
   for (const wolf of wolves) {
     enemyCells[wolf.row] = `
-    <div class="combatant wolf" id="${wolf.id}Sprite" data-enemy="${wolf.id}">
-      <div class="nameplate"><strong>${PRESA.name} ${rankTag(PRESA.rank)} <span id="${wolf.id}Bleed"></span></strong>
-        <div class="bar bar-hp"><i id="${wolf.id}HpFill"></i></div></div>
+    <div class="combatant wolf ${wolf.elite ? "elite" : ""}" id="${wolf.id}Sprite" data-enemy="${wolf.id}">
+      <div class="nameplate"><strong>${wolf.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}</strong>
+        <div class="bar bar-hp"><i id="${wolf.id}HpFill"></i></div>
+        <div class="enemy-effects" id="${wolf.id}Effects"></div></div>
       <img src="${wolf.sprite}" alt="${PRESA.name}">
     </div>`;
   }
+  $("battleScene").classList.toggle("scene-b1", phase === 3);
   battleGrid("enemyGrid", enemyCells, "enemy");
   battleGrid("playerGrid", `
     <div class="combatant hero" id="heroSprite">
@@ -919,6 +925,24 @@ function effectDrop(turns, color = "#ef4444") {
     <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C12 1 3 12.5 3 18a9 9 0 0 0 18 0C21 12.5 12 1 12 1Z" fill="${color}"/></svg>
     <b>${turns}</b></span>`;
 }
+function effectIcon(symbol, turns, color, title) {
+  return `<span class="effect-icon" style="--fx:${color}" title="${title}">
+    <b>${symbol}</b>${turns ? `<i>${turns}</i>` : ""}</span>`;
+}
+function enemyEffectIcons(wolf) {
+  const icons = [];
+  if (wolf.bleed) icons.push(effectIcon("🩸", wolf.bleed.turns, "#ef4444", "Sangramento"));
+  if (wolf.burn) icons.push(effectIcon("🔥", wolf.burn.turns, "#f97316", "Queimando"));
+  if (wolf.chilled) icons.push(effectIcon("❄", wolf.chilled, "#38bdf8", "Resfriado"));
+  if (wolf.frozen) icons.push(effectIcon("🧊", 1, "#7dd3fc", "Congelado"));
+  if (wolf.paralyzed) icons.push(effectIcon("⚡", 1, "#facc15", "Paralisado"));
+  if (wolf.stunned) icons.push(effectIcon("💫", 1, "#d6b25e", "Atordoado"));
+  return icons.join("");
+}
+function effectiveAgi(entry) {
+  const wolf = battle.enemies.find((w) => w.id === entry.id);
+  return wolf?.chilled ? Math.floor(entry.agi / 2) : entry.agi;
+}
 function renderBattle() {
   const stats = derivedStats(currentHunter.attributes);
   $("battleRound").textContent = `Rodada ${battle.round}`;
@@ -930,7 +954,7 @@ function renderBattle() {
   bar.innerHTML = battle.queue.map((entry, index) => `
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
       <span class="init-state">${index === 0 ? "Jogando" : "Próximo"}</span>
-      ${entry.name} <small>AGI ${entry.agi}</small></span>`).join("");
+      ${entry.name} <small>AGI ${effectiveAgi(entry)}</small></span>`).join("");
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     const oldLeft = before[chip.dataset.init];
     if (oldLeft === undefined) return;
@@ -942,9 +966,9 @@ function renderBattle() {
   });
   for (const wolf of battle.enemies) {
     const fill = $(`${wolf.id}HpFill`);
-    if (fill) fill.style.width = pctBar(Math.max(0, wolf.hp), PRESA.hpMax);
-    const badge = $(`${wolf.id}Bleed`);
-    if (badge) badge.innerHTML = wolf.bleed ? effectDrop(wolf.bleed.turns) : "";
+    if (fill) fill.style.width = pctBar(Math.max(0, wolf.hp), wolf.hpMax || PRESA.hpMax);
+    const badge = $(`${wolf.id}Effects`);
+    if (badge) badge.innerHTML = enemyEffectIcons(wolf);
     const sprite = $(`${wolf.id}Sprite`);
     if (sprite) {
       sprite.classList.toggle("dead", wolf.dead);
@@ -979,11 +1003,15 @@ function renderBattleActions() {
     panel = `<div class="action-panel">${(weapon?.skills || []).map((skill, index) => {
       const cd = battle.cooldowns[skill.name] || 0;
       const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
-      return `<button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
+      const nature = NATURES.find((n) => n.id === currentHunter.nature);
+      return `<div class="skill-row"><button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
         data-skill="${index}" ${!heroTurn || cd > 0 || noMp ? "disabled" : ""}>
         <strong>${skill.name}</strong>
         <small>DPS ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
-      </button>`;
+      </button>${nature ? `<button type="button" class="nature-toggle ${battle.natureOn ? "on" : ""}"
+        style="--nature:${nature.color}" data-nature-toggle
+        ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""}
+        title="${nature.name}: +2–6 mágico por 10 MP. ${nature.effect}">${nature.name}</button>` : ""}</div>`;
     }).join("")}</div>`;
   } else if (battle.menu === "habilidades") {
     panel = `<div class="action-panel"><div class="action-empty">Nenhuma habilidade registrada ainda.</div></div>`;
@@ -1018,6 +1046,15 @@ function renderBattleActions() {
     }));
   document.querySelectorAll("[data-skill]").forEach((button) =>
     button.addEventListener("click", () => selectSkill(Number(button.dataset.skill))));
+  document.querySelectorAll("[data-nature-toggle]").forEach((button) =>
+    button.addEventListener("click", () => {
+      battle.natureOn = !battle.natureOn;
+      const nature = NATURES.find((n) => n.id === currentHunter.nature);
+      battleHint(battle.natureOn
+        ? `${nature.name} ativada: +2–6 de dano mágico por 10 MP neste golpe.`
+        : "Natureza desativada.");
+      renderBattle();
+    }));
   document.querySelectorAll("[data-use-item]").forEach((button) =>
     button.addEventListener("click", () => useBattleItem(button.dataset.useItem)));
 }
@@ -1088,6 +1125,8 @@ async function heroTurnStart() {
     await sleep(650);
   }
   battle.selectedSkill = null;
+  battle.dodgeBuff = 0;
+  battle.shield = 0;
   const stats = derivedStats(currentHunter.attributes);
   const hasPotion = currentHunter.inventory.some((item) => item.id === "pocao-hp-pequena");
   battle.lockPotion = hasPotion && currentHunter.hp <= Math.ceil(stats.hpMax * 0.35);
@@ -1105,6 +1144,70 @@ async function heroTurnStart() {
   renderBattle();
 }
 
+function applyNatureEffect(nature, wolf, bonus) {
+  const stats = derivedStats(currentHunter.attributes);
+  const heal = (amount) => {
+    const healed = Math.min(amount, stats.hpMax - currentHunter.hp);
+    if (healed > 0) {
+      currentHunter.hp += healed;
+      floatText("heroSprite", `+${healed}`, "heal");
+    }
+    return healed;
+  };
+  if (nature.id === "fogo" && chance(20)) {
+    wolf.burn = { dmg: 3, turns: 2 };
+    battleLog("Queimando: o Presa de Aço pegou fogo.");
+  } else if (nature.id === "gelo" && chance(25)) {
+    if (wolf.chilled) {
+      wolf.chilled = 0; wolf.frozen = true;
+      battleLog("Congelado: o Presa de Aço virou uma estátua de gelo.");
+    } else {
+      wolf.chilled = 2;
+      battleLog("Resfriado: a Agilidade do Presa de Aço caiu pela metade.");
+    }
+  } else if (nature.id === "raio") {
+    if (chance(10)) {
+      wolf.paralyzed = true;
+      battleLog("Paralisado: o Presa de Aço não consegue se mover.");
+    }
+    let jumps = 0;
+    const jumpChances = [20, 15, 10];
+    let from = wolf;
+    while (jumps < 3 && chance(jumpChances[jumps])) {
+      const adjacent = battle.enemies.filter((w) => !w.dead && w !== from);
+      if (!adjacent.length) break;
+      const target = adjacent[0];
+      target.hp -= bonus;
+      floatText(`${target.id}Sprite`, `-${bonus}`, "crit");
+      battleLog(`O raio saltou e causou ${bonus} de dano mágico em outro Presa.`);
+      if (target.hp <= 0) target.dead = true;
+      from = target;
+      jumps += 1;
+    }
+  } else if (nature.id === "terra" && chance(15)) {
+    wolf.stunned = true;
+    battleLog("Atordoado: o Presa de Aço cambaleia.");
+  } else if (nature.id === "vento" && chance(15)) {
+    const cut = roll(1, 3);
+    wolf.hp -= cut;
+    floatText(`${wolf.id}Sprite`, `-${cut}`);
+    battle.dodgeBuff = 10;
+    battleLog(`Impulso: corte de vento de ${cut} e +10% de esquiva até sua próxima rodada.`);
+  } else if (nature.id === "luz" && chance(20)) {
+    heal(Math.ceil(bonus / 2));
+    if (battle.playerBleed) {
+      battle.playerBleed = null;
+      battleLog("Benção: você se curou e o Sangramento foi removido.");
+    } else battleLog("Benção: a luz fechou suas feridas.");
+  } else if (nature.id === "sombras" && chance(20)) {
+    heal(bonus);
+    battleLog("Dreno: as sombras roubaram vida para você.");
+  } else if (nature.id === "reforco" && chance(20)) {
+    battle.shield = bonus;
+    battleLog(`Postura: escudo de ${bonus} até a próxima rodada.`);
+  }
+}
+
 async function playerAttack(targetId) {
   const wolf = battle.enemies.find((w) => w.id === targetId && !w.dead);
   if (!wolf) return;
@@ -1114,6 +1217,8 @@ async function playerAttack(targetId) {
   battle.turn = "resolving";
   battleHint(null);
   if (skill.mpCost) currentHunter.mana -= skill.mpCost;
+  const nature = battle.natureOn ? NATURES.find((n) => n.id === currentHunter.nature) : null;
+  if (nature) currentHunter.mana = Math.max(0, currentHunter.mana - 10);
   if (skill.cooldown) battle.cooldowns[skill.name] = skill.cooldown;
   registerWeaponUse(weapon);
   $("heroSprite").classList.add("attacking");
@@ -1130,6 +1235,11 @@ async function playerAttack(targetId) {
     let dmg = rollSkillDamage(skill, currentHunter.attributes);
     const crit = chance(critChance(currentHunter.attributes.percepcao ?? 1));
     if (crit) dmg = Math.floor(dmg * 1.5);
+    let natureBonus = 0;
+    if (nature) {
+      natureBonus = roll(2, 6);
+      dmg += natureBonus;
+    }
     wolf.hp -= dmg;
     $(spriteId).classList.add("hit");
     floatText(spriteId, `-${dmg}`, crit ? "crit" : "");
@@ -1138,6 +1248,7 @@ async function playerAttack(targetId) {
       wolf.bleed = { dmg: 3, turns: 2 };
       battleLog("O Presa de Aço está sangrando.");
     }
+    if (nature && wolf.hp > 0) applyNatureEffect(nature, wolf, natureBonus);
     if (skill.name === "Impacto Restaurador") {
       const stats = derivedStats(currentHunter.attributes);
       currentHunter.mana = Math.min(stats.manaMax, currentHunter.mana + 1);
@@ -1148,6 +1259,7 @@ async function playerAttack(targetId) {
     wolf.dead = true;
     battleLog("Um Presa de Aço caiu.");
   }
+  battle.natureOn = false;
   battle.tutorial = battle.phase === 1 ? false : battle.tutorial;
   renderBattle();
   await sleep(800);
@@ -1168,6 +1280,30 @@ heroTurnStart = async function () {
 
 async function wolfTurn(wolf) {
   const spriteId = `${wolf.id}Sprite`;
+  if (wolf.burn) {
+    wolf.hp -= wolf.burn.dmg;
+    floatText(spriteId, `-${wolf.burn.dmg}`, "bleed");
+    battleLog(`Queimando: o Presa de Aço perde ${wolf.burn.dmg} de HP.`);
+    wolf.burn.turns -= 1;
+    if (wolf.burn.turns <= 0) wolf.burn = null;
+    renderBattle();
+    await sleep(600);
+    if (wolf.hp <= 0) {
+      wolf.dead = true;
+      if (battle.enemies.every((w) => w.dead)) battleVictory();
+      return;
+    }
+  }
+  const skip = wolf.frozen ? "Congelado" : wolf.paralyzed ? "Paralisado" : wolf.stunned ? "Atordoado" : null;
+  if (skip) {
+    wolf.frozen = wolf.paralyzed = wolf.stunned = false;
+    if (wolf.chilled) wolf.chilled -= 1;
+    battleLog(`${skip}: o Presa de Aço perdeu a rodada.`);
+    floatText(spriteId, skip);
+    renderBattle();
+    await sleep(800);
+    return;
+  }
   if (wolf.bleed) {
     wolf.hp -= wolf.bleed.dmg;
     floatText(spriteId, `-${wolf.bleed.dmg}`, "bleed");
@@ -1197,18 +1333,24 @@ async function wolfTurn(wolf) {
   await sleep(420);
   skillEffect(attack, "heroSprite");
   $(spriteId).classList.remove("attacking");
-  const playerDodge = dodgeChance(currentHunter.attributes.agilidade ?? 1);
+  const playerDodge = dodgeChance(currentHunter.attributes.agilidade ?? 1) + (battle.dodgeBuff || 0);
   if (chance(playerDodge)) {
     floatText("heroSprite", "Esquivou");
     battleLog(`Você desviou do ${attack} do Presa de Aço.`);
   } else {
-    let dmg = attack === "Mordida" ? roll(4, 8) : roll(2, 5);
+    let dmg = (attack === "Mordida" ? roll(4, 8) : roll(2, 5)) + (wolf.dmgBonus || 0);
     if (attack === "Mordida" && battle.playerBleed) dmg += 2;
     if (attack === "Arranhão" && wolf.hp < 8) dmg += 1; // Frenesi
     const defense = equippedItem("arma2")?.defense || 0;
     dmg = Math.max(1, dmg - defense);
+    if (battle.shield > 0) {
+      const absorbed = Math.min(battle.shield, dmg);
+      battle.shield -= absorbed;
+      dmg -= absorbed;
+      if (absorbed) battleLog(`Seu escudo absorveu ${absorbed} de dano.`);
+    }
     const hasPotion = currentHunter.inventory.some((item) => item.id === "pocao-hp-pequena");
-    if (hasPotion) dmg = Math.min(dmg, Math.max(0, currentHunter.hp - 1));
+    if (hasPotion && battle.phase < 3) dmg = Math.min(dmg, Math.max(0, currentHunter.hp - 1));
     currentHunter.hp -= dmg;
     $("heroSprite").classList.add("hit");
     floatText("heroSprite", `-${dmg}`);
@@ -1219,6 +1361,7 @@ async function wolfTurn(wolf) {
     }
     setTimeout(() => $("heroSprite")?.classList.remove("hit"), 400);
   }
+  if (wolf.chilled) wolf.chilled -= 1;
   renderBattle();
   await sleep(850);
   if (currentHunter.hp <= 0) battleDefeat();
@@ -1236,6 +1379,18 @@ function floatSkillName(name, targetId = "heroSprite") {
   setTimeout(() => el.remove(), 1200);
 }
 function skillEffect(skillName, targetId = "wolf1Sprite") {
+  if (skillName === "Mordida") {
+    const scene = $("battleScene").getBoundingClientRect();
+    const target = $(targetId).getBoundingClientRect();
+    const img = document.createElement("img");
+    img.src = "assets/bite.svg";
+    img.className = "bite-effect";
+    img.style.left = `${target.left - scene.left + target.width / 2}px`;
+    img.style.top = `${target.top - scene.top + target.height / 2}px`;
+    $("battleFloats").append(img);
+    setTimeout(() => img.remove(), 850);
+    return;
+  }
   const fx = { Corte: "fx-slash", Apunhalar: "fx-stab", Arranhão: "fx-slash",
     Mordida: "fx-impact", Cajadada: "fx-impact", "Impacto Restaurador": "fx-impact",
     "Dardo de Mana": "fx-magic", "Tiro Único": "fx-arrow" }[skillName] || "fx-impact";
@@ -1255,10 +1410,10 @@ async function battleVictory() {
   battleHint(null);
   renderBattle();
   const wolves = battle.enemies.length;
-  const xp = battle.phase === 1 ? 34 : 33 * wolves;
+  const xp = battle.phase === 1 ? 34 : battle.phase === 2 ? 33 * wolves : creatureXp(5, currentHunter.level, "elite");
   const gold = PRESA.gold * wolves;
-  const result = gainXp(currentHunter, xp);
-  if (result.levels > 0) {
+  const levels = gainXp(currentHunter, xp);
+  if (levels > 0) {
     const stats = derivedStats(currentHunter.attributes);
     currentHunter.hp = stats.hpMax;
     currentHunter.mana = stats.manaMax;
@@ -1267,7 +1422,7 @@ async function battleVictory() {
   await persistHunter();
   await sleep(800);
   const rewards = `<p><strong>Recompensas:</strong> XP ${xp} · Ouro ${gold}${
-    result.levels ? ` · <strong>Você subiu para o nível ${currentHunter.level} e recuperou todo o HP e MP.</strong>` : ""}</p>`;
+    levels ? ` · <strong>Você subiu para o nível ${currentHunter.level} e recuperou todo o HP e MP.</strong>` : ""}</p>`;
   if (battle.phase === 1) {
     $("battleModalKicker").textContent = "Missão tutorial";
     $("battleModalTitle").textContent = "Presa de Aço derrotado";
@@ -1285,11 +1440,24 @@ async function battleVictory() {
     });
     return;
   }
+  if (battle.phase === 2) {
+    $("battleModalKicker").textContent = "Despertar";
+    $("battleModalTitle").textContent = "Algo mudou em você";
+    $("battleModalText").innerHTML = `${rewards}
+      <p>Você sente a energia do Sistema fluindo pelo seu corpo, como se cada veia
+      tivesse virado um rio de luz. Lá em cima, os deuses observam em silêncio,
+      decidindo qual será o seu destino.</p>`;
+    $("battleModalActions").innerHTML =
+      `<button class="btn-primary" id="battleDestiny" type="button">Decidir meu destino</button>`;
+    $("battleModal").classList.remove("hidden");
+    $("battleDestiny").addEventListener("click", showNatureDraw);
+    return;
+  }
   $("battleModalKicker").textContent = "Missão tutorial concluída";
-  $("battleModalTitle").textContent = "A matilha caiu";
+  $("battleModalTitle").textContent = "O Elite caiu";
   $("battleModalText").innerHTML = `${rewards}
-    <p>O último lobo desaba e a estação enfim fica em silêncio. Seu despertar chegou —
-    e lá embaixo, o próximo andar espera.</p>`;
+    <p>O Presa de Aço Elite desaba e o B1 enfim fica em silêncio. Seu despertar
+    chegou — e lá embaixo, o próximo andar espera.</p>`;
   $("battleModalActions").innerHTML = `
     <button class="btn-primary" id="battleNextFloor" type="button">Descer para o próximo andar</button>
     <button class="btn-ghost" id="battleBack" type="button">Voltar ao painel</button>`;
@@ -1299,6 +1467,50 @@ async function battleVictory() {
     showToast("Próximo andar em construção.");
   });
   $("battleBack").addEventListener("click", exitBattle);
+}
+
+async function showNatureDraw() {
+  const drawn = [...NATURES].sort(() => Math.random() - 0.5).slice(0, 3);
+  $("battleModalKicker").textContent = "Despertar";
+  $("battleModalTitle").textContent = "Os deuses decidem";
+  $("battleModalText").innerHTML = `
+    <div class="nature-slots">${[0, 1, 2].map((i) =>
+      `<div class="nature-slot" id="natureSlot${i}">?</div>`).join("")}</div>
+    <p class="nature-note">Independente do despertar, o caminho quem cria é o próprio
+    jogador. Você pode escolher o Fogo e usá-lo para dano em área, queimadura, cura,
+    buff em ataques — a natureza é o começo, não o limite.</p>
+    <div class="nature-cards" id="natureCards"></div>`;
+  $("battleModalActions").innerHTML = "";
+  $("battleModal").classList.remove("hidden");
+  for (let slot = 0; slot < 3; slot += 1) {
+    const el = $(`natureSlot${slot}`);
+    const spin = setInterval(() => {
+      const nature = NATURES[Math.floor(Math.random() * NATURES.length)];
+      el.textContent = nature.name;
+      el.style.setProperty("--nature", nature.color);
+    }, 90);
+    await sleep(1100 + slot * 650);
+    clearInterval(spin);
+    el.textContent = drawn[slot].name;
+    el.style.setProperty("--nature", drawn[slot].color);
+    el.classList.add("locked");
+  }
+  $("natureCards").innerHTML = drawn.map((nature) => `
+    <button type="button" class="nature-card" data-nature="${nature.id}"
+      style="--nature:${nature.color}">
+      <strong>${nature.name}</strong>
+      <span>${nature.intro}</span>
+      <small>${nature.effect}</small>
+    </button>`).join("");
+  document.querySelectorAll("[data-nature]").forEach((card) =>
+    card.addEventListener("click", async () => {
+      currentHunter.nature = card.dataset.nature;
+      await persistHunter();
+      $("battleModal").classList.add("hidden");
+      startTutorialBattle(false, 3, true);
+      const nature = NATURES.find((n) => n.id === currentHunter.nature);
+      battleHint(`Presa de Aço Elite! Em Arma, ative ${nature.name} no botão ao lado do golpe: +2–6 mágico por 10 MP.`);
+    }));
 }
 
 function battleDefeat() {

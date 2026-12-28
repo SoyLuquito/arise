@@ -1064,3 +1064,47 @@
 .item-button-row { display: flex; align-items: center; gap: 11px; text-align: left; }
 .item-button-row img { width: 26px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: none; }
 .item-button-row span { display: grid; gap: 2px; }
+
+/* Efeitos sem desalinhar, elite, B1, natureza, mordida */
+.combatant .nameplate { width: 168px; }
+.enemy-effects { height: 19px; display: flex; gap: 4px; justify-content: center; align-items: center; }
+.effect-icon { position: relative; display: inline-grid; place-items: center; width: 19px; height: 19px;
+  border-radius: 50%; background: rgba(10,7,20,.75); border: 1px solid var(--fx); font-size: 10px; }
+.effect-icon b { font-size: 10px; line-height: 1; }
+.effect-icon i { position: absolute; right: -4px; bottom: -4px; min-width: 12px; height: 12px;
+  display: grid; place-items: center; border-radius: 99px; background: var(--fx); color: #fff;
+  font-size: 8.5px; font-style: normal; font-weight: 900; }
+.battle-scene.scene-b1 { background-image: url("assets/metro-b1.svg"); }
+.combatant.wolf.elite img { width: clamp(185px, 21vw, 275px); }
+.bite-effect { position: absolute; z-index: 9; width: 190px; pointer-events: none;
+  transform: translate(-50%,-50%); mix-blend-mode: screen; }
+.skill-row { display: flex; gap: 7px; align-items: stretch; }
+.skill-row .skill-button { flex: 1; }
+.nature-toggle { flex: none; padding: 0 12px; border-radius: 13px; cursor: pointer; font: inherit;
+  font-family: Rajdhani, sans-serif; font-weight: 800; font-size: 13.5px; color: var(--nature);
+  border: 1px solid var(--nature); background: rgba(10,7,20,.6); transition: .18s; }
+.nature-toggle.on { background: var(--nature); color: #14091f; box-shadow: 0 0 18px var(--nature); }
+.nature-toggle:disabled { opacity: .35; cursor: not-allowed; }
+.nature-slots { display: flex; gap: 12px; justify-content: center; margin: 8px 0 14px; }
+.nature-slot { min-width: 132px; padding: 20px 12px; border-radius: 16px; text-align: center;
+  font-family: Rajdhani, sans-serif; font-size: 21px; font-weight: 800; color: var(--nature, #c4b5fd);
+  border: 1px solid var(--nature, rgba(167,139,250,.4)); background: rgba(10,7,20,.72);
+  box-shadow: inset 0 0 24px rgba(0,0,0,.55); }
+.nature-slot.locked { box-shadow: 0 0 26px var(--nature); animation: nature-lock .45s ease; }
+@keyframes nature-lock { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.nature-note { font-size: 13.5px; color: var(--muted); }
+.nature-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.nature-card { display: grid; gap: 8px; align-content: start; text-align: center; cursor: pointer;
+  padding: 16px 13px; border-radius: 16px; font: inherit; color: #fff;
+  border: 1px solid var(--nature); background: linear-gradient(170deg, rgba(20,12,38,.92), rgba(10,7,20,.94));
+  transition: .18s; }
+.nature-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 0 22px var(--nature); }
+.nature-card strong { font-family: Rajdhani, sans-serif; font-size: 20px; color: var(--nature); }
+.nature-card span { font-size: 12.5px; line-height: 1.55; color: #d9d2f2; }
+.nature-card small { font-size: 11px; line-height: 1.45; color: var(--muted); }
+@media (max-width: 820px) {
+  .nature-cards { grid-template-columns: 1fr; }
+  .nature-slot { min-width: 0; flex: 1; font-size: 16px; padding: 15px 6px; }
+  .combatant.wolf.elite img { width: 158px; }
+}
+.hero-logo, .wordmark { animation-duration: 9s; }

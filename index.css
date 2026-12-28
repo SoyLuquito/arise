@@ -179,3 +179,4 @@
 .hero-logo .logo-i, .wordmark .logo-i {
   background: none; animation: none; color: transparent;
 }
+.hero-logo, .wordmark { animation-duration: 9s; }
