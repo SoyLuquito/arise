@@ -254,7 +254,12 @@ export function newHunter({ uid, nickname, aptitudeId }) {
     mana: manaMax,
     energy: energyMax,
     attributes,
-    inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true })),
+    inventory: [
+      ...(aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true })),
+      { id: "pocao-hp-pequena", name: "Poção de HP pequena", type: "consumivel",
+        category: "consumiveis", rank: "E", heal: 30, equipped: false,
+        description: "Recupera 30 de HP ao usar." }
+    ],
     mastery: {},
     unspentPoints: 0, // por tipo de arma: { Espada: { level, uses } }
     guildId: null

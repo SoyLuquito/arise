@@ -1040,3 +1040,9 @@
 
 .battle-hint { bottom: 152px; }
 @media (max-width: 820px) { .battle-hint { bottom: 232px; } }
+
+/* Três lobos cabem nas linhas; cura em verde */
+.combatant.wolf img { width: clamp(148px, 16.5vw, 218px); }
+.float-text.heal { color: #4ade80; }
+.skill-button.tutorial-glow { animation: skill-glow 1s ease-in-out infinite; }
+@media (max-width: 820px) { .combatant.wolf img { width: 122px; } }
