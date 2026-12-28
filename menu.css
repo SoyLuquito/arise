@@ -1249,3 +1249,16 @@
   .battle-actions { width: min(360px, 62vw); left: auto; right: 10px; transform: none; bottom: 10px; }
   .action-scroll { max-height: 126px; }
 }
+
+/* Tela cheia com elementos compactos e grids menores afastados */
+.battle-grid { top: 36%; height: 48%; width: 33%; gap: 10px 26px; }
+.player-grid { left: 4%; }
+.enemy-grid { right: 4%; }
+.battle-top-stack { width: min(420px, 92vw); }
+.battle-hud { width: 262px; }
+.battle-actions { width: min(392px, 94vw); }
+.action-scroll { max-height: 132px; }
+@media (max-width: 820px) {
+  .battle-grid { width: 47%; gap: 8px 14px; }
+  .battle-actions { width: min(320px, 60vw); }
+}
