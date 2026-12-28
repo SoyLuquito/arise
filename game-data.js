@@ -145,27 +145,25 @@ export const ITEM_CATALOG = Object.fromEntries(
 );
 
 
-// Maestria por tipo de arma: usos necessários para sair de cada nível.
-// Começa no 0, o 10 é o máximo — um pináculo pensado para poucos.
-// Custo por nível: 10, 100, 500, 1k, 2k, 5k, 10k, 20k, 50k, 100k usos
-// (188.610 usos no total até o nível 10).
-export const MASTERY_COSTS = [10, 100, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
-export const MASTERY_MAX = MASTERY_COSTS.length;
+// Maestria por tipo de arma: os usos ACUMULAM — cada número é o total
+// necessário para alcançar aquele nível (chegar ao 1 com 10 usos, ao 2
+// com 100 no total, ou seja, só mais 90). Começa no 0, o 10 é o máximo:
+// 100.000 usos no total, um pináculo para poucos.
+export const MASTERY_THRESHOLDS = [10, 100, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+export const MASTERY_MAX = MASTERY_THRESHOLDS.length;
 export function masteryLevel(uses) {
-  let level = 0, remaining = uses || 0;
-  while (level < MASTERY_MAX && remaining >= MASTERY_COSTS[level]) {
-    remaining -= MASTERY_COSTS[level];
-    level += 1;
-  }
-  return level;
+  return MASTERY_THRESHOLDS.filter((total) => (uses || 0) >= total).length;
 }
 export function masteryProgress(uses) {
-  const level = masteryLevel(uses);
-  if (level >= MASTERY_MAX) return { level, current: uses, needed: null, pct: 100 };
-  const spent = MASTERY_COSTS.slice(0, level).reduce((a, b) => a + b, 0);
-  const current = (uses || 0) - spent;
-  const needed = MASTERY_COSTS[level];
-  return { level, current, needed, pct: Math.min(100, (current / needed) * 100) };
+  const total = uses || 0;
+  const level = masteryLevel(total);
+  if (level >= MASTERY_MAX) return { level, current: total, needed: null, pct: 100 };
+  const needed = MASTERY_THRESHOLDS[level];
+  const previous = level === 0 ? 0 : MASTERY_THRESHOLDS[level - 1];
+  return {
+    level, current: total, needed,
+    pct: Math.min(100, ((total - previous) / (needed - previous)) * 100)
+  };
 }
 
 export function aptitudeById(id) {
