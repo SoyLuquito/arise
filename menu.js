@@ -99,8 +99,6 @@ function renderCreationPreview() {
   $("previewTitle").textContent = aptitude.name;
   $("previewClassIcon").src = aptitude.icon;
   const attrs = baseAttributes(selectedAptitude);
-  const gear = (aptitude.starter || []).map((item) => `<strong>${item.name} [${item.rank}]</strong>`).join(" e ");
-  $("creationNote").innerHTML = `Você começa no <strong>Rank E</strong>, nível 1, com 100 de ouro e ${gear} equipado.`;
   $("previewStats").innerHTML = ATTRIBUTES.map((attr) => `
     <span class="preview-stat ${aptitude.bonus[attr.key] ? "boosted" : ""}">
       ${attr.short}<strong>${attrs[attr.key]}</strong>
