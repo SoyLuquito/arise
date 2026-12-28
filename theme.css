@@ -132,3 +132,4 @@ a { color: var(--purple-bright); }
     white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
   }
 }
+.toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

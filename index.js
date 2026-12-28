@@ -66,6 +66,7 @@ function closeModal() {
 }
 function showToast(message) {
   $("toastMessage").textContent = message;
+  $("toast").style.fontSize = message.length > 42 ? "10px" : message.length > 32 ? "11px" : "";
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3400);

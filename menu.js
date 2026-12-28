@@ -24,6 +24,7 @@ let toastTimer;
 
 function showToast(message) {
   $("toastMessage").textContent = message;
+  $("toast").style.fontSize = message.length > 42 ? "10px" : message.length > 32 ? "11px" : "";
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3600);
@@ -221,8 +222,8 @@ async function handleCreateHunter(localOnly = false) {
     renderDashboard();
     showScreen("dashboardScreen");
     showToast(localOnly
-      ? `Despertar concluído em modo local. Bem-vindo, ${nickname}.`
-      : `Despertar concluído. Bem-vindo ao Sistema, ${nickname}.`);
+      ? `Bem-vindo, ${nickname} (modo local).`
+      : `Bem-vindo ao Sistema, ${nickname}.`);
   } catch (error) {
     errorBox.textContent = creationErrorMessage(error);
     // Sem Firestore ativo, ninguém fica travado na tela de criação.
