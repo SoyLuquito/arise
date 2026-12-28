@@ -728,7 +728,7 @@ document.querySelectorAll("[data-section]").forEach((button) =>
       return;
     }
     const names = { habilidades: "Habilidades", portais: "Portais", mercado: "Mercado", arena: "Arena", guilda: "Guilda" };
-    showToast(`${names[section]} ainda está sendo construído pelo Sistema.`);
+    showToast(`${names[section]} em construção.`);
     $("perfilMenu")?.classList.add("hidden");
   }));
 $("perfilToggle")?.addEventListener("click", (event) => {
@@ -742,4 +742,4 @@ document.addEventListener("click", (event) => {
 });
 document.querySelectorAll("[data-soon]").forEach((button) =>
   button.addEventListener("click", () =>
-    showToast(`${button.dataset.soon} ainda está sendo construído pelo Sistema.`)));
+    showToast(`${button.dataset.soon} em construção.`)));

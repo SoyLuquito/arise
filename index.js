@@ -88,6 +88,9 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
     const input = $(button.dataset.target);
     const revealing = input.type === "password";
     input.type = revealing ? "text" : "password";
+    button.innerHTML = revealing
+      ? '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 7.2A16.9 16.9 0 0 0 2.5 12s3.4 6 9.5 6c1.5 0 2.9-.3 4.1-.9M9.9 9.9a2.5 2.5 0 0 0 3.5 3.5"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
     button.setAttribute("aria-label", revealing ? "Esconder senha" : "Mostrar senha");
   });
 });
