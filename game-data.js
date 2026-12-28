@@ -24,7 +24,7 @@ export const APTITUDES = [
     title: "A ponta da lança",
     description: "A vanguarda equilibrada, que transforma força física e domínio de armas em pressão constante no corpo a corpo.",
     starter: [
-      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "2–4" }
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Espada", image: "assets/items/espada-de-ferro.svg", rank: "E", damage: "5–9", skills: [{ name: "Corte", damage: "5–9", mpCost: 0, cooldown: 0, effect: "Realiza um corte simples em um alvo da fileira da frente." }] }
     ],
     color: "#fb923c",
     bonus: { forca: 2, vitalidade: 1 }
@@ -36,8 +36,8 @@ export const APTITUDES = [
     title: "A Muralha Inquebrável",
     description: "Uma muralha inabalável na linha de frente, criado para absorver impactos massivos e ser o último a cair no campo de batalha.",
     starter: [
-      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "2–4" },
-      { id: "broquel-de-madeira", name: "Broquel de Madeira", type: "escudo", slot: "arma2", category: "armaduras", rank: "E", defense: 1 }
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Espada", image: "assets/items/espada-de-ferro.svg", rank: "E", damage: "5–9", skills: [{ name: "Corte", damage: "5–9", mpCost: 0, cooldown: 0, effect: "Realiza um corte simples em um alvo da fileira da frente." }] },
+      { id: "broquel-de-madeira", name: "Broquel de Madeira", type: "escudo", slot: "arma2", category: "armaduras", weaponCategory: "Escudo", rank: "E", defense: 1, skills: [] }
     ],
     color: "#60a5fa",
     bonus: { vitalidade: 2, forca: 1 }
@@ -49,7 +49,7 @@ export const APTITUDES = [
     title: "A lâmina que ninguém vê",
     description: "Velocidade, crítico e o primeiro golpe. Termina a luta antes que ela comece.",
     starter: [
-      { id: "faca-de-ferro", name: "Faca de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "1–3" }
+      { id: "faca-de-ferro", name: "Faca de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Faca", image: "assets/items/faca-de-ferro.svg", rank: "E", damage: "3–6", skills: [{ name: "Apunhalar", damage: "3–6", mpCost: 0, cooldown: 0, effect: "Apunhala um alvo da fileira da frente. 10% de chance de causar Sangramento." }] }
     ],
     color: "#a78bfa",
     bonus: { agilidade: 2, percepcao: 1 }
@@ -60,7 +60,7 @@ export const APTITUDES = [
     name: "Mago",
     title: "O artilheiro arcano",
     starter: [
-      { id: "cajado-de-madeira", name: "Cajado de Madeira", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "1–3" }
+      { id: "cajado-de-madeira", name: "Cajado de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Cajado", rank: "E", damage: "5–11", skills: [{ name: "Dardo de Mana", damage: "5–11", mpCost: 2, cooldown: 0, effect: "Dispara um dardo de mana em um alvo de qualquer fileira." }, { name: "Cajadada", damage: "1–3", mpCost: 0, cooldown: 0, effect: "Dá uma cajadada em um alvo da fileira da frente." }] }
     ],
     description: "Mana profunda e dano em área. Frágil de perto, devastador de longe.",
     color: "#e879f9",
@@ -72,7 +72,7 @@ export const APTITUDES = [
     name: "Atirador",
     title: "O predador de longa distância",
     starter: [
-      { id: "arco-de-madeira", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "2–4" }
+      { id: "arco-de-madeira", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Arco", rank: "E", damage: "3–11", skills: [{ name: "Tiro Único", damage: "3–11", mpCost: 0, cooldown: 0, effect: "Dispara uma flecha em um alvo de qualquer fileira." }] }
     ],
     description: "Precisão cirúrgica à distância. Enxerga o ponto fraco antes de todo mundo.",
     color: "#4ade80",
@@ -85,7 +85,7 @@ export const APTITUDES = [
     title: "O protetor invisível",
     description: "O pilar de sustentação, canalizando magia restauradora para fechar feridas fatais, purificar maldições e fortalecer aliados (e a si mesmo).",
     starter: [
-      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "1–3" }
+      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Porrete", image: "assets/items/porrete-de-ferro.svg", rank: "E", damage: "3–7", skills: [{ name: "Impacto Restaurador", damage: "3–7", mpCost: 0, cooldown: 0, effect: "Realiza um golpe em um alvo da fileira da frente. Ao acertar, recupera 1 de MP." }] }
     ],
     color: "#facc15",
     bonus: { intelecto: 1, vitalidade: 1, percepcao: 1 }
@@ -134,6 +134,16 @@ export const ITEM_CATEGORIES = [
   { id: "missoes", label: "Missões" }
 ];
 
+
+// Catálogo dos itens iniciais: fichas antigas recebem imagem, skills e
+// categoria daqui na leitura. Skills de arma não gastam MP (salvo as que
+// dizem o custo) e têm cooldown próprio; usar a arma sobe a maestria e
+// libera novas skills. Sangramento: dano mínimo da arma que causou, pelos
+// próximos 2 turnos do alvo.
+export const ITEM_CATALOG = Object.fromEntries(
+  APTITUDES.flatMap((a) => a.starter || []).map((item) => [item.id, item])
+);
+
 export function aptitudeById(id) {
   return APTITUDES.find((a) => a.id === id) || APTITUDES[0];
 }
@@ -178,7 +188,7 @@ export function newHunter({ uid, nickname, aptitudeId }) {
     mana: manaMax,
     energy: energyMax,
     attributes,
-    inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true })),
+    inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true, mastery: { level: 1, uses: 0 } })),
     guildId: null
   };
 }

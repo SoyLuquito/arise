@@ -5,7 +5,7 @@
 // local e sincronizar depois — sem perder o personagem criado.
 import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
-  APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATEGORIES, aptitudeById,
+  APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATALOG, ITEM_CATEGORIES, aptitudeById,
   baseAttributes, derivedStats, newHunter, rankColor, validateNickname,
   xpForNextLevel
 } from "./game-data.js";
@@ -54,18 +54,27 @@ function withTimeout(promise, ms = 7000) {
 // Tag de Rank: único lugar onde colchetes aparecem, sempre na cor do Rank.
 function rankTag(rank) {
   const id = rank === "F" ? "E" : (rank || "E");
-  return `<span class="rank-tag" style="color:${rankColor(id)}">[${id}]</span>`;
+  return `<span class="rank-tag" style="color:${rankColor(id)}">${id}</span>`;
 }
 // Fichas criadas antes da mudança de Rank/slots são corrigidas na leitura.
 function normalizeHunter(hunter) {
   if (!hunter) return hunter;
   const slotMap = { "mao-principal": "arma1", "mao-secundaria": "arma2" };
-  hunter.inventory = (hunter.inventory || []).map((item) => ({
-    ...item,
-    rank: item.rank === "F" ? "E" : (item.rank || "E"),
-    slot: slotMap[item.slot] || item.slot || null,
-    category: item.category || (item.type === "escudo" ? "armaduras" : "armas")
-  }));
+  hunter.inventory = (hunter.inventory || []).map((item) => {
+    const base = ITEM_CATALOG[item.id] || {};
+    return {
+      ...base, ...item,
+      image: item.image || base.image || null,
+      skills: item.skills || base.skills || [],
+      weaponCategory: item.weaponCategory || base.weaponCategory || null,
+      damage: base.damage || item.damage,
+      mastery: item.mastery || { level: 1, uses: 0 },
+      rank: item.rank === "F" ? "E" : (item.rank || "E"),
+      slot: slotMap[item.slot] || item.slot || null,
+      category: item.category || base.category ||
+        (item.type === "escudo" ? "armaduras" : "armas")
+    };
+  });
   return hunter;
 }
 async function persistInventory() {
@@ -230,14 +239,6 @@ function renderDashboard() {
       <strong>${hunter.attributes[attr.key] ?? 1}</strong>
     </div>`).join("");
 
-  const items = hunter.inventory || [];
-  $("weaponRow").innerHTML = items.length ? items.map((item) => `
-    <div class="item-row">
-      <span class="item-icon"><svg viewBox="0 0 24 24"><path d="M4 20 15.5 8.5M14 4l6 6-8.5 2L9 9.5 14 4Zm-8.5 12.5L4 20l3.5-1.5"/></svg></span>
-      <span><strong>${item.name}</strong><small>${item.type === "escudo" ? `Escudo · defesa +${item.defense ?? 0}` : `Arma · dano ${item.damage}`}${item.equipped ? " · equipado" : " · no inventário"}</small></span>
-      <span class="rank-chip">${rankTag(item.rank)}</span>
-    </div>`).join("") : `
-    <div class="item-row"><span><strong>Nenhum equipamento</strong><small>Visite a loja quando ela abrir.</small></span></div>`;
 
   const quests = [
     { label: "Entrar no Sistema", progress: "1/1", done: true },
@@ -284,12 +285,134 @@ const CATEGORY_ICONS = {
   missoes: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2.2L13 21l-3-2.2L7 21l-3-2.2V4a1 1 0 0 1 1-1h1Zm3 5h6M9 12h6"/>'
 };
 function itemIcon(item) {
+  if (item.image) return `<img class="item-img" src="${item.image}" alt="" aria-hidden="true">`;
   const path = CATEGORY_ICONS[item.category] || CATEGORY_ICONS.armas;
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 }
 function equippedInSlot(slotId) {
   return (currentHunter.inventory || []).findIndex(
     (item) => item.equipped && item.slot === slotId);
+}
+const isDesktop = () => window.matchMedia("(min-width: 821px)").matches;
+
+// Card flutuante do item: no desktop aparece ao passar o mouse e fixa ao
+// clicar; no mobile abre ao tocar, como janela que pode ser fechada.
+let popoverPinned = false;
+let confirmingDiscard = false;
+
+function itemCardHTML(item, { actions }) {
+  const color = rankColor(item.rank === "F" ? "E" : item.rank);
+  const slotLabel = EQUIP_SLOTS.find((s) => s.id === item.slot)?.label;
+  const meta = [
+    item.weaponCategory,
+    slotLabel ? `Slot ${slotLabel}` : null,
+    item.equipped ? "Equipado" : null
+  ].filter(Boolean).join(" · ");
+  const stats = [
+    item.damage ? `<span>Dano <strong>${item.damage}</strong></span>` : "",
+    item.defense ? `<span>Defesa <strong>+${item.defense}</strong></span>` : "",
+    item.mastery ? `<span>Maestria <strong>Nv. ${item.mastery.level}</strong> · ${item.mastery.uses} usos</span>` : ""
+  ].join("");
+  const skills = (item.skills || []).map((skill) => `
+    <div class="skill-row">
+      <div class="skill-head">
+        <strong>${skill.name}</strong>
+        <span>Dano ${skill.damage}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
+      </div>
+      <p>${skill.effect}</p>
+    </div>`).join("");
+  const canDiscard = item.category !== "missoes" && item.category !== "eventos";
+  return `
+    <div class="item-card" style="--rank-color:${color}">
+      <button class="item-card-close" id="popoverClose" type="button" aria-label="Fechar">×</button>
+      <div class="item-card-head">
+        <span class="inv-icon big">${itemIcon(item)}</span>
+        <div>
+          <strong class="item-card-name">${item.name}</strong>
+          <small>${meta}</small>
+        </div>
+        <span class="item-card-rank">${rankTag(item.rank)}</span>
+      </div>
+      ${stats ? `<div class="item-card-stats">${stats}</div>` : ""}
+      ${item.description ? `<p class="item-card-desc">${item.description}</p>` : ""}
+      ${skills ? `<div class="item-card-skills">${skills}</div>` : ""}
+      ${actions ? `<div class="item-card-actions">
+        ${item.slot ? `<button class="btn-primary btn-small-primary" id="equipToggle" type="button">
+          ${item.equipped ? "Desequipar" : "Equipar"}</button>` : ""}
+        ${canDiscard ? (confirmingDiscard
+          ? `<span class="discard-confirm">Descartar de vez?
+               <button class="btn-danger" id="discardConfirm" type="button">Confirmar</button>
+               <button class="btn-ghost btn-small" id="discardCancel" type="button">Cancelar</button>
+             </span>`
+          : `<button class="btn-ghost btn-small btn-discard" id="discardButton" type="button">Descartar</button>`)
+          : ""}
+      </div>` : ""}
+    </div>`;
+}
+
+function positionPopover(anchor) {
+  const pop = $("itemPopover");
+  if (!isDesktop() || !anchor) { pop.style.left = ""; pop.style.top = ""; return; }
+  const rect = anchor.getBoundingClientRect();
+  const width = 320;
+  let left = rect.right + 14;
+  if (left + width > window.innerWidth - 12) left = rect.left - width - 14;
+  pop.style.left = `${Math.max(12, left)}px`;
+  pop.style.top = `${Math.min(Math.max(12, rect.top), window.innerHeight - pop.offsetHeight - 12)}px`;
+}
+
+function showItemPopover(index, anchor, pinned) {
+  const item = (currentHunter.inventory || [])[index];
+  if (!item) return;
+  selectedItemIndex = index;
+  popoverPinned = pinned;
+  const pop = $("itemPopover");
+  pop.innerHTML = itemCardHTML(item, { actions: pinned });
+  pop.classList.remove("hidden");
+  pop.classList.toggle("pinned", pinned);
+  $("popoverBackdrop").classList.toggle("hidden", !(pinned && !isDesktop()));
+  positionPopover(anchor);
+  $("popoverClose").addEventListener("click", hideItemPopover);
+  $("equipToggle")?.addEventListener("click", toggleEquip);
+  $("discardButton")?.addEventListener("click", () => {
+    confirmingDiscard = true;
+    showItemPopover(selectedItemIndex, anchor, true);
+  });
+  $("discardCancel")?.addEventListener("click", () => {
+    confirmingDiscard = false;
+    showItemPopover(selectedItemIndex, anchor, true);
+  });
+  $("discardConfirm")?.addEventListener("click", discardItem);
+  document.querySelectorAll(".inv-cell, .doll-slot").forEach((el) =>
+    el.classList.toggle("selected",
+      Number(el.dataset.item ?? el.dataset.slotIndex) === index));
+}
+function hideItemPopover() {
+  popoverPinned = false;
+  confirmingDiscard = false;
+  selectedItemIndex = null;
+  $("itemPopover").classList.add("hidden");
+  $("popoverBackdrop").classList.add("hidden");
+  document.querySelectorAll(".inv-cell.selected, .doll-slot.selected")
+    .forEach((el) => el.classList.remove("selected"));
+}
+$("popoverBackdrop").addEventListener("click", hideItemPopover);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") hideItemPopover();
+});
+
+// Liga hover (desktop) e clique/toque (fixa ou abre) num elemento de item.
+function bindItemElement(element, index) {
+  element.addEventListener("mouseenter", () => {
+    if (isDesktop() && !popoverPinned) showItemPopover(index, element, false);
+  });
+  element.addEventListener("mouseleave", () => {
+    if (isDesktop() && !popoverPinned) hideItemPopover();
+  });
+  element.addEventListener("click", () => {
+    confirmingDiscard = false;
+    showItemPopover(index, element, true);
+  });
 }
 
 function renderInventory() {
@@ -304,15 +427,15 @@ function renderInventory() {
     const item = index >= 0 ? items[index] : null;
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `doll-slot slot-${slot.id} ${item ? "filled" : ""} ${index === selectedItemIndex && item ? "selected" : ""}`;
+    button.className = `doll-slot slot-${slot.id} ${item ? "filled" : ""}`;
     button.title = item ? `${slot.label}: ${item.name}` : slot.label;
     button.innerHTML = item
       ? `${itemIcon(item)}<small>${slot.label}</small>`
       : `<span class="slot-plus">+</span><small>${slot.label}</small>`;
-    if (item) button.addEventListener("click", () => {
-      selectedItemIndex = index;
-      renderInventory();
-    });
+    if (item) {
+      button.dataset.slotIndex = index;
+      bindItemElement(button, index);
+    }
     $("doll").appendChild(button);
   }
 
@@ -323,6 +446,7 @@ function renderInventory() {
   document.querySelectorAll("[data-filter]").forEach((chip) =>
     chip.addEventListener("click", () => {
       inventoryFilter = chip.dataset.filter;
+      hideItemPopover();
       renderInventory();
     }));
 
@@ -331,7 +455,7 @@ function renderInventory() {
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => inventoryFilter === "todos" || item.category === inventoryFilter);
   $("inventoryGrid").innerHTML = visible.map(({ item, index }) => `
-    <button type="button" class="inv-cell ${index === selectedItemIndex ? "selected" : ""} ${item.equipped ? "equipped" : ""}"
+    <button type="button" class="inv-cell ${item.equipped ? "equipped" : ""}"
       data-item="${index}" title="${item.name}">
       <span class="inv-icon">${itemIcon(item)}</span>
       <span class="inv-name">${item.name}</span>
@@ -339,33 +463,7 @@ function renderInventory() {
     </button>`).join("");
   $("inventoryEmpty").classList.toggle("hidden", visible.length > 0);
   document.querySelectorAll("[data-item]").forEach((cell) =>
-    cell.addEventListener("click", () => {
-      selectedItemIndex = Number(cell.dataset.item);
-      renderInventory();
-    }));
-
-  renderItemDetail();
-}
-
-function renderItemDetail() {
-  const box = $("dollDetail");
-  const item = (currentHunter.inventory || [])[selectedItemIndex];
-  if (!item) {
-    box.innerHTML = `<p class="card-note">Toque num item para ver os detalhes e equipar.</p>`;
-    return;
-  }
-  const slotLabel = EQUIP_SLOTS.find((s) => s.id === item.slot)?.label;
-  const stats = [
-    item.damage ? `Dano ${item.damage}` : null,
-    item.defense ? `Defesa +${item.defense}` : null,
-    slotLabel ? `Slot: ${slotLabel}` : null
-  ].filter(Boolean).join(" · ");
-  box.innerHTML = `
-    <strong>${item.name} ${rankTag(item.rank)}</strong>
-    ${stats ? `<small>${stats}</small>` : ""}
-    ${item.slot ? `<button class="btn-primary btn-small-primary" id="equipToggle" type="button">
-      ${item.equipped ? "Desequipar" : "Equipar"}</button>` : ""}`;
-  $("equipToggle")?.addEventListener("click", toggleEquip);
+    bindItemElement(cell, Number(cell.dataset.item)));
 }
 
 async function toggleEquip() {
@@ -383,8 +481,21 @@ async function toggleEquip() {
     });
     item.equipped = true;
   }
+  const index = selectedItemIndex;
   renderInventory();
   renderDashboard();
+  showItemPopover(index, document.querySelector(`[data-item="${index}"]`), true);
+  await persistInventory();
+}
+
+async function discardItem() {
+  const item = currentHunter.inventory[selectedItemIndex];
+  if (!item) return;
+  currentHunter.inventory.splice(selectedItemIndex, 1);
+  hideItemPopover();
+  renderInventory();
+  renderDashboard();
+  showToast(`${item.name} descartado.`);
   await persistInventory();
 }
 

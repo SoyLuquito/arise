@@ -47,10 +47,10 @@ Definida em 27/12/2026 a partir das referências do Luca:
 
 ## Ranks e colchetes (28/12/2026)
 
-Colchetes só aparecem em tag de Rank, sempre na cor oficial do Rank:
-[E] branco, [D] amarelo claro, [C] laranja claro, [B] bronze,
-[A] prateado, [S] dourado, [N] turquesa brilhante, [M] roxo brilhante.
-Não existe Rank F: o equipamento inicial é [E]. A tabela vive em
+Sem colchetes em lugar nenhum, nem no Rank: a tag é só a letra, sempre
+na cor oficial do Rank: E branco, D amarelo claro, C laranja claro,
+B bronze, A prateado, S dourado, N turquesa brilhante, M roxo brilhante.
+Não existe Rank F: o equipamento inicial é E. A tabela vive em
 `RANKS`/`rankColor` no `game-data.js` e vale para caçador, itens e portais.
 
 ## Inventário (28/12/2026)
@@ -62,3 +62,20 @@ peitoral, braço E, braço D, calça, pés, Arma 1, Arma 2 e 3 acessórios.
 Consumíveis, Eventos e Missões. Tocar num item mostra detalhes e o botão
 Equipar/Desequipar; um item por slot, equipar troca o anterior e salva
 no Firestore (ou local, no modo de teste). A ficha mostra só HP e MP.
+
+## Armas iniciais e card do item (28/12/2026)
+
+Espada de Ferro E: Corte 5–9, fileira da frente. Faca de Ferro E:
+Apunhalar 3–6, 10% de Sangramento (dano mínimo da arma por 2 turnos do
+alvo). Cajado de Madeira E: Dardo de Mana 5–11 por 2 MP em qualquer
+fileira + Cajadada 1–3. Arco de Madeira E: Tiro Único 3–11 em qualquer
+fileira. Porrete de Ferro E: Impacto Restaurador 3–7, recupera 1 MP ao
+acertar. Skills de arma não gastam MP salvo custo declarado e têm
+cooldown próprio; armas têm categoria (Espada, Lança, Machado...) e
+maestria que sobe com o uso e libera novas skills. Imagens dos itens são
+pixel art enviada pelo Luca (assets/items/), embutidas no repositório.
+
+Card do item: desktop mostra ao passar o mouse e fixa ao clicar; mobile
+abre ao tocar como janela flutuante fechável. Detalhes na cor do Rank,
+com equipar/desequipar e descartar com confirmação (exceto itens de
+missão/evento). Inventário no desktop cabe na tela, só o grid rola.

@@ -84,8 +84,8 @@
       </span>
       <nav class="topnav" aria-label="Seções do jogo">
         <button class="topnav-item active" type="button" data-section="inicio">Início</button>
-        <button class="topnav-item" type="button" data-section="portais">Portais</button>
         <button class="topnav-item" type="button" data-section="inventario">Inventário</button>
+        <button class="topnav-item" type="button" data-section="portais">Portais</button>
         <button class="topnav-item" type="button" data-section="arena">Arena</button>
         <button class="topnav-item" type="button" data-section="guilda">Guilda</button>
       </nav>
@@ -146,13 +146,6 @@
           <p class="card-note">A cada nível: +1 em todos os atributos e 3 pontos para distribuir.</p>
         </section>
 
-        <section class="card" aria-label="Equipamento">
-          <div class="card-title">
-            <h3>Equipamento</h3>
-            <span class="kicker">Inventário</span>
-          </div>
-          <div class="item-list" id="weaponRow"></div>
-        </section>
       </div>
 
       <div class="dashboard-column">
@@ -163,9 +156,9 @@
           </div>
           <p class="card-text">Envie seu caçador para uma caçada, feche o jogo e volte para colher XP, ouro e drops.</p>
           <div class="portal-options">
-            <div class="portal-option"><strong class="rank-tag" style="color:#ffffff">[E]</strong><small>5 min · seguro</small></div>
-            <div class="portal-option"><strong class="rank-tag" style="color:#fde68a">[D]</strong><small>15 min · risco médio</small></div>
-            <div class="portal-option"><strong class="rank-tag" style="color:#fdba74">[C]</strong><small>60 min · risco alto</small></div>
+            <div class="portal-option"><strong class="rank-tag" style="color:#ffffff">E</strong><small>5 min · seguro</small></div>
+            <div class="portal-option"><strong class="rank-tag" style="color:#fde68a">D</strong><small>15 min · risco médio</small></div>
+            <div class="portal-option"><strong class="rank-tag" style="color:#fdba74">C</strong><small>60 min · risco alto</small></div>
           </div>
           <button class="btn-primary portal-button" type="button" data-soon="Portais">Entrar no portal</button>
         </section>
@@ -197,7 +190,6 @@
           <div class="doll" id="doll">
             <img class="doll-art" src="assets/hunter-neutral.svg" alt="" aria-hidden="true">
           </div>
-          <div class="doll-detail" id="dollDetail"></div>
         </div>
         <div class="card inventory-card">
           <div class="inventory-filters" id="inventoryFilters"></div>
@@ -209,13 +201,15 @@
 
     <nav class="bottomnav" aria-label="Navegação">
       <button class="bottomnav-item active" type="button" data-section="inicio"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg><span>Início</span></button>
-      <button class="bottomnav-item" type="button" data-section="portais"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Portais</span></button>
       <button class="bottomnav-item" type="button" data-section="inventario"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></svg><span>Inventário</span></button>
-      <button class="bottomnav-item" type="button" data-section="arena"><svg viewBox="0 0 24 24"><path d="M5 4v6a7 7 0 0 0 14 0V4M5 4H3v3h2M19 4h2v3h-2M12 17v3m-4 1h8"/></svg><span>Arena</span></button>
+      <button class="bottomnav-item" type="button" data-section="portais"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Portais</span></button>
+            <button class="bottomnav-item" type="button" data-section="arena"><svg viewBox="0 0 24 24"><path d="M5 4v6a7 7 0 0 0 14 0V4M5 4H3v3h2M19 4h2v3h-2M12 17v3m-4 1h8"/></svg><span>Arena</span></button>
       <button class="bottomnav-item" type="button" data-section="guilda"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 4 4V20"/></svg><span>Guilda</span></button>
     </nav>
   </main>
 
+  <div class="item-popover hidden" id="itemPopover" role="dialog" aria-label="Detalhes do item"></div>
+  <div class="popover-backdrop hidden" id="popoverBackdrop"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span></div>
 </body>
 </html>
