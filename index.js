@@ -167,7 +167,7 @@ document.addEventListener("keydown", (event) => {
 // usa "Sair" na tela principal.
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    showToast(`Sessão detectada. Bem-vindo de volta, ${user.displayName || "caçador"}.`);
+    showToast(`Bem-vindo de volta, ${user.displayName || "caçador"}.`);
     goToGame();
   }
 });

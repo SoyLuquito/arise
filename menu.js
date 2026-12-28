@@ -110,7 +110,7 @@ async function persistInventory() {
     await updateDoc(doc(db, "hunters", currentHunter.uid), {
       inventory: currentHunter.inventory, updatedAt: serverTimestamp()
     });
-  } catch { showToast("Não foi possível salvar o inventário agora."); }
+  } catch { showToast("Não foi possível salvar agora."); }
 }
 
 /* ---------- Criação do caçador ---------- */
@@ -338,7 +338,7 @@ async function handleSync() {
     currentHunter.localOnly = false;
     localStorage.removeItem(localKey(currentHunter.uid));
     renderDashboard();
-    showToast("Caçador sincronizado com a nuvem.");
+    showToast("Sincronizado com a nuvem.");
   } catch (error) {
     showToast(creationErrorMessage(error));
   } finally {
