@@ -978,7 +978,7 @@ function renderBattle() {
     if (fill) fill.style.width = pctBar(Math.max(0, wolf.hp), wolf.hpMax || PRESA.hpMax);
     const channel = $(`${wolf.id}Channel`);
     if (channel) channel.innerHTML = wolf.channeling
-      ? `<span class="channel-icon" title="Chamado da Matilha">🐺</span>` : "";
+      ? `<span class="channel-icon" title="Chamado da Matilha"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M4 3l3 4c2-1 5-1 7 1l6 2-5 2c0 3-2 5-5 6l-1 3h-2l-1-3c-2 0-4-1-5-3L3 9l2-2L4 3Zm3.5 6.5A1.3 1.3 0 1 0 7.5 12a1.3 1.3 0 0 0 0-2.5Z"/></svg></span>` : "";
     const badge = $(`${wolf.id}Effects`);
     if (badge) badge.innerHTML = enemyEffectIcons(wolf);
     const sprite = $(`${wolf.id}Sprite`);
@@ -1012,7 +1012,13 @@ function renderBattleActions() {
   const weapon = equippedItem("arma1");
   let panel = "";
   if (battle.menu === "arma") {
-    panel = `<div class="action-panel">${(weapon?.skills || []).map((skill, index) => {
+    const nature = NATURES.find((n) => n.id === currentHunter.nature);
+    const natureBar = nature ? `<button type="button" class="nature-bar ${battle.natureOn ? "on" : ""}"
+      style="--nature:${nature.color}" data-nature-toggle
+      ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""} title="${nature.effect}">
+      <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span>
+      <span>${nature.name}</span><small>+2–6 mágico · 10 MP</small></button>` : "";
+    panel = `<div class="action-panel">${natureBar}<div class="action-scroll">${(weapon?.skills || []).map((skill, index) => {
       const cd = battle.cooldowns[skill.name] || 0;
       const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
       return `<div class="skill-row"><button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
@@ -1020,17 +1026,17 @@ function renderBattleActions() {
         <strong>${skill.name}</strong>
         <small>DPS ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
       </button></div>`;
-    }).join("")}</div>`;
+    }).join("")}</div></div>`;
   } else if (battle.menu === "habilidades") {
     panel = `<div class="action-panel"><div class="action-empty">Nenhuma habilidade registrada ainda.</div></div>`;
   } else if (battle.menu === "itens") {
     const consumables = currentHunter.inventory.filter((item) => item.category === "consumiveis");
-    panel = `<div class="action-panel">${consumables.length
+    panel = `<div class="action-panel"><div class="action-scroll">${consumables.length
       ? consumables.map((item) => `<button type="button" class="skill-button ${battle.lockPotion ? "tutorial-glow" : ""}"
           data-use-item="${item.id}" ${heroTurn ? "" : "disabled"}>
           <span class="item-button-row">${item.image ? `<img src="${item.image}" alt="">` : ""}
           <span><strong>${item.name}</strong><small>Recupera ${item.heal || 0} de HP</small></span></span></button>`).join("")
-      : `<div class="action-empty">Nenhum item consumível.</div>`}</div>`;
+      : `<div class="action-empty">Nenhum item consumível.</div>`}</div></div>`;
   }
   const nature = NATURES.find((n) => n.id === currentHunter.nature);
   $("battleActions").innerHTML = `
