@@ -878,13 +878,32 @@ function floatText(targetId, text, cls = "") {
   setTimeout(() => el.remove(), 1200);
 }
 
+function effectDrop(turns, color = "#ef4444") {
+  return `<span class="effect-drop" title="Sangramento: ${turns} rodada(s)">
+    <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C12 1 3 12.5 3 18a9 9 0 0 0 18 0C21 12.5 12 1 12 1Z" fill="${color}"/></svg>
+    <b>${turns}</b></span>`;
+}
 function renderBattle() {
   const stats = derivedStats(currentHunter.attributes);
   $("battleRound").textContent = `Rodada ${battle.round}`;
-  $("initiativeBar").innerHTML = battle.queue.map((entry, index) => `
-    <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}">
+  const bar = $("initiativeBar");
+  const before = {};
+  bar.querySelectorAll("[data-init]").forEach((chip) => {
+    before[chip.dataset.init] = chip.getBoundingClientRect().left;
+  });
+  bar.innerHTML = battle.queue.map((entry, index) => `
+    <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
       <span class="init-state">${index === 0 ? "Jogando" : "Próximo"}</span>
       ${entry.name} <small>AGI ${entry.agi}</small></span>`).join("");
+  bar.querySelectorAll("[data-init]").forEach((chip) => {
+    const oldLeft = before[chip.dataset.init];
+    if (oldLeft === undefined) return;
+    const dx = oldLeft - chip.getBoundingClientRect().left;
+    if (!dx) return;
+    chip.animate(
+      [{ transform: `translateX(${dx}px)` }, { transform: "translateX(0)" }],
+      { duration: 550, easing: "cubic-bezier(.22,.9,.3,1)" });
+  });
   $("wolfHpFill").style.width = pctBar(Math.max(0, battle.wolfHp), PRESA.hpMax);
   $("battlePlayerName").textContent =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}`;
@@ -898,11 +917,11 @@ function renderBattle() {
   const wolfBadge = $("wolfBleedBadge");
   if (wolfBadge) {
     wolfBadge.classList.toggle("hidden", !battle.wolfBleed);
-    if (battle.wolfBleed) wolfBadge.textContent = `🩸 ${battle.wolfBleed.turns}`;
+    if (battle.wolfBleed) wolfBadge.innerHTML = effectDrop(battle.wolfBleed.turns);
   }
   $("battlePlayerName").innerHTML =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}` +
-    (battle.playerBleed ? ` <span class="bleed-badge">🩸 ${battle.playerBleed.turns}</span>` : "");
+    (battle.playerBleed ? ` ${effectDrop(battle.playerBleed.turns)}` : "");
   renderBattleActions();
   $("wolfSprite")?.classList.toggle("targetable",
     battle.turn === "hero" && battle.selectedSkill !== null && !battle.over);
