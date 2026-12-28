@@ -102,3 +102,13 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 - XP para o próximo nível = **100 + 50x + 2x² + 0,04x³**, onde x = nível atual − 1, arredondado para a dezena mais próxima. Começo rápido, endgame bem mais lento.
 - Conferência: nível 1 → 100 XP; 10 → 740; 30 → 4.210; 50 → 12.060; 100 → 63.460; 150 → 184.270.
 - **Presa de Aço** (lobo inicial, Rank E nível 2): dá **18 de XP** — 6 lobos para o nível 2.
+
+## Missão tutorial — o metrô (Luca, 28/12/2026)
+
+- Ao criar o caçador, o jogador **não** vai direto ao painel: cai na primeira missão, o metrô abandonado, com janela de explicação (despertar chegando, arma da classe na mão, quebra de dungeon) e o ataque do Presa de Aço.
+- Cenário: arte da estação enviada por Luca (`assets/metro.svg`). Lobo: pixel art enviada por ele (`assets/presa-de-aco.svg`). Jogador: silhueta neutra temporária.
+- Grid 2×3 por lado (fileira da frente e de trás, 3 posições em cada), bem discreto no chão; jogador na frente no meio, lobo na frente no meio do lado dele.
+- HUD desktop primeiro: iniciativa no topo (AGI), rodada, HP do lobo sobre ele, HP/MP do jogador e skills da arma equipada embaixo, registro da luta e dicas de tutorial indicando onde apertar.
+- Presa de Aço: HP 25, AGI 6 (age antes da maioria), Arranhão 2–5 com 20% de Sangramento (2 no próximo turno, sem acumular), Mordida 4–8 com cooldown de 2 rodadas e +2 contra alvo sangrando; padrão Mordida → Arranhão → Arranhão. Passiva +5% de esquiva; Frenesi abaixo de 8 de HP (+1 no Arranhão). Atributos e Defesa não aparecem para o jogador.
+- Vitória: XP 18 + Ouro 15, salva na ficha, e botão para descer ao próximo andar (a montar). Derrota: tentar de novo ou voltar ao painel.
+- A aba Portais reabre a missão para teste/repetição enquanto o próximo andar não existe.
