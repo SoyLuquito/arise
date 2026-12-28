@@ -18,7 +18,7 @@
   <section class="loading-screen" id="loadingScreen" aria-label="Carregando">
     <span class="brand brand-loading"><span class="wordmark" aria-label="Arise">AR<span class="logo-i">I</span>SE</span></span>
     </span>
-    <div class="kicker" id="loadingText">[ Conectando ao Sistema... ]</div>
+    <div class="kicker" id="loadingText">Conectando ao Sistema...</div>
     <div class="bar bar-xp loading-bar"><i id="loadingFill"></i></div>
   </section>
 
@@ -108,9 +108,8 @@
         <div class="character-shade"></div>
         <div class="rank-badge" id="rankBadge" title="Rank do caçador">E</div>
         <div class="character-info">
-          <div class="kicker" id="hunterKicker">[ Caçador Rank E ]</div>
           <h2 class="character-name" id="hunterName">—</h2>
-          <p class="character-title" id="hunterTitle">—</p>
+          <p class="character-title"><img class="title-class-icon" id="hunterClassIcon" src="" alt="" aria-hidden="true"><span id="hunterTitle">—</span></p>
           <div class="level-row">
             <span class="level-chip" id="levelChip">Nv. 1</span>
             <div class="bar bar-xp level-bar"><i id="xpFill"></i></div>
@@ -119,7 +118,6 @@
           <div class="vital-list">
             <div class="vital"><span>HP</span><div class="bar bar-hp"><i id="hpFill"></i></div><strong id="hpText">100</strong></div>
             <div class="vital"><span>MP</span><div class="bar bar-mana"><i id="manaFill"></i></div><strong id="manaText">100</strong></div>
-            <div class="vital"><span>EN</span><div class="bar bar-energy"><i id="energyFill"></i></div><strong id="energyText">100</strong></div>
           </div>
         </div>
       </section>
@@ -128,7 +126,7 @@
         <section class="card quest-card" aria-label="Missão diária">
           <div class="card-title">
             <h3>Missão diária</h3>
-            <span class="kicker">[ Daily Quest ]</span>
+            <span class="kicker">Daily Quest</span>
           </div>
           <p class="quest-name">Treino estranho — primeiros passos</p>
           <ul class="quest-list" id="questList"></ul>
@@ -142,7 +140,7 @@
         <section class="card" aria-label="Atributos">
           <div class="card-title">
             <h3>Atributos</h3>
-            <span class="kicker">[ Status ]</span>
+            <span class="kicker">Status</span>
           </div>
           <div class="attribute-grid" id="attributeGrid"></div>
           <p class="card-note">A cada nível: +1 em todos os atributos e 3 pontos para distribuir.</p>
@@ -151,7 +149,7 @@
         <section class="card" aria-label="Equipamento">
           <div class="card-title">
             <h3>Equipamento</h3>
-            <span class="kicker">[ Inventário ]</span>
+            <span class="kicker">Inventário</span>
           </div>
           <div class="item-list" id="weaponRow"></div>
         </section>
@@ -161,13 +159,13 @@
         <section class="card portal-card" aria-label="Próximo portal">
           <div class="card-title">
             <h3>Portais</h3>
-            <span class="kicker">[ Idle ]</span>
+            <span class="kicker">Idle</span>
           </div>
           <p class="card-text">Envie seu caçador para uma caçada, feche o jogo e volte para colher XP, ouro e drops.</p>
           <div class="portal-options">
-            <div class="portal-option"><strong>Rank E</strong><small>5 min · seguro</small></div>
-            <div class="portal-option"><strong>Rank D</strong><small>15 min · risco médio</small></div>
-            <div class="portal-option"><strong>Rank C</strong><small>60 min · risco alto</small></div>
+            <div class="portal-option"><strong class="rank-tag" style="color:#ffffff">[E]</strong><small>5 min · seguro</small></div>
+            <div class="portal-option"><strong class="rank-tag" style="color:#fde68a">[D]</strong><small>15 min · risco médio</small></div>
+            <div class="portal-option"><strong class="rank-tag" style="color:#fdba74">[C]</strong><small>60 min · risco alto</small></div>
           </div>
           <button class="btn-primary portal-button" type="button" data-soon="Portais">Entrar no portal</button>
         </section>
@@ -175,7 +173,7 @@
         <section class="card" aria-label="Sistemas em breve">
           <div class="card-title">
             <h3>Em breve</h3>
-            <span class="kicker">[ Roadmap ]</span>
+            <span class="kicker">Roadmap</span>
           </div>
           <div class="soon-list">
             <button class="soon-item" type="button" data-soon="Arena"><strong>Arena</strong><small>Duelos assíncronos contra outros caçadores</small></button>
@@ -187,10 +185,32 @@
       </div>
     </div>
 
+
+    <!-- Inventário: boneco com slots + grid filtrável -->
+    <section class="inventory-view hidden" id="inventoryView" aria-label="Inventário">
+      <div class="inventory-head">
+        <h2>Inventário</h2>
+        <span class="kicker" id="inventoryCount"></span>
+      </div>
+      <div class="inventory-layout">
+        <div class="card doll-card">
+          <div class="doll" id="doll">
+            <img class="doll-art" src="assets/hunter-neutral.svg" alt="" aria-hidden="true">
+          </div>
+          <div class="doll-detail" id="dollDetail"></div>
+        </div>
+        <div class="card inventory-card">
+          <div class="inventory-filters" id="inventoryFilters"></div>
+          <div class="inventory-grid" id="inventoryGrid"></div>
+          <p class="inventory-empty hidden" id="inventoryEmpty">Nada por aqui ainda. Drops de portais e itens de missão vão aparecer neste espaço.</p>
+        </div>
+      </div>
+    </section>
+
     <nav class="bottomnav" aria-label="Navegação">
       <button class="bottomnav-item active" type="button" data-section="inicio"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg><span>Início</span></button>
       <button class="bottomnav-item" type="button" data-section="portais"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Portais</span></button>
-      <button class="bottomnav-item" type="button" data-section="inventario"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></svg><span>Itens</span></button>
+      <button class="bottomnav-item" type="button" data-section="inventario"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></svg><span>Inventário</span></button>
       <button class="bottomnav-item" type="button" data-section="arena"><svg viewBox="0 0 24 24"><path d="M5 4v6a7 7 0 0 0 14 0V4M5 4H3v3h2M19 4h2v3h-2M12 17v3m-4 1h8"/></svg><span>Arena</span></button>
       <button class="bottomnav-item" type="button" data-section="guilda"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 4 4V20"/></svg><span>Guilda</span></button>
     </nav>

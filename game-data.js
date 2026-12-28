@@ -21,10 +21,10 @@ export const APTITUDES = [
     id: "lutador",
     icon: "assets/icons/lutador.svg",
     name: "Combatente",
-    title: "[ A ponta da lança. ]",
+    title: "A ponta da lança",
     description: "A vanguarda equilibrada, que transforma força física e domínio de armas em pressão constante no corpo a corpo.",
     starter: [
-      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" }
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "2–4" }
     ],
     color: "#fb923c",
     bonus: { forca: 2, vitalidade: 1 }
@@ -33,11 +33,11 @@ export const APTITUDES = [
     id: "vanguardista",
     icon: "assets/icons/tanque.svg",
     name: "Tanque",
-    title: "[ A Muralha Inquebrável. ]",
+    title: "A Muralha Inquebrável",
     description: "Uma muralha inabalável na linha de frente, criado para absorver impactos massivos e ser o último a cair no campo de batalha.",
     starter: [
-      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" },
-      { id: "broquel-de-madeira", name: "Broquel de Madeira", type: "escudo", slot: "mao-secundaria", rank: "F", defense: 1 }
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "2–4" },
+      { id: "broquel-de-madeira", name: "Broquel de Madeira", type: "escudo", slot: "arma2", category: "armaduras", rank: "E", defense: 1 }
     ],
     color: "#60a5fa",
     bonus: { vitalidade: 2, forca: 1 }
@@ -49,7 +49,7 @@ export const APTITUDES = [
     title: "A lâmina que ninguém vê",
     description: "Velocidade, crítico e o primeiro golpe. Termina a luta antes que ela comece.",
     starter: [
-      { id: "faca-de-ferro", name: "Faca de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "1–3" }
+      { id: "faca-de-ferro", name: "Faca de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "1–3" }
     ],
     color: "#a78bfa",
     bonus: { agilidade: 2, percepcao: 1 }
@@ -58,9 +58,9 @@ export const APTITUDES = [
     id: "mago",
     icon: "assets/icons/mago.svg",
     name: "Mago",
-    title: "[ O artilheiro arcano. ]",
+    title: "O artilheiro arcano",
     starter: [
-      { id: "cajado-de-madeira", name: "Cajado de Madeira", type: "arma", slot: "mao-principal", rank: "F", damage: "1–3" }
+      { id: "cajado-de-madeira", name: "Cajado de Madeira", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "1–3" }
     ],
     description: "Mana profunda e dano em área. Frágil de perto, devastador de longe.",
     color: "#e879f9",
@@ -70,9 +70,9 @@ export const APTITUDES = [
     id: "atirador",
     icon: "assets/icons/atirador.svg",
     name: "Atirador",
-    title: "[ O predador de longa distância. ]",
+    title: "O predador de longa distância",
     starter: [
-      { id: "arco-de-madeira", name: "Arco de Madeira", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" }
+      { id: "arco-de-madeira", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "2–4" }
     ],
     description: "Precisão cirúrgica à distância. Enxerga o ponto fraco antes de todo mundo.",
     color: "#4ade80",
@@ -82,14 +82,56 @@ export const APTITUDES = [
     id: "curandeiro",
     icon: "assets/icons/suporte.svg",
     name: "Suporte",
-    title: "[ O protetor invisível. ]",
+    title: "O protetor invisível",
     description: "O pilar de sustentação, canalizando magia restauradora para fechar feridas fatais, purificar maldições e fortalecer aliados (e a si mesmo).",
     starter: [
-      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "1–3" }
+      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "arma1", category: "armas", rank: "E", damage: "1–3" }
     ],
     color: "#facc15",
     bonus: { intelecto: 1, vitalidade: 1, percepcao: 1 }
   }
+];
+
+
+// Ranks do jogo, do mais fraco ao mais forte. Regra visual: colchetes
+// só aparecem em tag de Rank, e cada Rank tem sua cor oficial.
+export const RANKS = [
+  { id: "E", color: "#ffffff", label: "Branco" },
+  { id: "D", color: "#fde68a", label: "Amarelo claro" },
+  { id: "C", color: "#fdba74", label: "Laranja claro" },
+  { id: "B", color: "#d08a4e", label: "Bronze" },
+  { id: "A", color: "#d7dde8", label: "Prateado" },
+  { id: "S", color: "#ffd700", label: "Dourado" },
+  { id: "N", color: "#22e6d6", label: "Turquesa brilhante" },
+  { id: "M", color: "#c084fc", label: "Roxo brilhante" }
+];
+export function rankColor(rank) {
+  return (RANKS.find((r) => r.id === rank) || RANKS[0]).color;
+}
+
+// Slots de equipamento do boneco do inventário.
+export const EQUIP_SLOTS = [
+  { id: "cabeca", label: "Cabeça" },
+  { id: "peitoral", label: "Peitoral" },
+  { id: "braco-esquerdo", label: "Braço E" },
+  { id: "braco-direito", label: "Braço D" },
+  { id: "calca", label: "Calça" },
+  { id: "pes", label: "Pés" },
+  { id: "arma1", label: "Arma 1" },
+  { id: "arma2", label: "Arma 2" },
+  { id: "acessorio1", label: "Acessório" },
+  { id: "acessorio2", label: "Acessório" },
+  { id: "acessorio3", label: "Acessório" }
+];
+
+// Categorias do grid do inventário (filtros).
+export const ITEM_CATEGORIES = [
+  { id: "todos", label: "Todos" },
+  { id: "armas", label: "Armas" },
+  { id: "armaduras", label: "Armaduras" },
+  { id: "consumiveis", label: "Consumíveis" },
+  { id: "eventos", label: "Eventos" },
+  { id: "missoes", label: "Missões" }
 ];
 
 export function aptitudeById(id) {

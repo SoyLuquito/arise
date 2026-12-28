@@ -44,3 +44,21 @@ Definida em 27/12/2026 a partir das referências do Luca:
 - Lutas 100% por turnos. PvE: jogador contra uma horda de 1 a 6 criaturas.
 - Armas têm skills próprias, com ataques diferentes por arma; habilidades de classe entram por cima disso.
 - Classes: Tanque, Lutador, Assassino, Mago, Atirador e Suporte, cada uma com equipamento inicial próprio Rank F.
+
+## Ranks e colchetes (28/12/2026)
+
+Colchetes só aparecem em tag de Rank, sempre na cor oficial do Rank:
+[E] branco, [D] amarelo claro, [C] laranja claro, [B] bronze,
+[A] prateado, [S] dourado, [N] turquesa brilhante, [M] roxo brilhante.
+Não existe Rank F: o equipamento inicial é [E]. A tabela vive em
+`RANKS`/`rankColor` no `game-data.js` e vale para caçador, itens e portais.
+
+## Inventário (28/12/2026)
+
+Tela própria aberta pela navegação (desktop e mobile). À esquerda o
+boneco (silhueta neutra) com slots nos lugares do corpo: cabeça,
+peitoral, braço E, braço D, calça, pés, Arma 1, Arma 2 e 3 acessórios.
+À direita o grid de itens com filtros: Todos, Armas, Armaduras,
+Consumíveis, Eventos e Missões. Tocar num item mostra detalhes e o botão
+Equipar/Desequipar; um item por slot, equipar troca o anterior e salva
+no Firestore (ou local, no modo de teste). A ficha mostra só HP e MP.

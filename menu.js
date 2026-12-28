@@ -5,12 +5,13 @@
 // local e sincronizar depois — sem perder o personagem criado.
 import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
-  APTITUDES, ATTRIBUTES, aptitudeById, baseAttributes,
-  derivedStats, newHunter, validateNickname, xpForNextLevel
+  APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATEGORIES, aptitudeById,
+  baseAttributes, derivedStats, newHunter, rankColor, validateNickname,
+  xpForNextLevel
 } from "./game-data.js";
 import { onAuthStateChanged, signOut, updateProfile }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { doc, getDoc, runTransaction, serverTimestamp }
+import { doc, getDoc, runTransaction, serverTimestamp, updateDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -49,6 +50,33 @@ function withTimeout(promise, ms = 7000) {
   ]);
 }
 
+
+// Tag de Rank: único lugar onde colchetes aparecem, sempre na cor do Rank.
+function rankTag(rank) {
+  const id = rank === "F" ? "E" : (rank || "E");
+  return `<span class="rank-tag" style="color:${rankColor(id)}">[${id}]</span>`;
+}
+// Fichas criadas antes da mudança de Rank/slots são corrigidas na leitura.
+function normalizeHunter(hunter) {
+  if (!hunter) return hunter;
+  const slotMap = { "mao-principal": "arma1", "mao-secundaria": "arma2" };
+  hunter.inventory = (hunter.inventory || []).map((item) => ({
+    ...item,
+    rank: item.rank === "F" ? "E" : (item.rank || "E"),
+    slot: slotMap[item.slot] || item.slot || null,
+    category: item.category || (item.type === "escudo" ? "armaduras" : "armas")
+  }));
+  return hunter;
+}
+async function persistInventory() {
+  if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
+  try {
+    await updateDoc(doc(db, "hunters", currentHunter.uid), {
+      inventory: currentHunter.inventory, updatedAt: serverTimestamp()
+    });
+  } catch { showToast("Não foi possível salvar o inventário agora."); }
+}
+
 /* ---------- Criação do caçador ---------- */
 function selectedClassIndex() {
   return Math.max(0, APTITUDES.findIndex((a) => a.id === selectedAptitude));
@@ -71,7 +99,7 @@ function renderAptitudeGrid() {
         return `<span>+${value} ${attr.short}</span>`;
       }).join("")}</span>
       <span class="aptitude-gear">${(aptitude.starter || []).map((item) =>
-        `${item.name} <b>[${item.rank}]</b>`).join(" · ")}</span>
+        `${item.name} ${rankTag(item.rank)}`).join(" · ")}</span>
     </button>`).join("");
   document.querySelectorAll(".aptitude-card").forEach((card) =>
     card.addEventListener("click", () => selectClass(card.dataset.aptitude)));
@@ -157,8 +185,8 @@ async function handleCreateHunter(localOnly = false) {
     renderDashboard();
     showScreen("dashboardScreen");
     showToast(localOnly
-      ? `[ Despertar concluído em modo local. Bem-vindo, ${nickname}. ]`
-      : `[ Despertar concluído. Bem-vindo ao Sistema, ${nickname}. ]`);
+      ? `Despertar concluído em modo local. Bem-vindo, ${nickname}.`
+      : `Despertar concluído. Bem-vindo ao Sistema, ${nickname}.`);
   } catch (error) {
     errorBox.textContent = creationErrorMessage(error);
     // Sem Firestore ativo, ninguém fica travado na tela de criação.
@@ -175,16 +203,16 @@ async function handleCreateHunter(localOnly = false) {
 function renderDashboard() {
   const hunter = currentHunter;
   const aptitude = aptitudeById(hunter.aptitude);
-  const { hpMax, manaMax, energyMax } = derivedStats(hunter);
+  const { hpMax, manaMax } = derivedStats(hunter);
   const xpNext = xpForNextLevel(hunter.level);
   const pct = (value, max) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 
   document.documentElement.style.setProperty("--accent", aptitude.color);
   $("characterCard").style.setProperty("--accent", aptitude.color);
-  $("rankBadge").textContent = hunter.rank;
-  $("hunterKicker").textContent = `[ Caçador Rank ${hunter.rank} ]`;
+  $("rankBadge").innerHTML = rankTag(hunter.rank);
   $("hunterName").textContent = hunter.nickname;
-  $("hunterTitle").textContent = `${aptitude.name} · ${aptitude.title}`;
+  $("hunterTitle").textContent = aptitude.name;
+  $("hunterClassIcon").src = aptitude.icon;
   $("levelChip").textContent = `Nv. ${hunter.level}`;
   $("xpFill").style.width = pct(hunter.xp, xpNext);
   $("xpText").textContent = `${hunter.xp} / ${xpNext} XP`;
@@ -192,8 +220,6 @@ function renderDashboard() {
   $("hpText").textContent = `${hunter.hp}/${hpMax}`;
   $("manaFill").style.width = pct(hunter.mana, manaMax);
   $("manaText").textContent = `${hunter.mana}/${manaMax}`;
-  $("energyFill").style.width = pct(hunter.energy, energyMax);
-  $("energyText").textContent = `${hunter.energy}/${energyMax}`;
   $("goldValue").textContent = hunter.gold;
   $("crystalValue").textContent = hunter.crystals;
   $("localBanner").classList.toggle("hidden", !hunter.localOnly);
@@ -209,14 +235,14 @@ function renderDashboard() {
     <div class="item-row">
       <span class="item-icon"><svg viewBox="0 0 24 24"><path d="M4 20 15.5 8.5M14 4l6 6-8.5 2L9 9.5 14 4Zm-8.5 12.5L4 20l3.5-1.5"/></svg></span>
       <span><strong>${item.name}</strong><small>${item.type === "escudo" ? `Escudo · defesa +${item.defense ?? 0}` : `Arma · dano ${item.damage}`}${item.equipped ? " · equipado" : " · no inventário"}</small></span>
-      <span class="rank-chip">RANK ${item.rank}</span>
+      <span class="rank-chip">${rankTag(item.rank)}</span>
     </div>`).join("") : `
     <div class="item-row"><span><strong>Nenhum equipamento</strong><small>Visite a loja quando ela abrir.</small></span></div>`;
 
   const quests = [
-    { label: "Entrar no Sistema", progress: "[1/1]", done: true },
-    { label: "Despertar como caçador", progress: "[1/1]", done: true },
-    { label: "Completar o primeiro portal", progress: "[0/1]", done: false }
+    { label: "Entrar no Sistema", progress: "1/1", done: true },
+    { label: "Despertar como caçador", progress: "1/1", done: true },
+    { label: "Completar o primeiro portal", progress: "0/1", done: false }
   ];
   $("questList").innerHTML = quests.map((quest) => `
     <li class="quest-item ${quest.done ? "done" : ""}">
@@ -236,7 +262,7 @@ async function handleSync() {
     currentHunter.localOnly = false;
     localStorage.removeItem(localKey(currentHunter.uid));
     renderDashboard();
-    showToast("[ Caçador sincronizado com a nuvem. ]");
+    showToast("Caçador sincronizado com a nuvem.");
   } catch (error) {
     showToast(creationErrorMessage(error));
   } finally {
@@ -245,13 +271,130 @@ async function handleSync() {
   }
 }
 
+
+/* ---------- Inventário ---------- */
+let inventoryFilter = "todos";
+let selectedItemIndex = null;
+
+const CATEGORY_ICONS = {
+  armas: '<path d="M4 20 15.5 8.5M14 4l6 6-8.5 2L9 9.5 14 4Zm-8.5 12.5L4 20l3.5-1.5"/>',
+  armaduras: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/>',
+  consumiveis: '<path d="M10 3h4M11 3v5l-4.5 8A3.5 3.5 0 0 0 9.5 21h5a3.5 3.5 0 0 0 3-5L13 8V3"/>',
+  eventos: '<path d="M12 3l2.2 5.3L20 9l-4.2 3.8L17 18.5 12 15.7 7 18.5l1.2-5.7L4 9l5.8-.7L12 3Z"/>',
+  missoes: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2.2L13 21l-3-2.2L7 21l-3-2.2V4a1 1 0 0 1 1-1h1Zm3 5h6M9 12h6"/>'
+};
+function itemIcon(item) {
+  const path = CATEGORY_ICONS[item.category] || CATEGORY_ICONS.armas;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+}
+function equippedInSlot(slotId) {
+  return (currentHunter.inventory || []).findIndex(
+    (item) => item.equipped && item.slot === slotId);
+}
+
+function renderInventory() {
+  const items = currentHunter.inventory || [];
+  $("inventoryCount").textContent =
+    `${items.length} ${items.length === 1 ? "item" : "itens"}`;
+
+  // Boneco: silhueta ao centro, slots nos lugares do corpo.
+  $("doll").querySelectorAll(".doll-slot").forEach((el) => el.remove());
+  for (const slot of EQUIP_SLOTS) {
+    const index = equippedInSlot(slot.id);
+    const item = index >= 0 ? items[index] : null;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `doll-slot slot-${slot.id} ${item ? "filled" : ""} ${index === selectedItemIndex && item ? "selected" : ""}`;
+    button.title = item ? `${slot.label}: ${item.name}` : slot.label;
+    button.innerHTML = item
+      ? `${itemIcon(item)}<small>${slot.label}</small>`
+      : `<span class="slot-plus">+</span><small>${slot.label}</small>`;
+    if (item) button.addEventListener("click", () => {
+      selectedItemIndex = index;
+      renderInventory();
+    });
+    $("doll").appendChild(button);
+  }
+
+  // Filtros
+  $("inventoryFilters").innerHTML = ITEM_CATEGORIES.map((cat) => `
+    <button type="button" class="filter-chip ${inventoryFilter === cat.id ? "active" : ""}"
+      data-filter="${cat.id}">${cat.label}</button>`).join("");
+  document.querySelectorAll("[data-filter]").forEach((chip) =>
+    chip.addEventListener("click", () => {
+      inventoryFilter = chip.dataset.filter;
+      renderInventory();
+    }));
+
+  // Grid
+  const visible = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => inventoryFilter === "todos" || item.category === inventoryFilter);
+  $("inventoryGrid").innerHTML = visible.map(({ item, index }) => `
+    <button type="button" class="inv-cell ${index === selectedItemIndex ? "selected" : ""} ${item.equipped ? "equipped" : ""}"
+      data-item="${index}" title="${item.name}">
+      <span class="inv-icon">${itemIcon(item)}</span>
+      <span class="inv-name">${item.name}</span>
+      <span class="inv-meta">${rankTag(item.rank)}${item.qty > 1 ? `<small>×${item.qty}</small>` : ""}${item.equipped ? "<small>equipado</small>" : ""}</span>
+    </button>`).join("");
+  $("inventoryEmpty").classList.toggle("hidden", visible.length > 0);
+  document.querySelectorAll("[data-item]").forEach((cell) =>
+    cell.addEventListener("click", () => {
+      selectedItemIndex = Number(cell.dataset.item);
+      renderInventory();
+    }));
+
+  renderItemDetail();
+}
+
+function renderItemDetail() {
+  const box = $("dollDetail");
+  const item = (currentHunter.inventory || [])[selectedItemIndex];
+  if (!item) {
+    box.innerHTML = `<p class="card-note">Toque num item para ver os detalhes e equipar.</p>`;
+    return;
+  }
+  const slotLabel = EQUIP_SLOTS.find((s) => s.id === item.slot)?.label;
+  const stats = [
+    item.damage ? `Dano ${item.damage}` : null,
+    item.defense ? `Defesa +${item.defense}` : null,
+    slotLabel ? `Slot: ${slotLabel}` : null
+  ].filter(Boolean).join(" · ");
+  box.innerHTML = `
+    <strong>${item.name} ${rankTag(item.rank)}</strong>
+    ${stats ? `<small>${stats}</small>` : ""}
+    ${item.slot ? `<button class="btn-primary btn-small-primary" id="equipToggle" type="button">
+      ${item.equipped ? "Desequipar" : "Equipar"}</button>` : ""}`;
+  $("equipToggle")?.addEventListener("click", toggleEquip);
+}
+
+async function toggleEquip() {
+  const items = currentHunter.inventory;
+  const item = items[selectedItemIndex];
+  if (!item?.slot) return;
+  if (item.equipped) {
+    item.equipped = false;
+  } else {
+    // Um item por slot: o que estava equipado volta pra mochila.
+    items.forEach((other) => {
+      if (other !== item && other.equipped && other.slot === item.slot) {
+        other.equipped = false;
+      }
+    });
+    item.equipped = true;
+  }
+  renderInventory();
+  renderDashboard();
+  await persistInventory();
+}
+
 /* ---------- Fluxo ---------- */
 async function loadHunter(user) {
-  $("loadingText").textContent = "[ Lendo sua ficha de caçador... ]";
+  $("loadingText").textContent = "Lendo sua ficha de caçador...";
   try {
     const snapshot = await withTimeout(getDoc(doc(db, "hunters", user.uid)));
     if (snapshot.exists()) {
-      currentHunter = snapshot.data();
+      currentHunter = normalizeHunter(snapshot.data());
       localStorage.removeItem(localKey(user.uid));
       renderDashboard();
       showScreen("dashboardScreen");
@@ -261,7 +404,7 @@ async function loadHunter(user) {
     // Firestore indisponível: se já existe um caçador local, entra com ele.
     const local = loadLocalHunter(user.uid);
     if (local) {
-      currentHunter = { ...local, localOnly: true };
+      currentHunter = normalizeHunter({ ...local, localOnly: true });
       renderDashboard();
       showScreen("dashboardScreen");
       showToast(friendlyFirestoreError(error));
@@ -273,7 +416,7 @@ async function loadHunter(user) {
 
   const local = loadLocalHunter(user.uid);
   if (local) {
-    currentHunter = { ...local, localOnly: true };
+    currentHunter = normalizeHunter({ ...local, localOnly: true });
     renderDashboard();
     showScreen("dashboardScreen");
     return;
@@ -342,17 +485,23 @@ async function handleLogout() {
 $("logoutButton").addEventListener("click", handleLogout);
 $("creationLogout").addEventListener("click", handleLogout);
 
+function showDashboardView(view) {
+  document.querySelector(".dashboard-grid").classList.toggle("hidden", view !== "inicio");
+  $("inventoryView").classList.toggle("hidden", view !== "inventario");
+  document.querySelectorAll("[data-section]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.section === view));
+  if (view === "inventario") renderInventory();
+  window.scrollTo({ top: 0 });
+}
 document.querySelectorAll("[data-section]").forEach((button) =>
   button.addEventListener("click", () => {
     const section = button.dataset.section;
-    if (section === "inicio") {
-      document.querySelectorAll("[data-section]").forEach((b) =>
-        b.classList.toggle("active", b.dataset.section === "inicio"));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (section === "inicio" || section === "inventario") {
+      showDashboardView(section);
       return;
     }
-    const names = { portais: "Portais", inventario: "Inventário", arena: "Arena", guilda: "Guilda" };
-    showToast(`[ ${names[section]} ainda está sendo construído pelo Sistema. ]`);
+    const names = { portais: "Portais", arena: "Arena", guilda: "Guilda" };
+    showToast(`${names[section]} ainda está sendo construído pelo Sistema.`);
   }));
 document.querySelectorAll("[data-soon]").forEach((button) =>
   button.addEventListener("click", () =>
