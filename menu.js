@@ -296,6 +296,38 @@ onAuthStateChanged(auth, (user) => {
 });
 
 $("hunterNickname").addEventListener("input", renderCreationPreview);
+// Arrastar para trocar de classe (dedo no mobile, mouse no desktop):
+// o trilho acompanha o arrasto e encaixa na classe vizinha ao soltar.
+{
+  const viewport = document.querySelector(".carousel-viewport");
+  const track = $("aptitudeGrid");
+  let dragStartX = null;
+  let dragDelta = 0;
+  viewport.addEventListener("pointerdown", (event) => {
+    dragStartX = event.clientX;
+    dragDelta = 0;
+    track.style.transition = "none";
+  });
+  viewport.addEventListener("pointermove", (event) => {
+    if (dragStartX === null) return;
+    dragDelta = event.clientX - dragStartX;
+    track.style.transform =
+      `translateX(calc(${-selectedClassIndex() * 100}% + ${dragDelta}px))`;
+  });
+  const endDrag = () => {
+    if (dragStartX === null) return;
+    track.style.transition = "";
+    const threshold = Math.min(90, viewport.clientWidth * 0.18);
+    if (dragDelta <= -threshold) stepClass(1);
+    else if (dragDelta >= threshold) stepClass(-1);
+    else renderAptitudeGrid();
+    dragStartX = null;
+    dragDelta = 0;
+  };
+  viewport.addEventListener("pointerup", endDrag);
+  viewport.addEventListener("pointercancel", endDrag);
+  viewport.addEventListener("dragstart", (event) => event.preventDefault());
+}
 $("classPrev").addEventListener("click", () => stepClass(-1));
 $("classNext").addEventListener("click", () => stepClass(1));
 window.addEventListener("resize", renderAptitudeGrid);
