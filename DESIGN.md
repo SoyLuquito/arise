@@ -112,3 +112,10 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 - Presa de Aço: HP 25, AGI 6 (age antes da maioria), Arranhão 2–5 com 20% de Sangramento (2 no próximo turno, sem acumular), Mordida 4–8 com cooldown de 2 rodadas e +2 contra alvo sangrando; padrão Mordida → Arranhão → Arranhão. Passiva +5% de esquiva; Frenesi abaixo de 8 de HP (+1 no Arranhão). Atributos e Defesa não aparecem para o jogador.
 - Vitória: XP 18 + Ouro 15, salva na ficha, e botão para descer ao próximo andar (a montar). Derrota: tentar de novo ou voltar ao painel.
 - A aba Portais reabre a missão para teste/repetição enquanto o próximo andar não existe.
+
+## XP de criatura (28/12/2026)
+- Base comum: `10 + 4×nível + 0,1×nível²` arredondado (Presa de Aço nível 2 = 18 fora da missão).
+- Tipo: comum ×1, Elite ×3, Chefe ×10.
+- Diferença de nível: +2% por nível acima do jogador, −2% por nível abaixo, limitado a ±20%; XP final arredondado, mínimo 1.
+- Missão tutorial tem recompensa fixa sem modificadores: 34 + 33 + 33 = 100 XP, nível 2 ao matar o terceiro Presa.
+- Funções: `creatureBaseXp` e `creatureXp` em `game-data.js`.

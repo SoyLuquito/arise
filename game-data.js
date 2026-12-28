@@ -275,6 +275,18 @@ export function validateNickname(nickname) {
 
 // Núcleo de progressão: ganha XP, sobe de nível (+1 em todos os atributos
 // e +3 pontos para distribuir por nível). Retorna quantos níveis subiu.
+// XP de criatura (fora de recompensas fixas de missão):
+// base = 10 + 4×nível + 0,1×nível²; Elite ×3, Chefe ×10;
+// diferença de nível: ±2% por nível, limitado a ±20%.
+export function creatureBaseXp(creatureLevel) {
+  return Math.round(10 + 4 * creatureLevel + 0.1 * creatureLevel ** 2);
+}
+export function creatureXp(creatureLevel, playerLevel, type = "comum") {
+  const multiplier = { comum: 1, elite: 3, chefe: 10 }[type] ?? 1;
+  const diffPct = Math.max(-20, Math.min(20, (creatureLevel - playerLevel) * 2));
+  return Math.max(1, Math.round(creatureBaseXp(creatureLevel) * multiplier * (1 + diffPct / 100)));
+}
+
 export function gainXp(hunter, amount) {
   hunter.xp = (hunter.xp || 0) + amount;
   let levels = 0;
