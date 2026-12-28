@@ -167,15 +167,27 @@ export function masteryProgress(uses) {
 }
 
 
-// Bônus de atributo no dano da skill (provisório, a confirmar):
-// metade do atributo principal da arma, arredondado para baixo.
-export function damageBonus(attributeValue) {
-  return Math.floor((attributeValue || 0) / 2);
+// Bônus de dano por atributo (Luca, 28/12/2026): +0,2% por ponto do
+// atributo do tipo de dano — físico corpo-a-corpo (Força), mágico
+// (Intelecto) e físico à distância (Percepção). Não muda a margem da
+// arma: aplica sobre o dano sorteado, arredondando para baixo.
+export function damageBonusPct(attributeValue) {
+  return (attributeValue || 0) * 0.2;
 }
-export function skillDamageRange(skill, attributes) {
+export function skillDps(skill, attributes) {
   const [min, max] = String(skill.damage).split("–").map(Number);
-  const bonus = skill.scaling ? damageBonus(attributes?.[skill.scaling]) : 0;
-  return { min, max, bonus, totalMin: min + bonus, totalMax: max + bonus };
+  const average = (min + max) / 2;
+  const pct = skill.scaling ? damageBonusPct(attributes?.[skill.scaling]) : 0;
+  const raw = average * (1 + pct / 100);
+  return { min, max, average, pct, raw, dps: Math.floor(raw) };
+}
+// Combate: sorteia o dano na margem da skill e aplica o bônus % do
+// atributo, arredondando para baixo.
+export function rollSkillDamage(skill, attributes, random = Math.random) {
+  const [min, max] = String(skill.damage).split("–").map(Number);
+  const rolled = min + Math.floor(random() * (max - min + 1));
+  const pct = skill.scaling ? damageBonusPct(attributes?.[skill.scaling]) : 0;
+  return Math.floor(rolled * (1 + pct / 100));
 }
 
 export function aptitudeById(id) {

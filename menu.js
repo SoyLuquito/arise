@@ -6,8 +6,8 @@
 import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
   APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATALOG, ITEM_CATEGORIES, aptitudeById,
-  baseAttributes, critChance, damageBonus, derivedStats, dodgeChance, masteryLevel, masteryProgress,
-  newHunter, regenPerTick, skillDamageRange,
+  baseAttributes, critChance, damageBonusPct, derivedStats, dodgeChance, masteryLevel, masteryProgress,
+  newHunter, regenPerTick, skillDps,
   rankColor, validateNickname,
   xpForNextLevel
 } from "./game-data.js";
@@ -304,19 +304,19 @@ function attributeSummary(key) {
   const pct = (n) => n.toFixed(1).replace(".", ",");
   const summaries = {
     forca: ["Aumenta o dano físico das suas armas corpo a corpo.",
-      [`Bônus de dano físico: +${damageBonus(v)} dano físico.`]],
+      [`Bônus de dano físico corpo-a-corpo: +${pct(damageBonusPct(v))}% (+0,2% por ponto).`]],
     vitalidade: ["Aumenta seu HP máximo e sua regeneração passiva.",
       [`HP atual: ${stats.hpMax} (100 base + ${(v - 1) * 10} de Vitalidade).`,
        `Regeneração de HP: ${regenPerTick(v)} HP a cada 3 minutos (5 base + ${v - 1} de Vitalidade).`]],
     intelecto: ["Aumenta seu MP máximo, sua regeneração passiva e seu dano mágico.",
       [`MP atual: ${stats.manaMax} (100 base + ${(v - 1) * 10} de Intelecto).`,
        `Regeneração de MP: ${regenPerTick(v)} MP a cada 3 minutos (5 base + ${v - 1} de Intelecto).`,
-       `Bônus de dano mágico: +${damageBonus(v)} dano mágico.`]],
+       `Bônus de dano mágico: +${pct(damageBonusPct(v))}% (+0,2% por ponto).`]],
     agilidade: ["Define sua iniciativa nos turnos e sua chance de esquiva.",
-      [`Esquiva atual: ${pct(dodgeChance(v))}% (3% base + ${pct(v * 0.1)}% de bônus, +0,1% por ponto).`]],
+      [`Esquiva atual: ${pct(dodgeChance(v))}% (3% base + ${pct(v * 0.1)}% de bônus). +0,1% por ponto.`]],
     percepcao: ["Aumenta o dano de armas de longa distância e sua chance de crítico.",
-      [`Bônus de dano à distância: +${damageBonus(v)} dano à distância.`,
-       `Crítico atual: ${pct(critChance(v))}% (5% base + ${pct(v * 0.1)}% de bônus, +0,1% por ponto).`]]
+      [`Bônus de dano físico à distância: +${pct(damageBonusPct(v))}% (+0,2% por ponto).`,
+       `Crítico atual: ${pct(critChance(v))}% (5% base + ${pct(v * 0.1)}% de bônus). +0,1% por ponto.`]]
   };
   return summaries[key];
 }
@@ -389,16 +389,16 @@ function itemCardHTML(item, { actions }) {
     masteryOf(item) ? `<span>Maestria em ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong></span>` : ""
   ].join("");
   const skills = (item.skills || []).map((skill) => {
-    const range = skillDamageRange(skill, currentHunter.attributes);
+    const dps = skillDps(skill, currentHunter.attributes);
     const attrLabel = ATTRIBUTES.find((a) => a.key === skill.scaling)?.label;
-    const breakdown = range.bonus
-      ? `Dano base ${skill.damage} + ${range.bonus} de ${attrLabel} = ${range.totalMin}–${range.totalMax}`
-      : `Dano base ${skill.damage} + 0 de ${attrLabel} = ${range.totalMin}–${range.totalMax}`;
+    const pctText = dps.pct.toFixed(1).replace(".", ",");
+    const rawText = dps.raw.toFixed(3).replace(".", ",").replace(/0+$/, "").replace(/,$/, "");
+    const breakdown = `Dano base ${skill.damage} + ${pctText}% de ${attrLabel} = ${rawText} de média`;
     return `
     <div class="skill-row">
       <button type="button" class="skill-head" aria-expanded="false">
         <strong>${skill.name}</strong>
-        <span class="skill-damage" data-tip="${breakdown}">Dano ${range.totalMin}–${range.totalMax}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
+        <span class="skill-damage" data-tip="${breakdown}">DPS ${dps.dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
         <span class="skill-chevron">›</span>
       </button>
       <div class="skill-body"><p>${skill.effect}</p></div>
@@ -471,6 +471,7 @@ function showItemPopover(index, anchor, pinned) {
       positionPopover(anchor);
     }));
   pop.querySelectorAll(".skill-damage").forEach((el) => {
+    el.addEventListener("click", () => el.classList.toggle("show-tip"));
     let timer;
     el.addEventListener("touchstart", () => {
       timer = setTimeout(() => el.classList.add("show-tip"), 450);

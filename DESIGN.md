@@ -89,3 +89,10 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 - **Percepção**: aumenta dano de armas de longa distância e crítico: 5% base + 0,1% por ponto.
 - Resumo do atributo no início: descrição em tamanho normal, linhas de bônus menores, como detalhe.
 - **Progressão**: ao subir de nível, +1 em todos os atributos e +3 pontos para distribuir (`gainXp` em `game-data.js`; XP do próximo nível = 100 + (nível-1)×50). Falta a tela de distribuir os pontos e a fonte de XP (portais).
+
+## Bônus de dano e DPS (Luca, 28/12/2026)
+
+- Bônus de dano é percentual, não fixo: **+0,2% por ponto** do atributo do tipo de dano — físico corpo-a-corpo (Força), mágico (Intelecto), físico à distância (Percepção).
+- Não altera a margem da arma. Em combate: sorteia o dano na margem da skill (ex.: 5–9), aplica o bônus % sobre o sorteado e **arredonda para baixo** (`rollSkillDamage` em `game-data.js`).
+- No card da arma, a skill mostra **DPS** = média da margem com o bônus, arredondado para baixo (ex.: Corte 5–9 com +0,2% de Força = 7,014 de média → DPS 7). Clicar/passar o mouse/segurar no DPS mostra a conta.
+- Esquiva e crítico no resumo: parênteses só com base + bônus; o "+0,1% por ponto" vai separado, fora dos parênteses.
