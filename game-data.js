@@ -188,7 +188,8 @@ export function newHunter({ uid, nickname, aptitudeId }) {
     mana: manaMax,
     energy: energyMax,
     attributes,
-    inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true, mastery: { level: 1, uses: 0 } })),
+    inventory: (aptitudeById(aptitudeId).starter || []).map((item) => ({ ...item, equipped: true })),
+    mastery: {}, // por tipo de arma: { Espada: { level, uses } }
     guildId: null
   };
 }

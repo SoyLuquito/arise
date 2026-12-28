@@ -68,14 +68,33 @@ function normalizeHunter(hunter) {
       skills: item.skills || base.skills || [],
       weaponCategory: item.weaponCategory || base.weaponCategory || null,
       damage: base.damage || item.damage,
-      mastery: item.mastery || { level: 1, uses: 0 },
       rank: item.rank === "F" ? "E" : (item.rank || "E"),
       slot: slotMap[item.slot] || item.slot || null,
       category: item.category || base.category ||
         (item.type === "escudo" ? "armaduras" : "armas")
     };
   });
+  // Maestria é do caçador, por tipo de arma: trocar de espada mantém.
+  hunter.mastery = hunter.mastery || {};
   return hunter;
+}
+function masteryOf(item) {
+  if (!item.weaponCategory) return null;
+  return currentHunter.mastery?.[item.weaponCategory] || { level: 1, uses: 0 };
+}
+// Cada habilidade de arma usada conta 1 uso na maestria daquele tipo.
+async function registerWeaponUse(item) {
+  if (!item?.weaponCategory) return;
+  currentHunter.mastery = currentHunter.mastery || {};
+  const entry = currentHunter.mastery[item.weaponCategory] || { level: 1, uses: 0 };
+  entry.uses += 1;
+  currentHunter.mastery[item.weaponCategory] = entry;
+  if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
+  try {
+    await updateDoc(doc(db, "hunters", currentHunter.uid), {
+      mastery: currentHunter.mastery, updatedAt: serverTimestamp()
+    });
+  } catch { /* o uso fica na memória e salva na próxima escrita */ }
 }
 async function persistInventory() {
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
@@ -234,7 +253,7 @@ function renderDashboard() {
   $("localBanner").classList.toggle("hidden", !hunter.localOnly);
 
   $("attributeGrid").innerHTML = ATTRIBUTES.map((attr) => `
-    <div class="attribute-tile ${aptitude.bonus[attr.key] ? "boosted" : ""}" title="${attr.label}">
+    <div class="attribute-tile" title="${attr.label}">
       <small>${attr.short}</small>
       <strong>${hunter.attributes[attr.key] ?? 1}</strong>
     </div>`).join("");
@@ -311,7 +330,7 @@ function itemCardHTML(item, { actions }) {
   const stats = [
     item.damage ? `<span>Dano <strong>${item.damage}</strong></span>` : "",
     item.defense ? `<span>Defesa <strong>+${item.defense}</strong></span>` : "",
-    item.mastery ? `<span>Maestria <strong>Nv. ${item.mastery.level}</strong> · ${item.mastery.uses} usos</span>` : ""
+    masteryOf(item) ? `<span>Maestria ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong> · ${masteryOf(item).uses} usos</span>` : ""
   ].join("");
   const skills = (item.skills || []).map((skill) => `
     <div class="skill-row">
@@ -326,7 +345,7 @@ function itemCardHTML(item, { actions }) {
     <div class="item-card" style="--rank-color:${color}">
       <button class="item-card-close" id="popoverClose" type="button" aria-label="Fechar">×</button>
       <div class="item-card-head">
-        <span class="inv-icon big">${itemIcon(item)}</span>
+        <button type="button" class="inv-icon big item-card-image" id="itemCardImage" title="Ver imagem ampliada">${itemIcon(item)}</button>
         <div>
           <strong class="item-card-name">${item.name}</strong>
           <small>${meta}</small>
@@ -373,6 +392,9 @@ function showItemPopover(index, anchor, pinned) {
   $("popoverBackdrop").classList.toggle("hidden", !(pinned && !isDesktop()));
   positionPopover(anchor);
   $("popoverClose").addEventListener("click", hideItemPopover);
+  if (pinned && item.image) {
+    $("itemCardImage").addEventListener("click", () => openLightbox(item));
+  }
   $("equipToggle")?.addEventListener("click", toggleEquip);
   $("discardButton")?.addEventListener("click", () => {
     confirmingDiscard = true;
@@ -397,8 +419,16 @@ function hideItemPopover() {
     .forEach((el) => el.classList.remove("selected"));
 }
 $("popoverBackdrop").addEventListener("click", hideItemPopover);
+function openLightbox(item) {
+  $("lightboxImage").src = item.image;
+  $("lightboxName").innerHTML = `${item.name} ${rankTag(item.rank)}`;
+  $("itemLightbox").classList.remove("hidden");
+}
+function closeLightbox() { $("itemLightbox").classList.add("hidden"); }
+$("itemLightbox").addEventListener("click", closeLightbox);
+$("lightboxClose").addEventListener("click", closeLightbox);
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") hideItemPopover();
+  if (event.key === "Escape") { closeLightbox(); hideItemPopover(); }
 });
 
 // Liga hover (desktop) e clique/toque (fixa ou abre) num elemento de item.
@@ -410,6 +440,7 @@ function bindItemElement(element, index) {
     if (isDesktop() && !popoverPinned) hideItemPopover();
   });
   element.addEventListener("click", () => {
+    if (popoverPinned && selectedItemIndex === index) { hideItemPopover(); return; }
     confirmingDiscard = false;
     showItemPopover(index, element, true);
   });
