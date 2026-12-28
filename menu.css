@@ -468,3 +468,8 @@
   .carousel-arrow:hover { transform: scale(1.06); }
   .carousel-arrow:active { transform: scale(0.96); }
 }
+
+/* ===== Criação v8: arrastar o carrossel ===== */
+.carousel-viewport { touch-action: pan-y; cursor: grab; }
+.carousel-viewport:active { cursor: grabbing; }
+.aptitude-card img { -webkit-user-drag: none; user-select: none; }
