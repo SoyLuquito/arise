@@ -9,7 +9,7 @@
 
 /* Herói */
 .hero { position: relative; overflow: hidden; display: flex; flex-direction: column; background: radial-gradient(ellipse 70% 55% at 72% 30%, rgba(109, 40, 217, .28), transparent 70%), radial-gradient(ellipse 50% 40% at 30% 85%, rgba(76, 29, 149, .18), transparent 70%); }
-.hero-art { position: absolute; top: -5%; right: 6%; height: 140%; width: auto; max-width: none; filter: drop-shadow(0 0 34px rgba(124, 58, 237, .35)); }
+.hero-art { position: absolute; top: 4%; right: 6%; height: 140%; width: auto; max-width: none; filter: drop-shadow(0 0 34px rgba(124, 58, 237, .35)); }
 .hero-shade {
   position: absolute; inset: 0; z-index: 1;
   background:
@@ -96,7 +96,7 @@
   .shell { grid-template-columns: 1fr; }
   .hero { min-height: 100svh; }
   .hero-top { justify-content: flex-end; }
-  .hero-art { height: 76svh; top: 3svh; right: 50%; transform: translateX(52%); }
+  .hero-art { height: 76svh; top: 10svh; right: 50%; transform: translateX(52%); }
   .hero-copy { margin-top: 54svh; padding-bottom: 56px; }
   .hero-shade { background: linear-gradient(0deg, var(--bg) 2%, transparent 55%), linear-gradient(180deg, rgba(7,5,14,.6), transparent 32%); }
   .hero-logo { font-size: clamp(44px, 13vw, 64px); }
