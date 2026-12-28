@@ -77,9 +77,8 @@ function renderAptitudeGrid() {
     card.addEventListener("click", () => selectClass(card.dataset.aptitude)));
   $("classDots").innerHTML = APTITUDES.map((aptitude) =>
     `<span class="${aptitude.id === selectedAptitude ? "active" : ""}" style="--card-accent:${aptitude.color}"></span>`).join("");
-  // Mobile: um card por vez, deslizando para a classe escolhida.
-  $("aptitudeGrid").style.transform = isMobileCarousel()
-    ? `translateX(-${selectedClassIndex() * 100}%)` : "";
+  // Um card por vez, deslizando para a classe escolhida.
+  $("aptitudeGrid").style.transform = `translateX(-${selectedClassIndex() * 100}%)`;
 }
 function selectClass(id) {
   if (id === selectedAptitude) { renderAptitudeGrid(); return; }
@@ -98,6 +97,7 @@ function renderCreationPreview() {
   $("creationPreview").style.setProperty("--accent", aptitude.color);
   $("previewName").textContent = nickname || "Seu nome";
   $("previewTitle").textContent = aptitude.name;
+  $("previewClassIcon").src = aptitude.icon;
   const attrs = baseAttributes(selectedAptitude);
   const gear = (aptitude.starter || []).map((item) => `<strong>${item.name} [${item.rank}]</strong>`).join(" e ");
   $("creationNote").innerHTML = `Você começa no <strong>Rank E</strong>, nível 1, com 100 de ouro e ${gear} equipado.`;
@@ -269,7 +269,8 @@ async function loadHunter(user) {
       showToast(friendlyFirestoreError(error));
       return;
     }
-    showToast(friendlyFirestoreError(error));
+    // Sem ficha local, segue para a criação sem aviso: o erro só importa
+    // na hora de salvar, e lá ele aparece com a opção de modo local.
   }
 
   const local = loadLocalHunter(user.uid);
