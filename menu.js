@@ -336,7 +336,7 @@ function itemCardHTML(item, { actions }) {
   const stats = [
     item.damage ? `<span>Dano <strong>${item.damage}</strong></span>` : "",
     item.defense ? `<span>Defesa <strong>+${item.defense}</strong></span>` : "",
-    masteryOf(item) ? `<span>Maestria ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong>${masteryOf(item).needed ? ` · ${masteryOf(item).current.toLocaleString("pt-BR")}/${masteryOf(item).needed.toLocaleString("pt-BR")} usos` : " · máxima"}</span>` : ""
+    masteryOf(item) ? `<span>Maestria ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong></span>` : ""
   ].join("");
   const skills = (item.skills || []).map((skill) => `
     <div class="skill-row">
@@ -359,7 +359,6 @@ function itemCardHTML(item, { actions }) {
         <span class="item-card-rank">${rankTag(item.rank)}</span>
       </div>
       ${stats ? `<div class="item-card-stats">${stats}</div>` : ""}
-      ${masteryOf(item) ? `<div class="mastery-bar"><i style="width:${masteryOf(item).pct}%"></i></div>` : ""}
       ${item.description ? `<p class="item-card-desc">${item.description}</p>` : ""}
       ${skills ? `<div class="item-card-skills">${skills}</div>` : ""}
       ${actions ? `<div class="item-card-actions">
