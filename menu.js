@@ -1012,13 +1012,7 @@ function renderBattleActions() {
   const weapon = equippedItem("arma1");
   let panel = "";
   if (battle.menu === "arma") {
-    const nature = NATURES.find((n) => n.id === currentHunter.nature);
-    const natureBar = nature ? `<button type="button" class="nature-bar ${battle.natureOn ? "on" : ""}"
-      style="--nature:${nature.color}" data-nature-toggle
-      ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""} title="${nature.effect}">
-      <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span>
-      <span>${nature.name}</span><small>+2–6 mágico · 10 MP</small></button>` : "";
-    panel = `<div class="action-panel">${natureBar}<div class="action-scroll">${(weapon?.skills || []).map((skill, index) => {
+    panel = `<div class="action-panel"><div class="action-scroll">${(weapon?.skills || []).map((skill, index) => {
       const cd = battle.cooldowns[skill.name] || 0;
       const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
       return `<div class="skill-row"><button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
@@ -1040,10 +1034,10 @@ function renderBattleActions() {
   }
   const nature = NATURES.find((n) => n.id === currentHunter.nature);
   $("battleActions").innerHTML = `
-    <div class="nature-line ${battle.natureOn && nature ? "visible" : ""}"
-      ${nature ? `style="--nature:${nature.color}"` : ""}>
-      ${battle.natureOn && nature
-        ? `${nature.name} ativada: +2–6 de dano mágico por 10 MP neste golpe.` : ""}</div>
+    ${nature ? `<button type="button" class="nature-square ${battle.natureOn ? "on" : ""}"
+      style="--nature:${nature.color}" data-nature-toggle data-tooltip="${nature.name}: +2–6 de dano mágico por 10 MP. ${nature.effect}"
+      ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""} aria-label="Ativar ${nature.name}">
+      <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span></button>` : ""}
     <div class="action-menu">
       <button type="button" class="action-button ${battle.menu === "arma" ? "selected" : ""}
         ${battle.tutorial && heroTurn && !battle.menu && !battle.lockPotion ? "tutorial-glow" : ""}"
@@ -1584,7 +1578,7 @@ async function showNatureDraw() {
         $("battleModal").classList.add("hidden");
         startTutorialBattle(false, 3, true);
         const chosen = NATURES.find((n) => n.id === currentHunter.nature);
-        battleHint(`Presa de Aço Elite! Em Arma, ative o símbolo de ${chosen.name} para reforçar o golpe.`);
+        battleHint(`Presa de Aço Elite! O botão quadrado ao lado da caixa de ações ativa ${chosen.name}: +2–6 de dano mágico no golpe por 10 MP. ${chosen.effect}`);
       }));
   };
   drawn.forEach((nature, i) => {
