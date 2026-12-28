@@ -227,8 +227,13 @@ export function critChance(perception) {
   return 5 + (perception || 1) * 0.1;
 }
 
+// Curva lenta de XP aprovada por Luca em 28/12/2026 (conversa de
+// balanceamento): começo rápido, endgame bem mais lento.
+// XP para o próximo nível = 100 + 50x + 2x² + 0,04x³, x = nível − 1,
+// arredondado para a dezena mais próxima.
 export function xpForNextLevel(level) {
-  return 100 + (level - 1) * 50;
+  const x = Math.max(0, level - 1);
+  return Math.round((100 + 50 * x + 2 * x * x + 0.04 * x ** 3) / 10) * 10;
 }
 
 export function newHunter({ uid, nickname, aptitudeId }) {

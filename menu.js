@@ -61,6 +61,7 @@ function rankTag(rank) {
 }
 // Fichas criadas antes da mudança de Rank/slots são corrigidas na leitura.
 function normalizeHunter(hunter) {
+  if (hunter.attributes) gainXp(hunter, 0); // XP acima do limiar vira nível
   if (!hunter) return hunter;
   const slotMap = { "mao-principal": "arma1", "mao-secundaria": "arma2" };
   hunter.inventory = (hunter.inventory || []).map((item) => {

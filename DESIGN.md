@@ -96,3 +96,9 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 - Não altera a margem da arma. Em combate: sorteia o dano na margem da skill (ex.: 5–9), aplica o bônus % sobre o sorteado e **arredonda para baixo** (`rollSkillDamage` em `game-data.js`).
 - No card da arma, a skill mostra **DPS** = média da margem com o bônus, arredondado para baixo (ex.: Corte 5–9 com +0,2% de Força = 7,014 de média → DPS 7). Clicar/passar o mouse/segurar no DPS mostra a conta.
 - Esquiva e crítico no resumo: parênteses só com base + bônus; o "+0,1% por ponto" vai separado, fora dos parênteses.
+
+## Curva de XP (aprovada por Luca em 28/12/2026)
+
+- XP para o próximo nível = **100 + 50x + 2x² + 0,04x³**, onde x = nível atual − 1, arredondado para a dezena mais próxima. Começo rápido, endgame bem mais lento.
+- Conferência: nível 1 → 100 XP; 10 → 740; 30 → 4.210; 50 → 12.060; 100 → 63.460; 150 → 184.270.
+- **Presa de Aço** (lobo inicial, Rank E nível 2): dá **18 de XP** — 6 lobos para o nível 2.
