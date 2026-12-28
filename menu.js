@@ -212,7 +212,7 @@ async function handleCreateHunter(localOnly = false) {
   const hunter = newHunter({ uid: currentUser.uid, nickname, aptitudeId: selectedAptitude });
   const button = $("createHunterButton");
   button.disabled = true;
-  $("createHunterLabel").textContent = "Despertando...";
+  $("createHunterLabel").textContent = "Criando...";
 
   try {
     if (!localOnly) await withTimeout(saveHunterToCloud(hunter), 9000);
@@ -234,7 +234,7 @@ async function handleCreateHunter(localOnly = false) {
     }
   } finally {
     button.disabled = false;
-    $("createHunterLabel").textContent = "Despertar";
+    $("createHunterLabel").textContent = "Criar";
   }
 }
 
@@ -761,6 +761,7 @@ const PRESA = {
   xp: 18, gold: 15, dodgeBonus: 5
 };
 let battle = null;
+const pctBar = (value, max) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const roll = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const chance = (pct) => Math.random() * 100 < pct;
@@ -821,7 +822,7 @@ function startTutorialBattle(withIntro) {
       <img src="assets/hunter-neutral.svg" alt="">
     </div>`, "player");
   $("wolfSprite").addEventListener("click", () => {
-    if (battle?.turn === "hero" && battle.selectedSkill) playerAttack();
+    if (battle?.turn === "hero" && battle.selectedSkill !== null) playerAttack();
   });
   $("battleLog").innerHTML = "";
   renderBattle();
@@ -878,12 +879,12 @@ function renderBattle() {
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}">
       <span class="init-state">${index === 0 ? "Jogando" : "Próximo"}</span>
       ${entry.name} <small>AGI ${entry.agi}</small></span>`).join("");
-  $("wolfHpFill").style.width = pct(Math.max(0, battle.wolfHp), PRESA.hpMax);
+  $("wolfHpFill").style.width = pctBar(Math.max(0, battle.wolfHp), PRESA.hpMax);
   $("battlePlayerName").textContent =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}`;
-  $("battleHpFill").style.width = pct(Math.max(0, currentHunter.hp), stats.hpMax);
+  $("battleHpFill").style.width = pctBar(Math.max(0, currentHunter.hp), stats.hpMax);
   $("battleHpText").textContent = `${Math.max(0, currentHunter.hp)}/${stats.hpMax}`;
-  $("battleMpFill").style.width = pct(currentHunter.mana, stats.manaMax);
+  $("battleMpFill").style.width = pctBar(currentHunter.mana, stats.manaMax);
   $("battleMpText").textContent = `${currentHunter.mana}/${stats.manaMax}`;
   renderBattleActions();
   $("wolfSprite")?.classList.toggle("targetable",

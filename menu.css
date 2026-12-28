@@ -948,3 +948,14 @@
   .battle-log { display: none; }
   .action-button { font-size: 14.5px; padding: 10px 6px; }
 }
+
+/* ===== Batalha v3: grid no chão, HUD arrumado ===== */
+.battle-grid { top: 37%; height: 55%; }
+.battle-hud { grid-template-columns: 1fr; }
+.battle-hud .vital { display: grid; grid-template-columns: 26px 1fr 62px; align-items: center; gap: 9px; }
+.battle-hud .vital span { font-size: 11px; font-weight: 800; color: var(--muted); }
+.battle-hud .vital strong { font-size: 12px; text-align: right; }
+.battle-log:empty { display: none; }
+.battle-actions:empty { display: none; }
+.combatant .nameplate { bottom: calc(100% - 6px); }
+@media (max-width: 820px) { .battle-grid { top: 34%; height: 52%; } }
