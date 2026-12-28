@@ -40,6 +40,7 @@
 .hero-features li strong { display: block; font-family: var(--display); font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
 .hero-features li span { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 .feature-desc { display: none; }
+.page-version { display: none; }
 
 /* Acesso */
 .auth-wrap { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: clamp(22px, 4vh, 48px) clamp(20px, 3.4vw, 48px); }
@@ -97,7 +98,7 @@
   .hero { min-height: 100svh; }
   .hero-top { justify-content: flex-end; }
   .hero-art { height: 94svh; top: 15svh; right: 50%; transform: translateX(52%); }
-  .hero-copy { margin-top: 63svh; padding-bottom: 56px; }
+  .hero-copy { margin-top: 52svh; padding-bottom: 34px; }
   .hero-shade { background: linear-gradient(0deg, var(--bg) 2%, transparent 55%), linear-gradient(180deg, rgba(7,5,14,.6), transparent 32%); }
   .hero-logo { font-size: clamp(44px, 13vw, 64px); }
   .hero-features { gap: 18px; flex-wrap: nowrap; justify-content: space-between; }
@@ -106,7 +107,11 @@
   .hero-features li:nth-child(3) strong { animation-delay: 6s; }
   .hero-features li span { display: none; }
   .feature-desc { display: block; position: relative; margin: 10px 0 0; color: var(--muted); font-size: 12.5px; min-height: 18px; }
-  .feature-desc span { position: absolute; left: 0; top: 0; opacity: 0; animation: feature-desc 9s linear infinite; }
+  .feature-desc span { position: absolute; left: 0; right: 0; top: 0; opacity: 0; animation: feature-desc 9s linear infinite; text-align: left; }
+  .feature-desc span:nth-child(2) { text-align: center; }
+  .feature-desc span:nth-child(3) { text-align: right; }
+  .site-version { display: none; }
+  .page-version { display: block; text-align: center; padding: 6px 0 26px; color: #6f6790; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
   .feature-desc span:nth-child(2) { animation-delay: 3s; }
   .feature-desc span:nth-child(3) { animation-delay: 6s; }
   .auth-wrap { padding-top: 6px; }
