@@ -56,6 +56,7 @@ export function friendlyFirestoreError(error) {
     "permission-denied": "O Firestore recusou o acesso. Confira se o banco foi criado e se as regras de firestore.rules foram publicadas.",
     "unavailable": "Sem conexão com o Firestore agora. Verifique sua internet e tente novamente.",
     "failed-precondition": "O Firestore ainda não está pronto neste projeto. Crie o banco no console do Firebase (Firestore Database → Criar banco de dados).",
+    "arise/firestore-timeout": "O Firestore não respondeu. Confira se o banco foi criado no console do Firebase (Firestore Database → Criar banco de dados) e se as regras foram publicadas.",
     "not-found": "O Firestore ainda não foi criado neste projeto. Crie o banco no console do Firebase (Firestore Database → Criar banco de dados)."
   };
   return messages[error?.code] || "Não foi possível falar com o banco de dados do jogo. Tente novamente em instantes.";

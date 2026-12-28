@@ -37,6 +37,17 @@ function loadLocalHunter(uid) {
 function saveLocalHunter(hunter) {
   localStorage.setItem(localKey(hunter.uid), JSON.stringify(hunter));
 }
+// Firestore não criado faz o SDK tentar para sempre; o timeout destrava a tela.
+function withTimeout(promise, ms = 7000) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => {
+      const error = new Error("Firestore demorou demais para responder.");
+      error.code = "arise/firestore-timeout";
+      reject(error);
+    }, ms))
+  ]);
+}
 
 /* ---------- Criação do caçador ---------- */
 function renderAptitudeGrid() {
@@ -118,7 +129,7 @@ async function handleCreateHunter(localOnly = false) {
   $("createHunterLabel").textContent = "Despertando...";
 
   try {
-    if (!localOnly) await saveHunterToCloud(hunter);
+    if (!localOnly) await withTimeout(saveHunterToCloud(hunter), 9000);
     hunter.localOnly = localOnly;
     if (localOnly) saveLocalHunter(hunter);
     await updateProfile(currentUser, { displayName: nickname }).catch(() => {});
@@ -199,7 +210,7 @@ async function handleSync() {
   button.textContent = "Sincronizando...";
   try {
     const { localOnly, ...hunter } = currentHunter;
-    await saveHunterToCloud(hunter);
+    await withTimeout(saveHunterToCloud(hunter), 9000);
     currentHunter.localOnly = false;
     localStorage.removeItem(localKey(currentHunter.uid));
     renderDashboard();
@@ -216,7 +227,7 @@ async function handleSync() {
 async function loadHunter(user) {
   $("loadingText").textContent = "[ Lendo sua ficha de caçador... ]";
   try {
-    const snapshot = await getDoc(doc(db, "hunters", user.uid));
+    const snapshot = await withTimeout(getDoc(doc(db, "hunters", user.uid)));
     if (snapshot.exists()) {
       currentHunter = snapshot.data();
       localStorage.removeItem(localKey(user.uid));
