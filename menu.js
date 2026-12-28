@@ -61,9 +61,10 @@ function renderAptitudeGrid() {
     <button type="button" class="aptitude-card ${aptitude.id === selectedAptitude ? "selected" : ""}"
       style="--card-accent:${aptitude.color}" data-aptitude="${aptitude.id}"
       role="radio" aria-checked="${aptitude.id === selectedAptitude}">
-      <span class="aptitude-dot"></span>
-      <strong>${aptitude.name}</strong>
-      <small>${aptitude.title}</small>
+      <span class="aptitude-head">
+        <img class="aptitude-icon" src="${aptitude.icon}" alt="" aria-hidden="true">
+        <strong>${aptitude.name}</strong>
+      </span>
       <p>${aptitude.description}</p>
       <span class="aptitude-bonus">${Object.entries(aptitude.bonus).map(([key, value]) => {
         const attr = ATTRIBUTES.find((a) => a.key === key);
@@ -96,7 +97,7 @@ function renderCreationPreview() {
   const nickname = $("hunterNickname").value.trim();
   $("creationPreview").style.setProperty("--accent", aptitude.color);
   $("previewName").textContent = nickname || "Seu nome";
-  $("previewTitle").textContent = `${aptitude.name} · ${aptitude.title}`;
+  $("previewTitle").textContent = aptitude.name;
   const attrs = baseAttributes(selectedAptitude);
   const gear = (aptitude.starter || []).map((item) => `<strong>${item.name} [${item.rank}]</strong>`).join(" e ");
   $("creationNote").innerHTML = `Você começa no <strong>Rank E</strong>, nível 1, com 100 de ouro e ${gear} equipado.`;
