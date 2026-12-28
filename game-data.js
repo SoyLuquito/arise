@@ -19,7 +19,7 @@ export const ATTRIBUTES = [
 export const APTITUDES = [
   {
     id: "vanguardista",
-    icon: "assets/icons/tanque.png",
+    icon: "assets/icons/tanque.svg",
     name: "Tanque",
     title: "[ A Muralha Inquebrável. ]",
     description: "Uma muralha inabalável na linha de frente, criado para absorver impactos massivos e ser o último a cair no campo de batalha.",
@@ -32,7 +32,7 @@ export const APTITUDES = [
   },
   {
     id: "lutador",
-    icon: "assets/icons/lutador.png",
+    icon: "assets/icons/lutador.svg",
     name: "Lutador",
     title: "[ A ponta da lança. ]",
     description: "A vanguarda equilibrada, que transforma força física e domínio de armas em pressão constante no corpo a corpo.",
@@ -44,7 +44,7 @@ export const APTITUDES = [
   },
   {
     id: "assassino",
-    icon: "assets/icons/assassino.png",
+    icon: "assets/icons/assassino.svg",
     name: "Assassino",
     title: "A lâmina que ninguém vê",
     description: "Velocidade, crítico e o primeiro golpe. Termina a luta antes que ela comece.",
@@ -56,7 +56,7 @@ export const APTITUDES = [
   },
   {
     id: "mago",
-    icon: "assets/icons/mago.png",
+    icon: "assets/icons/mago.svg",
     name: "Mago",
     title: "[ O artilheiro arcano. ]",
     starter: [
@@ -68,7 +68,7 @@ export const APTITUDES = [
   },
   {
     id: "atirador",
-    icon: "assets/icons/atirador.png",
+    icon: "assets/icons/atirador.svg",
     name: "Atirador",
     title: "[ O predador de longa distância. ]",
     starter: [
@@ -80,7 +80,7 @@ export const APTITUDES = [
   },
   {
     id: "curandeiro",
-    icon: "assets/icons/suporte.png",
+    icon: "assets/icons/suporte.svg",
     name: "Suporte",
     title: "[ O protetor invisível. ]",
     description: "O pilar de sustentação, canalizando magia restauradora para fechar feridas fatais, purificar maldições e fortalecer aliados (e a si mesmo).",
