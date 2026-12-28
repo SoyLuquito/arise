@@ -780,12 +780,14 @@ async function persistHunter() {
   } catch { /* salva na próxima escrita */ }
 }
 
-function battleGrid(gridId, combatantHtml) {
+function battleGrid(gridId, combatantHtml, side) {
+  // 2 colunas (trás e frente) x 3 linhas; combatente na frente, linha do meio.
+  const cols = side === "enemy" ? ["front", "back"] : ["back", "front"];
   const cells = [];
-  for (const row of ["back", "front"]) {
-    for (let col = 0; col < 3; col += 1) {
-      const occupied = row === "front" && col === 1;
-      cells.push(`<div class="battle-cell ${row}">${occupied ? combatantHtml : ""}</div>`);
+  for (let row = 0; row < 3; row += 1) {
+    for (const col of cols) {
+      const occupied = col === "front" && row === 1;
+      cells.push(`<div class="battle-cell ${col}">${occupied ? combatantHtml : ""}</div>`);
     }
   }
   $(gridId).innerHTML = cells.join("");
@@ -796,10 +798,10 @@ function startTutorialBattle(withIntro) {
   currentHunter.hp = stats.hpMax;
   currentHunter.mana = stats.manaMax;
   battle = {
-    round: 1, turn: null, selectedSkill: null, tutorial: true, over: false,
+    round: 1, acts: 0, turn: null, selectedSkill: null, menu: null, tutorial: true, over: false,
     wolfHp: PRESA.hpMax, wolfBleed: null, playerBleed: null,
     pattern: 0, cooldowns: {},
-    order: [
+    queue: [
       { id: "wolf", name: PRESA.name, agi: PRESA.attributes.agilidade },
       { id: "hero", name: currentHunter.nickname, agi: currentHunter.attributes.agilidade ?? 1 }
     ].sort((a, b) => b.agi - a.agi)
@@ -811,14 +813,13 @@ function startTutorialBattle(withIntro) {
   battleGrid("enemyGrid", `
     <div class="combatant wolf" id="wolfSprite">
       <div class="nameplate"><strong>${PRESA.name} ${rankTag(PRESA.rank)}</strong>
-        <div class="bar bar-hp"><i id="wolfHpFill"></i></div>
-        <small id="wolfHpText"></small></div>
+        <div class="bar bar-hp"><i id="wolfHpFill"></i></div></div>
       <img src="assets/presa-de-aco.svg" alt="${PRESA.name}">
-    </div>`);
+    </div>`, "enemy");
   battleGrid("playerGrid", `
     <div class="combatant hero" id="heroSprite">
       <img src="assets/hunter-neutral.svg" alt="">
-    </div>`);
+    </div>`, "player");
   $("wolfSprite").addEventListener("click", () => {
     if (battle?.turn === "hero" && battle.selectedSkill) playerAttack();
   });
@@ -873,34 +874,65 @@ function floatText(targetId, text, cls = "") {
 function renderBattle() {
   const stats = derivedStats(currentHunter.attributes);
   $("battleRound").textContent = `Rodada ${battle.round}`;
-  $("initiativeBar").innerHTML = battle.order.map((entry) => `
-    <span class="init-chip ${battle.turn === entry.id ? "current" : ""}">
+  $("initiativeBar").innerHTML = battle.queue.map((entry, index) => `
+    <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}">
+      <span class="init-state">${index === 0 ? "Jogando" : "Próximo"}</span>
       ${entry.name} <small>AGI ${entry.agi}</small></span>`).join("");
   $("wolfHpFill").style.width = pct(Math.max(0, battle.wolfHp), PRESA.hpMax);
-  $("wolfHpText").textContent = `${Math.max(0, battle.wolfHp)}/${PRESA.hpMax} HP`;
   $("battlePlayerName").textContent =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}`;
   $("battleHpFill").style.width = pct(Math.max(0, currentHunter.hp), stats.hpMax);
   $("battleHpText").textContent = `${Math.max(0, currentHunter.hp)}/${stats.hpMax}`;
   $("battleMpFill").style.width = pct(currentHunter.mana, stats.manaMax);
   $("battleMpText").textContent = `${currentHunter.mana}/${stats.manaMax}`;
-  const weapon = equippedItem("arma1");
-  const skills = weapon?.skills || [];
-  $("battleSkills").innerHTML = skills.map((skill, index) => {
-    const cd = battle.cooldowns[skill.name] || 0;
-    const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
-    const disabled = battle.turn !== "hero" || battle.over || cd > 0 || noMp;
-    return `<button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}
-      ${battle.tutorial && battle.turn === "hero" && battle.selectedSkill === null && index === 0 ? "tutorial-glow" : ""}"
-      data-skill="${index}" ${disabled ? "disabled" : ""}>
-      <strong>${skill.name}</strong>
-      <small>DPS ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""}</small>
-      <small>${weapon.name}</small></button>`;
-  }).join("");
-  document.querySelectorAll("[data-skill]").forEach((button) =>
-    button.addEventListener("click", () => selectSkill(Number(button.dataset.skill))));
+  renderBattleActions();
   $("wolfSprite")?.classList.toggle("targetable",
     battle.turn === "hero" && battle.selectedSkill !== null && !battle.over);
+}
+
+function renderBattleActions() {
+  const heroTurn = battle.turn === "hero" && !battle.over;
+  const weapon = equippedItem("arma1");
+  let panel = "";
+  if (battle.menu === "arma") {
+    panel = `<div class="action-panel">${(weapon?.skills || []).map((skill, index) => {
+      const cd = battle.cooldowns[skill.name] || 0;
+      const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
+      return `<button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
+        data-skill="${index}" ${!heroTurn || cd > 0 || noMp ? "disabled" : ""}>
+        <strong>${skill.name}</strong>
+        <small>DPS ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
+      </button>`;
+    }).join("")}</div>`;
+  } else if (battle.menu === "habilidades") {
+    panel = `<div class="action-panel"><div class="action-empty">Nenhuma habilidade registrada ainda.</div></div>`;
+  } else if (battle.menu === "itens") {
+    const consumables = currentHunter.inventory.filter((item) => item.category === "consumiveis");
+    panel = `<div class="action-panel">${consumables.length
+      ? consumables.map((item) => `<button type="button" class="skill-button" disabled><strong>${item.name}</strong></button>`).join("")
+      : `<div class="action-empty">Nenhum item consumível.</div>`}</div>`;
+  }
+  $("battleActions").innerHTML = `
+    <div class="action-menu">
+      <button type="button" class="action-button ${battle.menu === "arma" ? "selected" : ""}
+        ${battle.tutorial && heroTurn && !battle.menu ? "tutorial-glow" : ""}"
+        data-menu="arma" ${heroTurn ? "" : "disabled"}>Arma</button>
+      <button type="button" class="action-button ${battle.menu === "habilidades" ? "selected" : ""}"
+        data-menu="habilidades" ${heroTurn ? "" : "disabled"}>Habilidades</button>
+      <button type="button" class="action-button ${battle.menu === "itens" ? "selected" : ""}"
+        data-menu="itens" ${heroTurn ? "" : "disabled"}>Itens</button>
+      <button type="button" class="action-button" disabled title="Impossível fugir desta missão">Fugir</button>
+    </div>${panel}`;
+  document.querySelectorAll("[data-menu]").forEach((button) =>
+    button.addEventListener("click", () => {
+      battle.menu = battle.menu === button.dataset.menu ? null : button.dataset.menu;
+      if (battle.tutorial && battle.menu === "arma") {
+        battleHint("Escolha o golpe da sua arma.");
+      }
+      renderBattle();
+    }));
+  document.querySelectorAll("[data-skill]").forEach((button) =>
+    button.addEventListener("click", () => selectSkill(Number(button.dataset.skill))));
 }
 
 function selectSkill(index) {
@@ -910,19 +942,26 @@ function selectSkill(index) {
 }
 
 async function beginRound() {
-  for (const entry of battle.order) {
-    if (battle.over) return;
+  while (!battle.over) {
+    const entry = battle.queue[0];
     battle.turn = entry.id;
+    battle.round = Math.floor(battle.acts / battle.queue.length) + 1;
     renderBattle();
     if (entry.id === "wolf") await wolfTurn();
     else await heroTurnStart();
     if (battle.over) return;
+    // Quem jogou vai para o final da fila; o próximo sobe.
+    battle.queue.push(battle.queue.shift());
+    battle.acts += 1;
+    if (battle.acts % battle.queue.length === 0) {
+      for (const name of Object.keys(battle.cooldowns)) {
+        if (battle.cooldowns[name] > 0) battle.cooldowns[name] -= 1;
+      }
+    }
+    battle.turn = null;
+    renderBattle();
+    await sleep(250);
   }
-  battle.round += 1;
-  for (const name of Object.keys(battle.cooldowns)) {
-    if (battle.cooldowns[name] > 0) battle.cooldowns[name] -= 1;
-  }
-  beginRound();
 }
 
 async function heroTurnStart() {
@@ -936,10 +975,11 @@ async function heroTurnStart() {
     await sleep(650);
   }
   battle.selectedSkill = null;
+  battle.menu = null;
   if (battle.tutorial) {
     battleHint(battle.round === 1
-      ? "Sua vez. Clique na sua habilidade para atacar."
-      : "Sua vez de novo. Escolha a habilidade e clique no lobo.");
+      ? "Sua vez. Clique em Arma para ver os golpes da sua arma."
+      : "Sua vez de novo. Arma, golpe e clique no lobo.");
   }
   renderBattle();
 }
@@ -953,8 +993,10 @@ async function playerAttack() {
   if (skill.cooldown) battle.cooldowns[skill.name] = skill.cooldown;
   registerWeaponUse(weapon);
   $("heroSprite").classList.add("attacking");
+  floatSkillName(skill.name);
   renderBattle();
   await sleep(420);
+  skillEffect(skill.name);
   $("heroSprite").classList.remove("attacking");
   const wolfDodge = dodgeChance(PRESA.attributes.agilidade) + PRESA.dodgeBonus;
   if (chance(wolfDodge)) {
@@ -1015,7 +1057,9 @@ async function wolfTurn() {
   const attack = pattern[battle.pattern % pattern.length];
   battle.pattern += 1;
   $("wolfSprite").classList.add("attacking");
+  floatSkillName(attack, "wolfSprite");
   await sleep(420);
+  skillEffect(attack, "heroSprite");
   $("wolfSprite").classList.remove("attacking");
   const playerDodge = dodgeChance(currentHunter.attributes.agilidade ?? 1);
   if (chance(playerDodge)) {
@@ -1040,6 +1084,31 @@ async function wolfTurn() {
   renderBattle();
   await sleep(850);
   if (currentHunter.hp <= 0) battleDefeat();
+}
+
+function floatSkillName(name, targetId = "heroSprite") {
+  const scene = $("battleScene").getBoundingClientRect();
+  const target = $(targetId).getBoundingClientRect();
+  const el = document.createElement("span");
+  el.className = "float-skill";
+  el.textContent = name;
+  el.style.left = `${target.left - scene.left + target.width / 2}px`;
+  el.style.top = `${Math.max(8, target.top - scene.top - 34)}px`;
+  $("battleFloats").append(el);
+  setTimeout(() => el.remove(), 1200);
+}
+function skillEffect(skillName, targetId = "wolfSprite") {
+  const fx = { Corte: "fx-slash", Apunhalar: "fx-stab", Arranhão: "fx-slash",
+    Mordida: "fx-impact", Cajadada: "fx-impact", "Impacto Restaurador": "fx-impact",
+    "Dardo de Mana": "fx-magic", "Tiro Único": "fx-arrow" }[skillName] || "fx-impact";
+  const scene = $("battleScene").getBoundingClientRect();
+  const target = $(targetId).getBoundingClientRect();
+  const el = document.createElement("span");
+  el.className = `skill-effect ${fx}`;
+  el.style.left = `${target.left - scene.left + target.width / 2}px`;
+  el.style.top = `${target.top - scene.top + target.height / 2}px`;
+  $("battleFloats").append(el);
+  setTimeout(() => el.remove(), 650);
 }
 
 async function battleVictory() {

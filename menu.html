@@ -216,6 +216,13 @@
         <div class="battle-grid player-grid" id="playerGrid"></div>
         <div class="battle-hint hidden" id="battleHint"></div>
         <div class="battle-floats" id="battleFloats"></div>
+        <div class="battle-hud">
+          <strong id="battlePlayerName">—</strong>
+          <div class="vital"><span>HP</span><div class="bar bar-hp"><i id="battleHpFill"></i></div><strong id="battleHpText"></strong></div>
+          <div class="vital"><span>MP</span><div class="bar bar-mana"><i id="battleMpFill"></i></div><strong id="battleMpText"></strong></div>
+        </div>
+        <div class="battle-actions" id="battleActions"></div>
+        <div class="battle-log" id="battleLog"></div>
         <div class="battle-modal hidden" id="battleModal">
           <div class="battle-modal-card">
             <span class="kicker" id="battleModalKicker">Missão tutorial</span>
@@ -225,16 +232,7 @@
           </div>
         </div>
       </div>
-      <div class="battle-hud">
-        <div class="battle-status">
-          <strong id="battlePlayerName">—</strong>
-          <div class="vital"><span>HP</span><div class="bar bar-hp"><i id="battleHpFill"></i></div><strong id="battleHpText"></strong></div>
-          <div class="vital"><span>MP</span><div class="bar bar-mana"><i id="battleMpFill"></i></div><strong id="battleMpText"></strong></div>
-        </div>
-        <div class="battle-skills" id="battleSkills"></div>
-        <div class="battle-log" id="battleLog"></div>
-      </div>
-    </section>
+
     <nav class="bottomnav" aria-label="Navegação">
       <button class="bottomnav-item active" type="button" data-section="inicio"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg><span>Início</span></button>
       <div class="bottomnav-group">
