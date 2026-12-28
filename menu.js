@@ -805,17 +805,22 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
     currentHunter.hp = stats.hpMax;
     currentHunter.mana = stats.manaMax;
   }
+  for (const item of currentHunter.inventory) {
+    if (item.id === "pocao-hp-pequena") {
+      item.heal = 50; item.image = "assets/items/pocao-hp-pequena.svg";
+      item.description = "Recupera 50 de HP ao usar.";
+    }
+  }
   if (!currentHunter.inventory.some((item) => item.id === "pocao-hp-pequena")
       && !currentHunter.tutorialPotionGiven) {
     currentHunter.inventory.push({ id: "pocao-hp-pequena", name: "Poção de HP pequena",
-      type: "consumivel", category: "consumiveis", rank: "E", heal: 30, equipped: false,
-      description: "Recupera 30 de HP ao usar." });
+      type: "consumivel", category: "consumiveis", rank: "E", heal: 50, image: "assets/items/pocao-hp-pequena.svg", equipped: false,
+      description: "Recupera 50 de HP ao usar." });
     currentHunter.tutorialPotionGiven = true;
   }
   const wolves = phase === 1
     ? [makeWolf("wolf1", "assets/presa-2.svg", 1)]
-    : [makeWolf("wolf1", "assets/presa-2.svg", 0),
-       makeWolf("wolf2", "assets/presa-3.svg", 1),
+    : [makeWolf("wolf2", "assets/presa-3.svg", 0),
        makeWolf("wolf3", "assets/presa-4.svg", 2)];
   battle = {
     phase, round: 1, acts: 0, turn: null, selectedSkill: null,
@@ -842,6 +847,7 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   battleGrid("enemyGrid", enemyCells, "enemy");
   battleGrid("playerGrid", `
     <div class="combatant hero" id="heroSprite">
+      <div class="hero-effects" id="heroEffects"></div>
       <img src="assets/hunter-neutral.svg" alt="">
     </div>`, "player");
   document.querySelectorAll("[data-enemy]").forEach((el) =>
@@ -955,6 +961,10 @@ function renderBattle() {
   const xpNeed = xpForNextLevel(currentHunter.level);
   $("battleXpFill").style.width = pctBar(currentHunter.xp, xpNeed);
   $("battleXpText").textContent = `${currentHunter.xp}/${xpNeed}`;
+  const heroEffects = $("heroEffects");
+  if (heroEffects) {
+    heroEffects.innerHTML = battle.playerBleed ? effectDrop(battle.playerBleed.turns || 1) : "";
+  }
   $("battlePlayerName").innerHTML =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}` +
     (battle.playerBleed ? ` ${effectDrop(battle.playerBleed.turns)}` : "");
@@ -982,7 +992,8 @@ function renderBattleActions() {
     panel = `<div class="action-panel">${consumables.length
       ? consumables.map((item) => `<button type="button" class="skill-button ${battle.lockPotion ? "tutorial-glow" : ""}"
           data-use-item="${item.id}" ${heroTurn ? "" : "disabled"}>
-          <strong>${item.name}</strong><small>Recupera ${item.heal || 0} de HP</small></button>`).join("")
+          <span class="item-button-row">${item.image ? `<img src="${item.image}" alt="">` : ""}
+          <span><strong>${item.name}</strong><small>Recupera ${item.heal || 0} de HP</small></span></span></button>`).join("")
       : `<div class="action-empty">Nenhum item consumível.</div>`}</div>`;
   }
   $("battleActions").innerHTML = `
@@ -1244,7 +1255,7 @@ async function battleVictory() {
   battleHint(null);
   renderBattle();
   const wolves = battle.enemies.length;
-  const xp = PRESA.xp * wolves;
+  const xp = battle.phase === 1 ? 34 : 33 * wolves;
   const gold = PRESA.gold * wolves;
   const result = gainXp(currentHunter, xp);
   if (result.levels > 0) {
@@ -1263,14 +1274,14 @@ async function battleVictory() {
     $("battleModalText").innerHTML = `${rewards}
       <p>O lobo desaba sobre os trilhos e o silêncio volta à estação por um instante.
       Mas lá na frente, no escuro do túnel, você ouve garras no concreto e rosnados se
-      aproximando: <strong>três lobos de uma vez</strong>. E não há para onde correr.</p>`;
+      aproximando: <strong>dois lobos de uma vez</strong>. E não há para onde correr.</p>`;
     $("battleModalActions").innerHTML =
       `<button class="btn-primary" id="battleProceed" type="button">Prosseguir</button>`;
     $("battleModal").classList.remove("hidden");
     $("battleProceed").addEventListener("click", () => {
       $("battleModal").classList.add("hidden");
       startTutorialBattle(false, 2, true);
-      battleHint("Três Presas de Aço de uma vez. Escolha um alvo de cada vez.");
+      battleHint("Dois Presas de Aço de uma vez. Escolha um alvo de cada vez.");
     });
     return;
   }

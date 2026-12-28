@@ -1046,3 +1046,21 @@
 .float-text.heal { color: #4ade80; }
 .skill-button.tutorial-glow { animation: skill-glow 1s ease-in-out infinite; }
 @media (max-width: 820px) { .combatant.wolf img { width: 122px; } }
+
+/* Efeitos no jogador, alvo discreto com seta, poção ilustrada */
+.hero-effects { position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%);
+  display: flex; gap: 4px; z-index: 3; }
+.hero-effects:empty { display: none; }
+.combatant.targetable img { animation: none; filter: drop-shadow(0 0 9px rgba(167,139,250,.85)); }
+.combatant.targetable::after {
+  content: "▼"; position: absolute; left: 50%; bottom: calc(100% + 26px);
+  transform: translateX(-50%); color: #c4b5fd; font-size: 17px;
+  text-shadow: 0 0 12px rgba(167,139,250,.95); animation: target-arrow .8s ease-in-out infinite;
+}
+@keyframes target-arrow {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 6px); }
+}
+.item-button-row { display: flex; align-items: center; gap: 11px; text-align: left; }
+.item-button-row img { width: 26px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.item-button-row span { display: grid; gap: 2px; }
