@@ -16,7 +16,7 @@ import { doc, getDoc, runTransaction, serverTimestamp }
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let currentHunter = null;
-let selectedAptitude = "vanguardista";
+let selectedAptitude = "lutador";
 let toastTimer;
 
 function showToast(message) {

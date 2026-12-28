@@ -18,6 +18,18 @@ export const ATTRIBUTES = [
 // bonus: pontos extras sobre a base 1 de cada atributo.
 export const APTITUDES = [
   {
+    id: "lutador",
+    icon: "assets/icons/lutador.svg",
+    name: "Combatente",
+    title: "[ A ponta da lança. ]",
+    description: "A vanguarda equilibrada, que transforma força física e domínio de armas em pressão constante no corpo a corpo.",
+    starter: [
+      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" }
+    ],
+    color: "#fb923c",
+    bonus: { forca: 2, vitalidade: 1 }
+  },
+  {
     id: "vanguardista",
     icon: "assets/icons/tanque.svg",
     name: "Tanque",
@@ -29,18 +41,6 @@ export const APTITUDES = [
     ],
     color: "#60a5fa",
     bonus: { vitalidade: 2, forca: 1 }
-  },
-  {
-    id: "lutador",
-    icon: "assets/icons/lutador.svg",
-    name: "Lutador",
-    title: "[ A ponta da lança. ]",
-    description: "A vanguarda equilibrada, que transforma força física e domínio de armas em pressão constante no corpo a corpo.",
-    starter: [
-      { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "mao-principal", rank: "F", damage: "2–4" }
-    ],
-    color: "#fb923c",
-    bonus: { forca: 2, vitalidade: 1 }
   },
   {
     id: "assassino",
