@@ -6,7 +6,8 @@
 import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
   APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATALOG, ITEM_CATEGORIES, aptitudeById,
-  baseAttributes, derivedStats, masteryLevel, masteryProgress, newHunter,
+  baseAttributes, damageBonus, derivedStats, masteryLevel, masteryProgress,
+  newHunter, skillDamageRange,
   rankColor, validateNickname,
   xpForNextLevel
 } from "./game-data.js";
@@ -66,7 +67,8 @@ function normalizeHunter(hunter) {
     return {
       ...base, ...item,
       image: item.image || base.image || null,
-      skills: item.skills || base.skills || [],
+      skills: base.skills || item.skills || [],
+      defense: base.defense ?? item.defense,
       weaponCategory: item.weaponCategory || base.weaponCategory || null,
       damage: base.damage || item.damage,
       rank: item.rank === "F" ? "E" : (item.rank || "E"),
@@ -334,18 +336,25 @@ function itemCardHTML(item, { actions }) {
     item.equipped ? "Equipado" : null
   ].filter(Boolean).join(" · ");
   const stats = [
-    item.damage ? `<span>Dano <strong>${item.damage}</strong></span>` : "",
     item.defense ? `<span>Defesa <strong>+${item.defense}</strong></span>` : "",
-    masteryOf(item) ? `<span>Maestria ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong></span>` : ""
+    masteryOf(item) ? `<span>Maestria em ${item.weaponCategory} <strong>Nv. ${masteryOf(item).level}</strong></span>` : ""
   ].join("");
-  const skills = (item.skills || []).map((skill) => `
+  const skills = (item.skills || []).map((skill) => {
+    const range = skillDamageRange(skill, currentHunter.attributes);
+    const attrLabel = ATTRIBUTES.find((a) => a.key === skill.scaling)?.label;
+    const breakdown = range.bonus
+      ? `Dano base ${skill.damage} + ${range.bonus} de ${attrLabel} = ${range.totalMin}–${range.totalMax}`
+      : `Dano base ${skill.damage} + 0 de ${attrLabel} = ${range.totalMin}–${range.totalMax}`;
+    return `
     <div class="skill-row">
-      <div class="skill-head">
+      <button type="button" class="skill-head" aria-expanded="false">
         <strong>${skill.name}</strong>
-        <span>Dano ${skill.damage}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
-      </div>
-      <p>${skill.effect}</p>
-    </div>`).join("");
+        <span class="skill-damage" data-tip="${breakdown}">Dano ${range.totalMin}–${range.totalMax}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
+        <span class="skill-chevron">›</span>
+      </button>
+      <div class="skill-body"><p>${skill.effect}</p></div>
+    </div>`;
+  }).join("");
   const canDiscard = item.category !== "missoes" && item.category !== "eventos";
   return `
     <div class="item-card" style="--rank-color:${color}">
@@ -365,10 +374,13 @@ function itemCardHTML(item, { actions }) {
         ${item.slot ? `<button class="btn-primary btn-small-primary" id="equipToggle" type="button">
           ${item.equipped ? "Desequipar" : "Equipar"}</button>` : ""}
         ${canDiscard ? (confirmingDiscard
-          ? `<span class="discard-confirm">Descartar de vez?
-               <button class="btn-danger" id="discardConfirm" type="button">Confirmar</button>
-               <button class="btn-ghost btn-small" id="discardCancel" type="button">Cancelar</button>
-             </span>`
+          ? `<div class="discard-confirm">
+               <span>Descartar ${item.name} de vez?</span>
+               <div class="discard-buttons">
+                 <button class="btn-danger" id="discardConfirm" type="button">Confirmar</button>
+                 <button class="btn-ghost btn-small" id="discardCancel" type="button">Cancelar</button>
+               </div>
+             </div>`
           : `<button class="btn-ghost btn-small btn-discard" id="discardButton" type="button">Descartar</button>`)
           : ""}
       </div>` : ""}
@@ -401,6 +413,25 @@ function showItemPopover(index, anchor, pinned) {
   if (pinned && item.image) {
     $("itemCardImage").addEventListener("click", () => openLightbox(item));
   }
+  pop.querySelectorAll(".skill-head").forEach((head) =>
+    head.addEventListener("click", (event) => {
+      if (event.target.closest(".skill-damage")) return;
+      const row = head.closest(".skill-row");
+      const open = row.classList.toggle("open");
+      head.setAttribute("aria-expanded", String(open));
+      positionPopover(anchor);
+    }));
+  pop.querySelectorAll(".skill-damage").forEach((el) => {
+    let timer;
+    el.addEventListener("touchstart", () => {
+      timer = setTimeout(() => el.classList.add("show-tip"), 450);
+    }, { passive: true });
+    ["touchend", "touchcancel"].forEach((ev) =>
+      el.addEventListener(ev, () => {
+        clearTimeout(timer);
+        setTimeout(() => el.classList.remove("show-tip"), 1600);
+      }));
+  });
   $("equipToggle")?.addEventListener("click", toggleEquip);
   $("discardButton")?.addEventListener("click", () => {
     confirmingDiscard = true;
@@ -494,9 +525,10 @@ function renderInventory() {
   $("inventoryGrid").innerHTML = visible.map(({ item, index }) => `
     <button type="button" class="inv-cell ${item.equipped ? "equipped" : ""}"
       data-item="${index}" title="${item.name}">
-      <span class="inv-icon">${itemIcon(item)}</span>
+      <span class="inv-rank">${rankTag(item.rank)}</span>
+      <span class="inv-art">${itemIcon(item)}</span>
       <span class="inv-name">${item.name}</span>
-      <span class="inv-meta">${rankTag(item.rank)}${item.qty > 1 ? `<small>×${item.qty}</small>` : ""}${item.equipped ? "<small>equipado</small>" : ""}</span>
+      ${item.qty > 1 || item.equipped ? `<span class="inv-meta">${item.qty > 1 ? `<small>×${item.qty}</small>` : ""}${item.equipped ? "<small>equipado</small>" : ""}</span>` : ""}
     </button>`).join("");
   $("inventoryEmpty").classList.toggle("hidden", visible.length > 0);
   document.querySelectorAll("[data-item]").forEach((cell) =>
@@ -518,10 +550,9 @@ async function toggleEquip() {
     });
     item.equipped = true;
   }
-  const index = selectedItemIndex;
+  hideItemPopover();
   renderInventory();
   renderDashboard();
-  showItemPopover(index, document.querySelector(`[data-item="${index}"]`), true);
   await persistInventory();
 }
 

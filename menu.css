@@ -662,3 +662,39 @@
 }
 .mastery-bar { height: 5px; margin-top: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
 .mastery-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--purple-deep), var(--rank-color)); transition: width .4s; }
+
+/* ===== Inventário v4: célula limpa, skill recolhida, descarte em bloco ===== */
+.inv-cell { position: relative; padding: 18px 10px 13px; }
+.inv-rank { position: absolute; top: 8px; right: 11px; font-size: 15px; }
+.inv-art { display: grid; place-items: center; height: 62px; }
+.inv-art .item-img { width: 58px; height: 58px; }
+.inv-art svg { width: 40px; height: 40px; fill: none; stroke: var(--lilac); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.skill-head {
+  width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 0;
+  border: 0; background: transparent; text-align: left; cursor: pointer;
+}
+.skill-head strong { flex: none; }
+.skill-damage { position: relative; margin-left: auto; }
+.skill-damage::after {
+  content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5;
+  width: max-content; max-width: 230px; padding: 8px 11px; border-radius: 10px;
+  border: 1px solid var(--border); background: #17102b; color: #fff;
+  font-size: 11px; line-height: 1.45; white-space: normal;
+  opacity: 0; pointer-events: none; transform: translateY(3px); transition: .18s;
+}
+.skill-damage:hover::after, .skill-damage.show-tip::after { opacity: 1; transform: none; }
+.skill-chevron { color: var(--muted); font-size: 17px; line-height: 1; transition: transform .25s; }
+.skill-row.open .skill-chevron { transform: rotate(90deg); }
+.skill-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+.skill-body p { overflow: hidden; margin: 0; }
+.skill-row.open .skill-body { grid-template-rows: 1fr; }
+.skill-row.open .skill-body p { margin-top: 7px; }
+.discard-confirm { display: grid; gap: 11px; width: 100%; color: #fecaca; font-size: 13px; font-weight: 700; }
+.discard-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.discard-buttons .btn-danger, .discard-buttons .btn-ghost { width: 100%; justify-content: center; }
+.item-card-actions:has(.discard-confirm) { display: block; }
+@media (max-width: 820px) {
+  .inv-art { height: 50px; }
+  .inv-art .item-img { width: 46px; height: 46px; }
+  .inv-rank { font-size: 13px; top: 6px; right: 8px; }
+}
