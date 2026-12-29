@@ -1085,9 +1085,20 @@ function awardKillXp(wolf) {
     const stats = derivedStats(currentHunter.attributes);
     currentHunter.hp = stats.hpMax;
     currentHunter.mana = stats.manaMax;
-    floatText("heroSprite", `Nível ${currentHunter.level}!`, "levelup");
     battleLog(`Você subiu para o nível ${currentHunter.level} e recuperou todo o HP e MP.`);
-    showToast(`Você subiu para o nível ${currentHunter.level}! HP e MP restaurados.`);
+    battle.levelUpWait = new Promise((resolve) => {
+      $("battleModalKicker").textContent = "Sistema";
+      $("battleModalTitle").textContent = `Você subiu para o nível ${currentHunter.level}!`;
+      $("battleModalText").innerHTML =
+        `<p>HP e MP restaurados. +1 em todos os atributos e 3 pontos para distribuir no menu.</p>`;
+      $("battleModalActions").innerHTML =
+        `<button class="btn-primary" id="levelUpOk" type="button">OK</button>`;
+      $("battleModal").classList.remove("hidden");
+      $("levelUpOk").addEventListener("click", () => {
+        $("battleModal").classList.add("hidden");
+        resolve();
+      }, { once: true });
+    });
   }
   renderBattle();
 }
@@ -1304,6 +1315,7 @@ function selectSkill(index) {
 
 async function beginRound() {
   while (!battle.over) {
+    if (battle.levelUpWait) { await battle.levelUpWait; battle.levelUpWait = null; }
     const entry = battle.queue[0];
     battle.turn = entry.id;
     battle.round = Math.floor(battle.acts / battle.queue.length) + 1;
@@ -1670,7 +1682,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = "assets/arrow-hit.svg?v=4";
+    img.src = "assets/arrow-hit.svg?v=5";
     img.className = "arrow-hit-effect";
     // Borda direita do gif = centro do inimigo, onde a flecha acerta.
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
