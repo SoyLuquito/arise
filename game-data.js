@@ -37,7 +37,7 @@ export const APTITUDES = [
     description: "Uma muralha inabalável na linha de frente, criado para absorver impactos massivos e ser o último a cair no campo de batalha.",
     starter: [
       { id: "espada-de-ferro", name: "Espada de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Espada", image: "assets/items/espada-de-ferro.svg", rank: "E", damage: "5–9", skills: [{ name: "Corte", damage: "5–9", scaling: "forca", mpCost: 0, cooldown: 0, effect: "Realiza um corte simples em um alvo da fileira da frente." }] },
-      { id: "broquel-de-madeira", name: "Broquel de Madeira", type: "escudo", slot: "arma2", category: "armaduras", weaponCategory: "Escudo", rank: "E", defense: 3, skills: [] }
+      { id: "broquel-de-madeira", image: "assets/items/broquel-de-madeira.svg", name: "Broquel de Madeira", type: "escudo", slot: "arma2", category: "armaduras", weaponCategory: "Escudo", rank: "E", defense: 3, skills: [] }
     ],
     color: "#60a5fa",
     bonus: { vitalidade: 2, forca: 1 }
@@ -60,7 +60,7 @@ export const APTITUDES = [
     name: "Mago",
     title: "O artilheiro arcano",
     starter: [
-      { id: "cajado-de-madeira", name: "Cajado de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Cajado", rank: "E", damage: "5–11", skills: [{ name: "Dardo de Mana", damage: "5–11", scaling: "intelecto", mpCost: 2, cooldown: 0, effect: "Dispara um dardo de mana em um alvo de qualquer fileira." }, { name: "Cajadada", damage: "1–3", scaling: "forca", mpCost: 0, cooldown: 0, effect: "Dá uma cajadada em um alvo da fileira da frente." }] }
+      { id: "cajado-de-madeira", image: "assets/items/cajado-de-madeira.svg", name: "Cajado de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Cajado", rank: "E", damage: "5–11", skills: [{ name: "Dardo de Mana", damage: "5–11", scaling: "intelecto", mpCost: 2, cooldown: 0, effect: "Dispara um dardo de mana em um alvo de qualquer fileira." }, { name: "Cajadada", damage: "1–3", scaling: "forca", mpCost: 0, cooldown: 0, effect: "Dá uma cajadada em um alvo da fileira da frente." }] }
     ],
     description: "Mana profunda e dano em área. Frágil de perto, devastador de longe.",
     color: "#e879f9",
@@ -72,7 +72,7 @@ export const APTITUDES = [
     name: "Atirador",
     title: "O predador de longa distância",
     starter: [
-      { id: "arco-de-madeira", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Arco", rank: "E", damage: "3–11", skills: [{ name: "Tiro Único", damage: "3–11", scaling: "percepcao", mpCost: 0, cooldown: 0, effect: "Dispara uma flecha em um alvo de qualquer fileira." }] }
+      { id: "arco-de-madeira", image: "assets/items/arco-de-madeira.svg", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Arco", rank: "E", damage: "3–11", skills: [{ name: "Tiro Único", damage: "3–11", scaling: "percepcao", mpCost: 0, cooldown: 0, effect: "Dispara uma flecha em um alvo de qualquer fileira." }] }
     ],
     description: "Precisão cirúrgica à distância. Enxerga o ponto fraco antes de todo mundo.",
     color: "#4ade80",
