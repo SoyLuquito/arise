@@ -1652,7 +1652,7 @@ function floatSkillName(name, targetId = "heroSprite", slow = false) {
 }
 function preloadBattleAnimations() {
   const urls = ["assets/arrow-hit.svg", "assets/bite.svg",
-    "assets/staff-hit.svg", "assets/club-hit.svg"];
+    "assets/staff-hit.svg", "assets/club-hit.svg", "assets/scratch.svg"];
   for (const url of urls) { const img = new Image(); img.src = url; }
 }
 function skillEffect(skillName, targetId = "wolf1Sprite") {
@@ -1696,6 +1696,18 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
     setTimeout(() => img.remove(), 1580);
+    return;
+  }
+  if (skillName === "Arranhão") {
+    const scene = $("battleScene").getBoundingClientRect();
+    const target = $(targetId).getBoundingClientRect();
+    const img = document.createElement("img");
+    img.src = `assets/scratch.svg?t=${Date.now()}`;
+    img.className = "scratch-effect";
+    img.style.left = `${target.left - scene.left + target.width / 2}px`;
+    img.style.top = `${target.top - scene.top + target.height / 2}px`;
+    $("battleFloats").append(img);
+    setTimeout(() => img.remove(), 780);
     return;
   }
   if (skillName === "Mordida") {

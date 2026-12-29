@@ -1481,3 +1481,6 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 }
 
 .float-dmg.crit { color: #ef4444; font-size: 40px; text-shadow: 0 0 18px rgba(239,68,68,.8), 0 2px 10px #000; }
+
+.scratch-effect { position: absolute; z-index: 9; pointer-events: none; width: 190px;
+  transform: translate(-50%, -50%); image-rendering: pixelated; }
