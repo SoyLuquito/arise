@@ -1506,3 +1506,17 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 .sword-cut-effect { transform: translate(-100%, -50%); }
 .mail-open-button { display: block; text-align: center; margin-top: 18px; text-decoration: none; }
 a.mail-item { display: block; text-decoration: none; color: inherit; }
+
+.mail-open-button { padding: 14px 20px; line-height: 1.2; }
+.sword-cut-effect { transform: translate(-88%, -50%); }
+.float-dmg.xp-gain { color: #c084fc; font-size: 26px; text-shadow: 0 0 16px rgba(168,85,247,.9), 0 2px 10px #000; }
+.float-dmg.fx-proc { font-size: 24px; }
+.float-dmg.fx-proc.bleed { color: #ef4444; }
+.float-dmg.fx-proc.burn { color: #f97316; }
+.float-dmg.fx-proc.chilled, .float-dmg.fx-proc.frozen { color: #38bdf8; }
+.float-dmg.fx-proc.paralyzed { color: #facc15; }
+.float-dmg.fx-proc.stunned { color: #d6b25e; }
+.float-dmg.fx-proc.wind { color: #34d399; }
+.float-dmg.fx-proc.light { color: #fde68a; }
+.float-dmg.fx-proc.shadow { color: #a78bfa; }
+.float-dmg.fx-proc.posture { color: #f472b6; }

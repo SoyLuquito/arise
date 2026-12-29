@@ -911,6 +911,7 @@ document.querySelectorAll("[data-section]").forEach((button) =>
       startTutorialBattle(true);
       return;
     }
+    if (section === "correio") { window.location.href = "correio.html"; return; }
     const names = { habilidades: "Habilidades", portais: "Portais", mercado: "Mercado", arena: "Arena", guilda: "Guilda" };
     showToast(`${names[section]} em construção.`);
     $("perfilMenu")?.classList.add("hidden");
@@ -1132,6 +1133,7 @@ function awardKillXp(wolf) {
   battle.xpEarned = (battle.xpEarned || 0) + xp;
   const levels = gainXp(currentHunter, xp);
   battleLog(`+${xp} XP`);
+  floatText("heroSprite", `+${xp} XP`, "xp-gain");
   persistHunter();
   if (levels > 0) {
     const stats = derivedStats(currentHunter.attributes);
@@ -1404,7 +1406,7 @@ async function heroTurnStart() {
     if (currentHunter.hp <= 0) return battleDefeat();
     await sleep(650);
   }
-  battle.selectedSkill = null;
+  battle.selectedSkill = battle.lastSkill ?? null;
   battle.dodgeBuff = 0;
   battle.shield = 0;
   const stats = derivedStats(currentHunter.attributes);
@@ -1438,19 +1440,19 @@ function applyNatureEffect(nature, wolf, bonus) {
   };
   if (nature.id === "fogo" && chance(20)) {
     wolf.burn = { dmg: 3, turns: 2 };
-    battleLog("Queimando: o Presa de Aço pegou fogo.");
+    battleLog("Queimando: o Presa de Aço pegou fogo."); floatText(`${wolf.id}Sprite`, "Queimando!", "fx-proc burn");
   } else if (nature.id === "gelo" && chance(25)) {
     if (wolf.chilled) {
       wolf.chilled = 0; wolf.frozen = true;
-      battleLog("Congelado: o Presa de Aço virou uma estátua de gelo.");
+      battleLog("Congelado: o Presa de Aço virou uma estátua de gelo."); floatText(`${wolf.id}Sprite`, "Congelado!", "fx-proc frozen");
     } else {
       wolf.chilled = 2;
-      battleLog("Resfriado: a Agilidade do Presa de Aço caiu pela metade.");
+      battleLog("Resfriado: a Agilidade do Presa de Aço caiu pela metade."); floatText(`${wolf.id}Sprite`, "Lento!", "fx-proc chilled");
     }
   } else if (nature.id === "raio") {
     if (chance(10)) {
       wolf.paralyzed = true;
-      battleLog("Paralisado: o Presa de Aço não consegue se mover.");
+      battleLog("Paralisado: o Presa de Aço não consegue se mover."); floatText(`${wolf.id}Sprite`, "Paralisado!", "fx-proc paralyzed");
     }
     let jumps = 0;
     const jumpChances = [20, 15, 10];
@@ -1468,25 +1470,26 @@ function applyNatureEffect(nature, wolf, bonus) {
     }
   } else if (nature.id === "terra" && chance(15)) {
     wolf.stunned = true;
-    battleLog("Atordoado: o Presa de Aço cambaleia.");
+    battleLog("Atordoado: o Presa de Aço cambaleia."); floatText(`${wolf.id}Sprite`, "Atordoado!", "fx-proc stunned");
   } else if (nature.id === "vento" && chance(15)) {
     const cut = roll(1, 3);
     wolf.hp -= cut;
     floatText(`${wolf.id}Sprite`, `-${cut}`);
     battle.dodgeBuff = 10;
-    battleLog(`Impulso: corte de vento de ${cut} e +10% de esquiva até sua próxima rodada.`);
+    battleLog(`Impulso: corte de vento de ${cut} e +10% de esquiva até sua próxima rodada.`); floatText("heroSprite", "Impulso!", "fx-proc wind");
   } else if (nature.id === "luz" && chance(20)) {
     heal(Math.ceil(bonus / 2));
     if (battle.playerBleed) {
       battle.playerBleed = null;
       battleLog("Benção: você se curou e o Sangramento foi removido.");
     } else battleLog("Benção: a luz fechou suas feridas.");
+    floatText("heroSprite", "Benção!", "fx-proc light");
   } else if (nature.id === "sombras" && chance(20)) {
     heal(bonus);
-    battleLog("Dreno: as sombras roubaram vida para você.");
+    battleLog("Dreno: as sombras roubaram vida para você."); floatText("heroSprite", "Dreno!", "fx-proc shadow");
   } else if (nature.id === "reforco" && chance(20)) {
     battle.shield = bonus;
-    battleLog(`Postura: escudo de ${bonus} até a próxima rodada.`);
+    battleLog(`Postura: escudo de ${bonus} até a próxima rodada.`); floatText("heroSprite", "Posturado!", "fx-proc posture");
   }
 }
 
@@ -1496,6 +1499,7 @@ async function playerAttack(targetId) {
   const spriteId = `${wolf.id}Sprite`;
   const weapon = equippedItem("arma1");
   const skill = weapon.skills[battle.selectedSkill];
+  battle.lastSkill = battle.selectedSkill;
   battle.turn = "resolving";
   battleHint(null);
   if (skill.mpCost) currentHunter.mana -= skill.mpCost;
@@ -1524,7 +1528,7 @@ async function playerAttack(targetId) {
     floatText(spriteId, `${crit ? "Crítico! " : ""}-${dmg}${natureBonus ? `<span class="bonus-dmg">-${natureBonus}</span>` : ""}`, crit ? "crit" : "");
     battleLog(`Você usou ${skill.name} e causou ${dmg} de dano${crit ? " crítico" : ""}${natureBonus ? ` + ${natureBonus} mágico` : ""}.`);
     if (skill.name === "Apunhalar" && chance(10) && wolf.hp > 0) {
-      wolf.bleed = { dmg: 3, turns: 2 };
+      wolf.bleed = { dmg: 3, turns: 2 }; floatText(spriteId, "Sangrando!", "fx-proc bleed");
       battleLog("O Presa de Aço está sangrando.");
     }
     if (nature && wolf.hp > 0) applyNatureEffect(nature, wolf, natureBonus);
