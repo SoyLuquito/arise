@@ -1529,7 +1529,7 @@ function floatSkillName(name, targetId = "heroSprite", slow = false) {
   el.style.left = `${target.left - scene.left + target.width / 2}px`;
   el.style.top = `${Math.max(8, target.top - scene.top - 34)}px`;
   $("battleFloats").append(el);
-  setTimeout(() => el.remove(), slow ? 2300 : 1200);
+  setTimeout(() => el.remove(), slow ? 2500 : 2000);
 }
 function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Dardo de Mana") {
