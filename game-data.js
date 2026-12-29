@@ -204,7 +204,7 @@ export function baseAttributes(aptitudeId) {
 // Derivados: HP/mana partem de 100 (igual ao Roblox) e ganham +10 por
 // ponto de Vitalidade/Intelecto acima de 1.
 export function derivedStats(hunter) {
-  const attrs = hunter.attributes || {};
+  const attrs = hunter?.attributes || hunter || {};
   return {
     hpMax: 100 + Math.max(0, (attrs.vitalidade || 1) - 1) * 10,
     manaMax: 100 + Math.max(0, (attrs.intelecto || 1) - 1) * 10,
