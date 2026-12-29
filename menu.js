@@ -1682,7 +1682,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = "assets/arrow-hit.svg?v=7";
+    img.src = "assets/arrow-hit.svg?v=8";
     img.className = "arrow-hit-effect";
     // Borda direita do gif = centro do inimigo, onde a flecha acerta.
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
