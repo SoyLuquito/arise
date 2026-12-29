@@ -240,7 +240,64 @@ async function handleCreateHunter(localOnly = false) {
 }
 
 /* ---------- Tela principal ---------- */
+const REGEN_MS = 3 * 60 * 1000;
+let regenTimer = null;
+function applyRegen() {
+  const hunter = currentHunter;
+  if (!hunter) return;
+  const stats = derivedStats(hunter.attributes);
+  const now = Date.now();
+  if (!hunter.lastRegenAt) hunter.lastRegenAt = now;
+  const ticks = Math.floor((now - hunter.lastRegenAt) / REGEN_MS);
+  if (ticks > 0) {
+    hunter.lastRegenAt += ticks * REGEN_MS;
+    const hpBefore = hunter.hp, manaBefore = hunter.mana;
+    hunter.hp = Math.min(stats.hpMax, hunter.hp + ticks * regenPerTick(hunter.attributes.vitalidade));
+    hunter.mana = Math.min(stats.manaMax, hunter.mana + ticks * regenPerTick(hunter.attributes.intelecto));
+    if (hunter.hp !== hpBefore || hunter.mana !== manaBefore) persistHunter();
+  }
+}
+function regenTooltip(kind) {
+  const hunter = currentHunter;
+  const stats = derivedStats(hunter.attributes);
+  const isHp = kind === "hp";
+  const attr = isHp ? hunter.attributes.vitalidade : hunter.attributes.intelecto;
+  const per = regenPerTick(attr);
+  const full = isHp ? hunter.hp >= stats.hpMax : hunter.mana >= stats.manaMax;
+  const remain = Math.max(0, REGEN_MS - (Date.now() - (hunter.lastRegenAt || Date.now())));
+  const mm = Math.floor(remain / 60000), ss = String(Math.floor(remain % 60000 / 1000)).padStart(2, "0");
+  return full ? `${isHp ? "HP" : "MP"} cheio · regenera +${per} a cada 3:00`
+    : `+${per} ${isHp ? "HP" : "MP"} em ${mm}:${ss} · a cada 3:00`;
+}
+function setupRegen() {
+  applyRegen();
+  clearInterval(regenTimer);
+  regenTimer = setInterval(() => {
+    if (!currentHunter || $("dashboardScreen").classList.contains("hidden")) return;
+    const before = `${currentHunter.hp}/${currentHunter.mana}`;
+    applyRegen();
+    if (`${currentHunter.hp}/${currentHunter.mana}` !== before) renderDashboard();
+    document.querySelectorAll("[data-regen-tip]").forEach((tip) => {
+      tip.textContent = regenTooltip(tip.dataset.regenTip);
+    });
+  }, 1000);
+  document.querySelectorAll(".regen-vital").forEach((el) => {
+    let tip = el.querySelector(".regen-tip");
+    if (!tip) {
+      tip = document.createElement("span");
+      tip.className = "regen-tip hidden";
+      tip.dataset.regenTip = el.dataset.regen;
+      el.append(tip);
+    }
+    const show = () => { tip.textContent = regenTooltip(el.dataset.regen); tip.classList.remove("hidden"); };
+    const hide = () => tip.classList.add("hidden");
+    el.onmouseenter = show;
+    el.onmouseleave = hide;
+    el.onclick = () => tip.classList.contains("hidden") ? show() : hide();
+  });
+}
 function renderDashboard() {
+  setupRegen();
   const hunter = currentHunter;
   const aptitude = aptitudeById(hunter.aptitude);
   const { hpMax, manaMax } = derivedStats(hunter);
@@ -849,6 +906,7 @@ async function persistHunter() {
     mastery: currentHunter.mastery, inventory: currentHunter.inventory,
     nature: currentHunter.nature || null,
     tutorialPotionGiven: !!currentHunter.tutorialPotionGiven,
+    lastRegenAt: currentHunter.lastRegenAt || Date.now(),
     updatedAt: serverTimestamp()
   };
   const cleanFields = stripUndefined(fields);
