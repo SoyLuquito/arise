@@ -39,7 +39,8 @@ function loadLocalHunter(uid) {
   try { return JSON.parse(localStorage.getItem(localKey(uid))); } catch { return null; }
 }
 function saveLocalHunter(hunter) {
-  localStorage.setItem(localKey(hunter.uid), JSON.stringify(hunter));
+  localStorage.setItem(localKey(hunter.uid),
+    JSON.stringify({ ...hunter, savedAtLocal: Date.now() }));
 }
 // Firestore não criado faz o SDK tentar para sempre; o timeout destrava a tela.
 function withTimeout(promise, ms = 7000) {
@@ -680,8 +681,14 @@ async function loadHunter(user) {
   try {
     const snapshot = await withTimeout(getDoc(doc(db, "hunters", user.uid)));
     if (snapshot.exists()) {
-      currentHunter = normalizeHunter(snapshot.data());
-      localStorage.removeItem(localKey(user.uid));
+      const cloud = snapshot.data();
+      const local = loadLocalHunter(user.uid);
+      const cloudAt = cloud.updatedAt?.toMillis ? cloud.updatedAt.toMillis() : 0;
+      // Cópia local mais nova que a nuvem = escrita que não chegou lá.
+      currentHunter = normalizeHunter(
+        local && (local.savedAtLocal || 0) > cloudAt ? { ...cloud, ...local } : cloud);
+      if (!local || (local.savedAtLocal || 0) <= cloudAt)
+        localStorage.removeItem(localKey(user.uid));
       renderDashboard();
       showScreen("dashboardScreen");
       return;
@@ -826,7 +833,8 @@ function equippedItem(slot) {
   return currentHunter.inventory.find((item) => item.equipped && item.slot === slot);
 }
 async function persistHunter() {
-  if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
+  saveLocalHunter(currentHunter); // cópia local sempre, como rede de segurança
+  if (currentHunter.localOnly) return true;
   try {
     await updateDoc(doc(db, "hunters", currentHunter.uid), {
       level: currentHunter.level, xp: currentHunter.xp, gold: currentHunter.gold,
@@ -834,7 +842,12 @@ async function persistHunter() {
       attributes: currentHunter.attributes, unspentPoints: currentHunter.unspentPoints || 0,
       mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, tutorialPotionGiven: !!currentHunter.tutorialPotionGiven, updatedAt: serverTimestamp()
     });
-  } catch { /* salva na próxima escrita */ }
+    return true;
+  } catch (error) {
+    console.error("persistHunter", error);
+    showToast("Não salvou na nuvem — ficou guardado neste aparelho.");
+    return false;
+  }
 }
 
 function battleGrid(gridId, combatantHtml, side) {
