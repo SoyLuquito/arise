@@ -1209,7 +1209,8 @@ function shortEnemyName(wolf) {
 }
 function renderBattle() {
   const stats = derivedStats(currentHunter.attributes);
-  const camEnemy = battle.targeting || (battle.turn && battle.turn !== "hero" && battle.turn !== "resolving");
+  const camEnemy = battle.camTarget ? battle.camTarget === "enemy"
+    : battle.targeting || (battle.turn && battle.turn !== "hero" && battle.turn !== "resolving");
   $("battleView").classList.toggle("cam-enemy", !!camEnemy);
   $("battleView").classList.toggle("targeting", !!battle.targeting);
   $("battleRound").textContent = `Rodada ${battle.round}`;
@@ -1360,6 +1361,7 @@ async function useBattleItem(itemId) {
   if (index < 0 || battle.turn !== "hero") return;
   const item = currentHunter.inventory[index];
   battle.turn = "resolving";
+  battle.camTarget = "enemy";
   battleHint(null);
   currentHunter.inventory.splice(index, 1);
   persistInventory();
@@ -1414,6 +1416,7 @@ async function beginRound() {
 }
 
 async function heroTurnStart() {
+  battle.camTarget = null;
   if (battle.playerBleed) {
     currentHunter.hp -= battle.playerBleed.dmg;
     floatText("heroSprite", `-${battle.playerBleed.dmg}`, "bleed");
@@ -1519,6 +1522,7 @@ async function playerAttack(targetId) {
   battle.lastSkill = battle.selectedSkill;
   battle.targeting = false;
   battle.turn = "resolving";
+  battle.camTarget = "enemy";
   battleHint(null);
   if (skill.mpCost) currentHunter.mana -= skill.mpCost;
   const nature = battle.natureOn ? NATURES.find((n) => n.id === currentHunter.nature) : null;
