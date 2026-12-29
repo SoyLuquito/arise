@@ -1577,3 +1577,4 @@ body.standalone .dashboard { padding-top: calc(env(safe-area-inset-top, 0px) + 5
 body.standalone .battle-top { top: calc(env(safe-area-inset-top, 0px) + 64px); }
 body.standalone .battle-top-stack { top: calc(env(safe-area-inset-top, 0px) + 118px); }
 body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58px); }
+.combatant { position: absolute; }
