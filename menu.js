@@ -266,11 +266,7 @@ function renderDashboard() {
   $("crystalValue").textContent = hunter.crystals;
   $("localBanner").classList.toggle("hidden", !hunter.localOnly);
 
-  $("attributeGrid").innerHTML = ATTRIBUTES.map((attr) => `
-    <button type="button" class="attribute-tile" data-attr="${attr.key}" title="${attr.label}">
-      <small>${attr.short}</small>
-      <strong>${hunter.attributes[attr.key] ?? 1}</strong>
-    </button>`).join("");
+  renderAttributes();
   let pinnedAttr = null;
   document.querySelectorAll("[data-attr]").forEach((tile) => {
     tile.addEventListener("mouseenter", () => showAttributeDetail(tile.dataset.attr));
@@ -302,6 +298,62 @@ function renderDashboard() {
 }
 
 
+let pendingAlloc = null;
+function renderAttributes() {
+  const hunter = currentHunter;
+  const points = hunter.unspentPoints || 0;
+  const badge = $("pointsBadge");
+  badge.textContent = points ? `+${points} pontos` : "";
+  badge.classList.toggle("hidden", !points);
+  badge.title = points ? "Toque para distribuir" : "";
+  badge.onclick = points ? () => { pendingAlloc = {}; renderAttributes(); } : null;
+  $("attributeGrid").innerHTML = ATTRIBUTES.map((attr) => {
+    const base = hunter.attributes[attr.key] ?? 1;
+    const extra = pendingAlloc?.[attr.key] || 0;
+    return `
+    <div class="attribute-tile ${extra ? "boosted" : ""}" data-attr="${attr.key}" title="${attr.label}">
+      <small>${attr.short}</small>
+      <strong>${base + extra}${extra ? `<em>+${extra}</em>` : ""}</strong>
+      ${pendingAlloc ? `<span class="alloc-controls">
+        <button type="button" data-alloc="-1" data-key="${attr.key}" ${extra ? "" : "disabled"}>−</button>
+        <button type="button" data-alloc="1" data-key="${attr.key}"
+          ${points - Object.values(pendingAlloc).reduce((a, b) => a + b, 0) > 0 ? "" : "disabled"}>+</button>
+      </span>` : ""}
+    </div>`;
+  }).join("");
+  const panel = $("pointsPanel");
+  if (pendingAlloc) {
+    const used = Object.values(pendingAlloc).reduce((a, b) => a + b, 0);
+    panel.classList.remove("hidden");
+    panel.innerHTML = `<span>Pontos restantes: <strong>${points - used}</strong></span>
+      <span class="points-actions">
+        <button type="button" class="btn-ghost" id="allocCancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="allocSave" ${used ? "" : "disabled"}>Salvar</button>
+      </span>`;
+    $("allocCancel").addEventListener("click", () => { pendingAlloc = null; renderAttributes(); });
+    $("allocSave").addEventListener("click", async () => {
+      for (const [key, extra] of Object.entries(pendingAlloc))
+        hunter.attributes[key] = (hunter.attributes[key] ?? 1) + extra;
+      hunter.unspentPoints = points - used;
+      pendingAlloc = null;
+      await persistHunter();
+      renderDashboard();
+      showToast("Atributos salvos.");
+    });
+    document.querySelectorAll("[data-alloc]").forEach((btn) =>
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const key = btn.dataset.key;
+        pendingAlloc[key] = Math.max(0, (pendingAlloc[key] || 0) + Number(btn.dataset.alloc));
+        renderAttributes();
+      }));
+  } else {
+    panel.classList.toggle("hidden", !points);
+    panel.innerHTML = points
+      ? `<button type="button" class="btn-primary" id="allocOpen">Distribuir ${points} pontos</button>` : "";
+    $("allocOpen")?.addEventListener("click", () => { pendingAlloc = {}; renderAttributes(); });
+  }
+}
 function attributeSummary(key) {
   const a = currentHunter.attributes;
   const stats = derivedStats(a);
