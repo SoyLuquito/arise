@@ -1326,13 +1326,13 @@ function renderBattleActions() {
     <div class="action-menu">
       <button type="button" class="action-button ${battle.menu === "arma" ? "selected" : ""}
         ${battle.tutorial && heroTurn && !battle.menu && !battle.lockPotion ? "tutorial-glow" : ""}"
-        data-menu="arma" ${heroTurn && !battle.lockPotion ? "" : "disabled"}>Arma</button>
+        data-menu="arma" ${heroTurn && !battle.lockPotion ? "" : "disabled"}><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M5 19 17 7l2-2-1 5L8 20l-3-1Z"/><path d="m4 15 5 5"/></svg></span><span class="action-label">Arma</span></button>
       <button type="button" class="action-button ${battle.menu === "habilidades" ? "selected" : ""}"
-        data-menu="habilidades" ${heroTurn && !battle.lockPotion ? "" : "disabled"}>Habilidades</button>
+        data-menu="habilidades" ${heroTurn && !battle.lockPotion ? "" : "disabled"}><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span><span class="action-label">Habilidades</span></button>
       <button type="button" class="action-button ${battle.menu === "itens" ? "selected" : ""}"
         data-menu="itens" ${heroTurn ? "" : "disabled"}
-        ${""}>Itens</button>
-      <button type="button" class="action-button" disabled title="Impossível fugir desta missão">Fugir</button>
+        ${""}><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5l-3.5 6a4.5 4.5 0 1 0 9 0L13 8V3"/><path d="M8 15h8"/></svg></span><span class="action-label">Itens</span></button>
+      <button type="button" class="action-button" disabled title="Impossível fugir desta missão"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M4 16c4 0 6-1 8-4l2-3 2 2-1 3h5v4H9l-1-2H4v-4Z"/></svg></span><span class="action-label">Fugir</span></button>
     </div>${panel}`;
   document.querySelectorAll("[data-menu]").forEach((button) =>
     button.addEventListener("click", () => {
