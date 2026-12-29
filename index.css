@@ -181,3 +181,13 @@
 }
 .hero-logo, .wordmark { animation-duration: 9s; }
 .site-version { right: clamp(24px, 4vw, 54px); width: min(430px, 90vw); text-align: left; }
+
+/* Capa wallpaper: caçador de costas e exército de sombras */
+body { background: #07040f url("assets/hero-wallpaper.svg") center 30% / cover no-repeat fixed; }
+.hero-art { display: none !important; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5,2,14,.72), rgba(5,2,14,.25) 55%, rgba(5,2,14,.55)),
+              linear-gradient(0deg, rgba(5,2,14,.75), transparent 45%); }
+@media (max-width: 820px) {
+  body { background-position: 32% 20%; background-attachment: scroll; }
+}
