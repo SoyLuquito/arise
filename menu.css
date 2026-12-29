@@ -1617,3 +1617,7 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
     display: none !important; opacity: 0 !important; }
 }
 @media (max-width: 820px) { .combatant { bottom: 27%; } }
+@media (max-width: 820px) {
+  .battle-bg { transform: scale(1.16); transition: transform .75s cubic-bezier(.22,.9,.3,1); }
+  .battle-view.cam-enemy .battle-bg { transform: scale(1.16) translateX(-4.5%); }
+}
