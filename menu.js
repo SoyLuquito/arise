@@ -1042,6 +1042,7 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
     ].sort((a, b) => b.agi - a.agi)
   };
   preloadBattleAnimations();
+  document.body.classList.add("battle-active");
   document.querySelector(".dashboard-grid").classList.add("hidden");
   $("inventoryView").classList.add("hidden");
   $("battleView").classList.remove("hidden");
@@ -1208,6 +1209,9 @@ function shortEnemyName(wolf) {
 }
 function renderBattle() {
   const stats = derivedStats(currentHunter.attributes);
+  const camEnemy = battle.targeting || (battle.turn && battle.turn !== "hero" && battle.turn !== "resolving");
+  $("battleView").classList.toggle("cam-enemy", !!camEnemy);
+  $("battleView").classList.toggle("targeting", !!battle.targeting);
   $("battleRound").textContent = `Rodada ${battle.round}`;
   const bar = $("initiativeBar");
   const before = {};
@@ -1223,12 +1227,12 @@ function renderBattle() {
   };
   bar.onmouseleave = () => document.querySelectorAll(".combatant.init-highlight")
     .forEach((el) => el.classList.remove("init-highlight"));
-  const visible = battle.queue.slice(0, 4);
+  const visible = battle.queue.slice(0, window.matchMedia("(max-width: 820px)").matches ? 3 : 4);
   bar.innerHTML = visible.map((entry, index) => `
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
       <span class="init-state">${index === 0 ? "Jogando" : index}</span>
       ${entry.id === "hero" ? "Você" : shortEnemyName(battle.enemies.find((w) => w.id === entry.id) || entry)}</span>`).join("")
-    + (battle.queue.length > 4 ? `<span class="init-chip init-more">+</span>` : "");
+    + (battle.queue.length > visible.length ? `<span class="init-chip init-more">+</span>` : "");
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     const oldLeft = before[chip.dataset.init];
     if (oldLeft === undefined) return;
@@ -1302,6 +1306,18 @@ function renderBattleActions() {
       : `<div class="action-empty">Nenhum item consumível.</div>`}</div></div>`;
   }
   const nature = NATURES.find((n) => n.id === currentHunter.nature);
+  if (battle.targeting && window.matchMedia("(max-width: 820px)").matches) {
+    $("battleActions").innerHTML =
+      `<button type="button" class="btn-ghost cancel-target" id="cancelTarget">Cancelar</button>`;
+    $("cancelTarget").addEventListener("click", () => {
+      battle.targeting = false;
+      battle.selectedSkill = null;
+      battle.menu = "arma";
+      battleHint("Escolha o golpe e clique no alvo.");
+      renderBattle();
+    });
+    return;
+  }
   $("battleActions").innerHTML = `
     ${nature ? `<button type="button" class="nature-square ${battle.natureOn ? "on" : ""}"
       style="--nature:${nature.color}" data-nature-toggle data-tooltip="${nature.name}: +2–6 de dano mágico por 10 MP. ${nature.effect}"
@@ -1363,6 +1379,7 @@ async function useBattleItem(itemId) {
 
 function selectSkill(index) {
   battle.selectedSkill = index;
+  battle.targeting = true;
   if (battle.tutorial) battleHint("Agora clique no Presa de Aço para atacar.");
   renderBattle();
 }
@@ -1500,6 +1517,7 @@ async function playerAttack(targetId) {
   const weapon = equippedItem("arma1");
   const skill = weapon.skills[battle.selectedSkill];
   battle.lastSkill = battle.selectedSkill;
+  battle.targeting = false;
   battle.turn = "resolving";
   battleHint(null);
   if (skill.mpCost) currentHunter.mana -= skill.mpCost;
@@ -1970,6 +1988,7 @@ function battleDefeat() {
 }
 
 function exitBattle() {
+  document.body.classList.remove("battle-active");
   $("battleModal").classList.add("hidden");
   $("battleView").classList.add("hidden");
   battle = null;
