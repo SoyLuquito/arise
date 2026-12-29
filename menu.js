@@ -989,6 +989,7 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
       { id: "hero", name: currentHunter.nickname, agi: currentHunter.attributes.agilidade ?? 1 }
     ].sort((a, b) => b.agi - a.agi)
   };
+  preloadBattleAnimations();
   document.querySelector(".dashboard-grid").classList.add("hidden");
   $("inventoryView").classList.add("hidden");
   $("battleView").classList.remove("hidden");
@@ -1649,6 +1650,11 @@ function floatSkillName(name, targetId = "heroSprite", slow = false) {
   $("battleFloats").append(el);
   setTimeout(() => el.remove(), slow ? 2500 : 2000);
 }
+function preloadBattleAnimations() {
+  const urls = ["assets/arrow-hit.svg", "assets/bite.svg",
+    "assets/staff-hit.svg", "assets/club-hit.svg"];
+  for (const url of urls) { const img = new Image(); img.src = url; }
+}
 function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Dardo de Mana") {
     const scene = $("battleScene").getBoundingClientRect();
@@ -1681,20 +1687,15 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Disparo") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
-    const cx = target.left - scene.left + target.width / 2;
-    const cy = target.top - scene.top + target.height / 2;
-    const wrap = document.createElement("div");
-    wrap.className = "arrow-fx";
-    wrap.style.left = `${cx}px`;
-    wrap.style.top = `${cy}px`;
-    wrap.innerHTML = `<svg class="arrow-fx-arrow" viewBox="0 0 120 24" aria-hidden="true">
-        <path d="M6 12h92" stroke="#d6b25e" stroke-width="4" stroke-linecap="round"/>
-        <path d="M98 4l16 8-16 8z" fill="#e5e7eb"/>
-        <path d="M6 12l-2-8 14 4zM6 12l-2 8 14-4z" fill="#ef4444"/>
-      </svg><span class="arrow-fx-ring"></span><span class="arrow-fx-flash"></span>
-      ${[0,1,2,3,4,5].map((i) => `<i class="arrow-fx-spark" style="--a:${i * 60}deg"></i>`).join("")}`;
-    $("battleFloats").append(wrap);
-    setTimeout(() => wrap.remove(), 950);
+    const img = document.createElement("img");
+    // Gif original, pré-carregado; o parâmetro único reinicia a animação
+    // do primeiro quadro e ela é removida antes de poder repetir.
+    img.src = `assets/arrow-hit.svg?t=${Date.now()}`;
+    img.className = "arrow-hit-effect";
+    img.style.left = `${target.left - scene.left + target.width / 2}px`;
+    img.style.top = `${target.top - scene.top + target.height / 2}px`;
+    $("battleFloats").append(img);
+    setTimeout(() => img.remove(), 1580);
     return;
   }
   if (skillName === "Mordida") {
