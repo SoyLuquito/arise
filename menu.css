@@ -1322,3 +1322,25 @@
 .mana-orb.burst { width: 130px; height: 130px; opacity: 0; }
 .hit-gif-effect { position: absolute; z-index: 9; width: 190px; pointer-events: none;
   transform: translate(-50%,-50%); mix-blend-mode: screen; }
+
+/* Símbolos como imagem branca direta; placa só barra; clique e hover */
+img.nature-symbol { width: 34px; height: 34px; object-fit: contain; background: none !important;
+  -webkit-mask: none !important; mask: none !important; filter: drop-shadow(0 0 6px rgba(255,255,255,.35)); }
+img.nature-symbol.big { width: 46px; height: 46px; }
+.nature-square img.nature-symbol { width: 30px; height: 30px; }
+.combatant .nameplate { background: none !important; border: none !important; box-shadow: none !important;
+  padding: 0 !important; width: 150px; pointer-events: none; }
+.combatant .nameplate strong { display: block; opacity: 0; transition: .18s; text-align: center;
+  background: rgba(10,7,20,.88); border: 1px solid rgba(168,85,247,.45); border-radius: 10px;
+  padding: 4px 8px; margin-bottom: 5px; }
+.combatant:hover .nameplate strong, .combatant:active .nameplate strong { opacity: 1; }
+.combatant .enemy-effects { min-height: 0; }
+.combatant.dead { pointer-events: none !important; }
+.combatant.targetable { cursor: pointer; }
+.combatant.targetable:hover img { filter: drop-shadow(0 0 14px rgba(168,85,247,.95)) brightness(1.18); }
+.combatant.targetable:hover .nameplate strong { opacity: 1; border-color: #a855f7; }
+.hit-gif-effect.small { width: 105px; opacity: .85; }
+.skill-head { width: 100%; background: none; border: none; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 8px; padding: 0; font: inherit; color: inherit; }
+.skill-head strong { flex: 1; }
+.skill-row.open .skill-body p { padding-top: 7px; }

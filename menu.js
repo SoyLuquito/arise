@@ -400,7 +400,7 @@ function itemCardHTML(item, { actions }) {
     <div class="skill-row">
       <button type="button" class="skill-head" aria-expanded="false">
         <strong>${skill.name}</strong>
-        <span class="skill-damage" data-tip="${breakdown}">DPS ${dps.dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
+        <span class="skill-damage" data-tip="${breakdown}">Dano ${dps.dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${skill.cooldown ? ` · recarga ${skill.cooldown}` : ""}</span>
         <span class="skill-chevron">›</span>
       </button>
       <div class="skill-body"><p>${skill.effect}</p></div>
@@ -1008,9 +1008,6 @@ function renderBattle() {
   if (heroEffects) {
     heroEffects.innerHTML = battle.playerBleed ? effectDrop(battle.playerBleed.turns || 1) : "";
   }
-  $("battlePlayerName").innerHTML =
-    `${currentHunter.nickname} · Nv. ${currentHunter.level}` +
-    (battle.playerBleed ? ` ${effectDrop(battle.playerBleed.turns)}` : "");
   renderBattleActions();
 }
 
@@ -1025,7 +1022,7 @@ function renderBattleActions() {
       return `<div class="skill-row"><button type="button" class="skill-button ${battle.selectedSkill === index ? "selected" : ""}"
         data-skill="${index}" ${!heroTurn || cd > 0 || noMp ? "disabled" : ""}>
         <strong>${skill.name}</strong>
-        <small>DPS ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
+        <small>Dano ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
       </button></div>`;
     }).join("")}</div></div>`;
   } else if (battle.menu === "habilidades") {
@@ -1044,7 +1041,7 @@ function renderBattleActions() {
     ${nature ? `<button type="button" class="nature-square ${battle.natureOn ? "on" : ""}"
       style="--nature:${nature.color}" data-nature-toggle data-tooltip="${nature.name}: +2–6 de dano mágico por 10 MP. ${nature.effect}"
       ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""} aria-label="Ativar ${nature.name}">
-      <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span></button>` : ""}
+      <img class="nature-symbol" src="assets/natures/${nature.id}.svg" alt=""></button>` : ""}
     <div class="action-menu">
       <button type="button" class="action-button ${battle.menu === "arma" ? "selected" : ""}
         ${battle.tutorial && heroTurn && !battle.menu && !battle.lockPotion ? "tutorial-glow" : ""}"
@@ -1464,11 +1461,11 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
     img.src = skillName === "Cajadada" ? "assets/staff-hit.svg" : "assets/club-hit.svg";
-    img.className = "hit-gif-effect";
+    img.className = skillName === "Cajadada" ? "hit-gif-effect small" : "hit-gif-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
-    setTimeout(() => img.remove(), 800);
+    setTimeout(() => img.remove(), skillName === "Cajadada" ? 420 : 800);
     return;
   }
   if (skillName === "Mordida") {
@@ -1574,7 +1571,7 @@ async function showNatureDraw() {
   $("battleModal").classList.remove("hidden");
   const reelItem = (nature) => `
     <div class="nature-reel-item" style="--nature:${nature.color}">
-      <span class="nature-symbol big" style="--symbol:url('assets/natures/${nature.id}.svg')"></span>
+      <img class="nature-symbol big" src="assets/natures/${nature.id}.svg" alt="">
       <strong>${nature.name}</strong></div>`;
   for (let slot = 0; slot < 3; slot += 1) {
     const reel = $(`natureSlot${slot}`).querySelector(".nature-reel");
@@ -1596,7 +1593,7 @@ async function showNatureDraw() {
     $("natureCards").innerHTML = `
       <div class="nature-card open" style="--nature:${nature.color}">
         <div class="nature-card-head">
-          <span class="nature-symbol" style="--symbol:url('assets/natures/${nature.id}.svg')"></span>
+          <img class="nature-symbol" src="assets/natures/${nature.id}.svg" alt="">
           <strong>${nature.name}</strong>
         </div>
         <div class="nature-card-body">
