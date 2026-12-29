@@ -1043,6 +1043,9 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   };
   preloadBattleAnimations();
   document.body.classList.add("battle-active");
+  if (window.matchMedia("(max-width: 820px)").matches && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  }
   document.querySelector(".dashboard-grid").classList.add("hidden");
   $("inventoryView").classList.add("hidden");
   $("battleView").classList.remove("hidden");
@@ -1581,6 +1584,8 @@ heroTurnStart = async function () {
 };
 
 async function wolfTurn(wolf) {
+  battle.camTarget = "hero";
+  renderBattle();
   const spriteId = `${wolf.id}Sprite`;
   if (wolf.burn) {
     wolf.hp -= wolf.burn.dmg;
@@ -1681,7 +1686,7 @@ async function wolfTurn(wolf) {
   wolf.pattern += 1;
   $(spriteId).classList.add("attacking");
   floatSkillName(attack, spriteId);
-  await sleep(420);
+  await sleep(window.matchMedia("(max-width: 820px)").matches ? 800 : 420);
   skillEffect(attack, "heroSprite");
   $(spriteId).classList.remove("attacking");
   const playerDodge = dodgeChance(currentHunter.attributes.agilidade ?? 1) + (battle.dodgeBuff || 0);
@@ -1732,7 +1737,15 @@ function floatSkillName(name, targetId = "heroSprite", slow = false) {
 function preloadBattleAnimations() {
   const urls = ["assets/arrow-hit.svg", "assets/bite.svg",
     "assets/staff-hit.svg", "assets/club-hit.svg", "assets/scratch.svg", "assets/sword-cut.svg"];
-  for (const url of urls) { const img = new Image(); img.src = url; }
+  for (const url of urls) { const img = new Image(); img.src = url; gifSrc(img, url); }
+}
+const gifCache = {};
+async function gifSrc(img, file) {
+  if (!gifCache[file]) {
+    const text = await (await fetch(file)).text();
+    gifCache[file] = text.match(/data:image\/gif;base64,[A-Za-z0-9+/=]+/)?.[0] || file;
+  }
+  img.src = gifCache[file];
 }
 function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
   if (!delayed && window.matchMedia("(max-width: 820px)").matches) {
@@ -1759,7 +1772,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = skillName === "Cajadada" ? "assets/staff-hit.svg" : "assets/club-hit.svg";
+    gifSrc(img, skillName === "Cajadada" ? "assets/staff-hit.svg" : "assets/club-hit.svg");
     img.className = skillName === "Cajadada" ? "hit-gif-effect small" : "hit-gif-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
@@ -1773,7 +1786,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
     const img = document.createElement("img");
     // Gif original, pré-carregado; o parâmetro único reinicia a animação
     // do primeiro quadro e ela é removida antes de poder repetir.
-    img.src = `assets/arrow-hit.svg?t=${Date.now()}`;
+    gifSrc(img, "assets/arrow-hit.svg");
     img.className = "arrow-hit-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
@@ -1785,7 +1798,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = `assets/sword-cut.svg?t=${Date.now()}`;
+    gifSrc(img, "assets/sword-cut.svg");
     img.className = "sword-cut-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
@@ -1797,7 +1810,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = `assets/scratch.svg?t=${Date.now()}`;
+    gifSrc(img, "assets/scratch.svg");
     img.className = "scratch-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
@@ -1809,7 +1822,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = "assets/bite.svg";
+    gifSrc(img, "assets/bite.svg");
     img.className = "bite-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;

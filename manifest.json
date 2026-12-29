@@ -1,0 +1,9 @@
+{
+  "name": "Arise",
+  "short_name": "Arise",
+  "start_url": "index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#07050e",
+  "theme_color": "#07050e"
+}
