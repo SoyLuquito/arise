@@ -1706,7 +1706,9 @@ async function wolfTurn(wolf) {
       </div>`;
     }
     battleGrid("enemyGrid", cells, "enemy");
-    $("wolfPupSprite")?.classList.add("summoning");
+    const pupEl = $("wolfPupSprite");
+    pupEl?.classList.add("summoning");
+    setTimeout(() => pupEl?.classList.remove("summoning"), 1050);
     document.querySelectorAll("[data-enemy]").forEach((el) =>
       el.addEventListener("click", () => {
         if (battle?.turn === "hero" && battle.selectedSkill !== null && !battle.lockPotion) {
