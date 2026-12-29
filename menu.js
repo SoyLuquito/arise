@@ -1664,13 +1664,13 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = "assets/arrow-hit.svg";
+    img.src = "assets/arrow-hit.svg?v=2";
     img.className = "arrow-hit-effect";
     // Borda direita do gif = centro do inimigo, onde a flecha acerta.
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
-    setTimeout(() => img.remove(), 900);
+    setTimeout(() => img.remove(), 550);
     return;
   }
   if (skillName === "Mordida") {
