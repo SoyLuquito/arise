@@ -1465,12 +1465,12 @@ async function playerAttack(targetId) {
   } else {
     let dmg = rollSkillDamage(skill, currentHunter.attributes);
     const crit = chance(critChance(currentHunter.attributes.percepcao ?? 1));
-    if (crit) dmg = Math.floor(dmg * 1.5);
+    if (crit) dmg = dmg * 2;
     let natureBonus = 0;
     if (nature) natureBonus = roll(2, 6);
     wolf.hp -= dmg + natureBonus;
     $(spriteId).classList.add("hit");
-    floatText(spriteId, `-${dmg}${natureBonus ? `<span class="bonus-dmg">-${natureBonus}</span>` : ""}`, crit ? "crit" : "");
+    floatText(spriteId, `${crit ? "Crítico! " : ""}-${dmg}${natureBonus ? `<span class="bonus-dmg">-${natureBonus}</span>` : ""}`, crit ? "crit" : "");
     battleLog(`Você usou ${skill.name} e causou ${dmg} de dano${crit ? " crítico" : ""}${natureBonus ? ` + ${natureBonus} mágico` : ""}.`);
     if (skill.name === "Apunhalar" && chance(10) && wolf.hp > 0) {
       wolf.bleed = { dmg: 3, turns: 2 };
