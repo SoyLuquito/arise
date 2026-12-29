@@ -199,3 +199,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-event
 @media (min-width: 821px) {
   .site-version { position: fixed; right: 16px; bottom: 12px; left: auto; text-align: right; z-index: 5; }
 }
+
+/* Uma escurecida só, tela inteira, sem divisão em áreas */
+.hero::before, .hero-shade { display: none !important; }
+body::before { background: linear-gradient(0deg, rgba(5,2,14,.78), rgba(5,2,14,.34) 55%, rgba(5,2,14,.42)); }
