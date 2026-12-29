@@ -1569,3 +1569,11 @@ body.battle-active .bottomnav, body.battle-active .topnav { display: none !impor
   .battle-view.targeting .battle-actions { left: auto; right: 14px; transform: none; }
   .cancel-target { padding: 12px 28px; }
 }
+
+.float-skill.anchored { position: absolute; left: 50%; top: -38px; transform: translateX(-50%);
+  white-space: nowrap; z-index: 30; pointer-events: none; }
+.combatant { position: relative; }
+body.standalone .dashboard { padding-top: calc(env(safe-area-inset-top, 0px) + 58px); }
+body.standalone .battle-top { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+body.standalone .battle-top-stack { top: calc(env(safe-area-inset-top, 0px) + 118px); }
+body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58px); }

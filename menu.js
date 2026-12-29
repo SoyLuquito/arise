@@ -17,6 +17,9 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, ru
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
+if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+  document.body.classList.add("standalone");
+}
 let currentUser = null;
 let currentHunter = null;
 let selectedAptitude = "lutador";
@@ -1062,6 +1065,10 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
     </div>`;
   }
   $("battleScene").classList.toggle("scene-b1", phase === 3);
+  const bgImg = document.querySelector(".battle-bg");
+  if (bgImg) bgImg.src = phase === 3
+    ? (window.matchMedia("(max-width: 820px)").matches ? "assets/metro-b1-mobile.svg" : "assets/metro-b1.svg")
+    : (window.matchMedia("(max-width: 820px)").matches ? "assets/metro-mobile.svg" : "assets/metro.svg");
   battleGrid("enemyGrid", enemyCells, "enemy");
   battleGrid("playerGrid", `
     <div class="combatant hero" id="heroSprite">
@@ -1365,7 +1372,7 @@ async function useBattleItem(itemId) {
   if (index < 0 || battle.turn !== "hero") return;
   const item = currentHunter.inventory[index];
   battle.turn = "resolving";
-  battle.camTarget = "enemy";
+  battle.camTarget = "hero";
   battleHint(null);
   currentHunter.inventory.splice(index, 1);
   persistInventory();
@@ -1526,7 +1533,7 @@ async function playerAttack(targetId) {
   battle.lastSkill = battle.selectedSkill;
   battle.targeting = false;
   battle.turn = "resolving";
-  battle.camTarget = "enemy";
+  battle.camTarget = "hero";
   battleHint(null);
   if (skill.mpCost) currentHunter.mana -= skill.mpCost;
   const nature = battle.natureOn ? NATURES.find((n) => n.id === currentHunter.nature) : null;
@@ -1536,7 +1543,12 @@ async function playerAttack(targetId) {
   $("heroSprite").classList.add("attacking");
   floatSkillName(skill.name);
   renderBattle();
-  await sleep(420);
+  if (window.matchMedia("(max-width: 820px)").matches) {
+    await sleep(750);
+    battle.camTarget = "enemy";
+    renderBattle();
+    await sleep(750);
+  } else await sleep(420);
   skillEffect(skill.name, spriteId);
   $("heroSprite").classList.remove("attacking");
   const wolfDodge = dodgeChance(PRESA.attributes.agilidade) + PRESA.dodgeBonus;
@@ -1728,14 +1740,10 @@ async function wolfTurn(wolf) {
 }
 
 function floatSkillName(name, targetId = "heroSprite", slow = false) {
-  const scene = $("battleScene").getBoundingClientRect();
-  const target = $(targetId).getBoundingClientRect();
   const el = document.createElement("span");
-  el.className = `float-skill ${slow ? "slow" : ""}`;
+  el.className = `float-skill anchored ${slow ? "slow" : ""}`;
   el.textContent = name;
-  el.style.left = `${target.left - scene.left + target.width / 2}px`;
-  el.style.top = `${Math.max(8, target.top - scene.top - 34)}px`;
-  $("battleFloats").append(el);
+  $(targetId).append(el);
   setTimeout(() => el.remove(), slow ? 2500 : 2000);
 }
 function preloadBattleAnimations() {
