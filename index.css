@@ -216,3 +216,6 @@ body::before { background: linear-gradient(0deg, rgba(5,2,14,.78), rgba(5,2,14,.
   body { background-size: 118% auto; background-position: center -13svh; background-color: #07040f; }
   .hero-copy { margin-top: 50svh; }
 }
+@media (display-mode: standalone) {
+  body { padding-top: calc(env(safe-area-inset-top, 0px) + 58px); }
+}
