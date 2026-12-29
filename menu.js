@@ -1092,6 +1092,12 @@ function awardKillXp(wolf) {
   renderBattle();
 }
 function floatText(targetId, text, cls = "") {
+  // Dano espera a animação do golpe chegar no alvo.
+  if (String(text).startsWith("-") && !cls.includes("now")) {
+    setTimeout(() => floatText(targetId, text, `${cls} now`), 450);
+    return;
+  }
+  cls = cls.replace(" now", "");
   const scene = $("battleScene").getBoundingClientRect();
   const target = $(targetId).getBoundingClientRect();
   const el = document.createElement("span");
