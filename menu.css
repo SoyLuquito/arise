@@ -1597,3 +1597,10 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
 .grid-cell.acting { border-color: rgba(250,204,21,.95) !important;
   box-shadow: 0 0 22px rgba(250,204,21,.45), inset 0 0 18px rgba(250,204,21,.25);
   animation: acting-pulse 1.1s ease-in-out infinite; }
+.battle-cell.acting { border-color: rgba(250,204,21,.95) !important;
+  box-shadow: 0 0 22px rgba(250,204,21,.45), inset 0 0 18px rgba(250,204,21,.25);
+  animation: acting-pulse 1.1s ease-in-out infinite; }
+@media (hover: none) {
+  .combatant:hover .nameplate strong, .combatant:active .nameplate strong,
+  .combatant.targetable:hover .nameplate strong { display: none !important; opacity: 0 !important; }
+}
