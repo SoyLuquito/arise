@@ -441,7 +441,7 @@ function attributeSummary(key) {
       [`Esquiva atual: ${pct(dodgeChance(v))}% (3% base + ${pct(v * 0.1)}% de bônus). +0,1% por ponto.`]],
     percepcao: ["Aumenta o dano de armas de longa distância e sua chance de crítico.",
       [`Bônus de dano físico à distância: +${pct(damageBonusPct(v))}% (+0,2% por ponto).`,
-       `Crítico atual: ${pct(critChance(v))}% (5% base + ${pct(v * 0.1)}% de bônus). +0,1% por ponto.`]]
+       `Chance de crítico atual: ${pct(critChance(v))}% (5% base + ${pct(v * 0.05)}% de bônus). +0,05% por ponto.`]]
   };
   return summaries[key];
 }

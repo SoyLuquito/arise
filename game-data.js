@@ -216,7 +216,7 @@ export function derivedStats(hunter) {
 // Conceitos de atributo (definidos por Luca em 28/12/2026):
 // regeneração passiva de HP/MP: 5 a cada 3 min, +1 por ponto acima de 1;
 // esquiva: 3% base + 0,1% por ponto de Agilidade;
-// crítico: 5% base + 0,1% por ponto de Percepção.
+// crítico: 5% base + 0,05% por ponto de Percepção.
 export function regenPerTick(attributeValue) {
   return 5 + Math.max(0, (attributeValue || 1) - 1);
 }
@@ -224,7 +224,7 @@ export function dodgeChance(agility) {
   return 3 + (agility || 1) * 0.1;
 }
 export function critChance(perception) {
-  return 5 + (perception || 1) * 0.1;
+  return 5 + (perception || 1) * 0.05;
 }
 
 // Curva lenta de XP aprovada por Luca em 28/12/2026 (conversa de
