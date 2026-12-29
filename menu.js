@@ -1105,7 +1105,7 @@ function awardKillXp(wolf) {
 }
 function floatText(targetId, text, cls = "") {
   // Dano espera a animação do golpe chegar no alvo.
-  if (String(text).startsWith("-") && !cls.includes("now")) {
+  if (/^-\d|Crítico/.test(String(text)) && !cls.includes("now")) {
     setTimeout(() => floatText(targetId, text, `${cls} now`), 450);
     return;
   }
