@@ -1350,3 +1350,8 @@ img.nature-symbol.big { width: 46px; height: 46px; }
   background: transparent !important; border: none !important; box-shadow: none !important; }
 .combatant .nameplate strong { text-shadow: 0 1px 6px #000, 0 0 12px rgba(0,0,0,.9); }
 .combatant .nameplate .bar { background: rgba(0,0,0,.35); box-shadow: 0 1px 5px rgba(0,0,0,.6); }
+
+/* Placa totalmente flutuante: sem caixa atrás do nome nem da barra */
+.combatant .nameplate, .combatant .nameplate strong, .combatant .nameplate .bar {
+  background: transparent !important; border: none !important; box-shadow: none !important; }
+.combatant .nameplate .bar i { box-shadow: 0 1px 5px rgba(0,0,0,.7); }

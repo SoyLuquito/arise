@@ -1042,7 +1042,7 @@ function renderBattleActions() {
     ${nature ? `<button type="button" class="nature-square ${battle.natureOn ? "on" : ""}"
       style="--nature:${nature.color}" data-nature-toggle data-tooltip="${nature.name}: +2–6 de dano mágico por 10 MP. ${nature.effect}"
       ${!heroTurn || currentHunter.mana < 10 ? "disabled" : ""} aria-label="Ativar ${nature.name}">
-      <img class="nature-symbol" src="assets/natures/${nature.id}.svg" alt=""></button>` : ""}
+      <img class="nature-symbol" src="assets/natures/icon-${nature.id}.svg" alt=""></button>` : ""}
     <div class="action-menu">
       <button type="button" class="action-button ${battle.menu === "arma" ? "selected" : ""}
         ${battle.tutorial && heroTurn && !battle.menu && !battle.lockPotion ? "tutorial-glow" : ""}"
@@ -1568,7 +1568,7 @@ async function showNatureDraw() {
   $("battleModal").classList.remove("hidden");
   const reelItem = (nature) => `
     <div class="nature-reel-item" style="--nature:${nature.color}">
-      <img class="nature-symbol big" src="assets/natures/${nature.id}.svg" alt="">
+      <img class="nature-symbol big" src="assets/natures/icon-${nature.id}.svg" alt="">
       <strong>${nature.name}</strong></div>`;
   for (let slot = 0; slot < 3; slot += 1) {
     const reel = $(`natureSlot${slot}`).querySelector(".nature-reel");
@@ -1590,7 +1590,7 @@ async function showNatureDraw() {
     $("natureCards").innerHTML = `
       <div class="nature-card open" style="--nature:${nature.color}">
         <div class="nature-card-head">
-          <img class="nature-symbol" src="assets/natures/${nature.id}.svg" alt="">
+          <img class="nature-symbol" src="assets/natures/icon-${nature.id}.svg" alt="">
           <strong>${nature.name}</strong>
         </div>
         <div class="nature-card-body">
