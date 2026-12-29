@@ -1430,3 +1430,7 @@ img.nature-symbol.big { width: 46px; height: 46px; }
   padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #e9d5ff;
   background: rgba(16,10,32,.94); border: 1px solid rgba(168,85,247,.55);
   box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: none; }
+
+.arrow-hit-effect { position: absolute; z-index: 9; pointer-events: none;
+  width: 300px; transform: translate(-100%, -50%); image-rendering: pixelated; }
+.init-chip { animation: none; }

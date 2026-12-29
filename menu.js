@@ -1660,6 +1660,19 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     setTimeout(() => img.remove(), skillName === "Cajadada" ? 420 : 460);
     return;
   }
+  if (skillName === "Disparo") {
+    const scene = $("battleScene").getBoundingClientRect();
+    const target = $(targetId).getBoundingClientRect();
+    const img = document.createElement("img");
+    img.src = "assets/arrow-hit.svg";
+    img.className = "arrow-hit-effect";
+    // Borda direita do gif = centro do inimigo, onde a flecha acerta.
+    img.style.left = `${target.left - scene.left + target.width / 2}px`;
+    img.style.top = `${target.top - scene.top + target.height / 2}px`;
+    $("battleFloats").append(img);
+    setTimeout(() => img.remove(), 900);
+    return;
+  }
   if (skillName === "Mordida") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
@@ -1674,7 +1687,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
   }
   const fx = { Corte: "fx-slash", Apunhalar: "fx-stab", Arranhão: "fx-slash",
     Mordida: "fx-impact", Cajadada: "fx-impact", "Porrada": "fx-impact",
-    "Dardo de Mana": "fx-magic", "Tiro Único": "fx-arrow" }[skillName] || "fx-impact";
+    "Dardo de Mana": "fx-magic", "Disparo": "fx-arrow" }[skillName] || "fx-impact";
   const scene = $("battleScene").getBoundingClientRect();
   const target = $(targetId).getBoundingClientRect();
   const el = document.createElement("span");

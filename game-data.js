@@ -72,7 +72,7 @@ export const APTITUDES = [
     name: "Atirador",
     title: "O predador de longa distância",
     starter: [
-      { id: "arco-de-madeira", image: "assets/items/arco-de-madeira.svg", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Arco", rank: "E", damage: "3–11", skills: [{ name: "Tiro Único", damage: "3–11", scaling: "percepcao", mpCost: 0, cooldown: 0, effect: "Dispara uma flecha em um alvo de qualquer fileira." }] }
+      { id: "arco-de-madeira", image: "assets/items/arco-de-madeira.svg", name: "Arco de Madeira", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Arco", rank: "E", damage: "3–11", skills: [{ name: "Disparo", damage: "3–11", scaling: "percepcao", mpCost: 0, cooldown: 0, effect: "Dispara uma flecha em um alvo de qualquer fileira." }] }
     ],
     description: "Precisão cirúrgica à distância. Enxerga o ponto fraco antes de todo mundo.",
     color: "#4ade80",
