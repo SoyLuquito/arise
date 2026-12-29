@@ -1223,11 +1223,11 @@ function renderBattle() {
     : battle.targeting || (battle.turn && battle.turn !== "hero" && battle.turn !== "resolving");
   $("battleView").classList.toggle("cam-enemy", !!camEnemy);
   $("battleView").classList.toggle("targeting", !!battle.targeting);
-  document.querySelectorAll(".combatant.acting").forEach((el) => el.classList.remove("acting"));
+  document.querySelectorAll(".grid-cell.acting").forEach((el) => el.classList.remove("acting"));
   const actingId = battle.queue?.[0]?.id;
   if (actingId && battle.turn) {
-    document.getElementById(actingId === "hero" ? "heroSprite" : `${actingId}Sprite`)
-      ?.classList.add("acting");
+    document.getElementById(actingId === "hero" ? "heroSprite" : `${actingId}Sprite")
+      ?.closest(".grid-cell")?.classList.add("acting");
   }
   $("battleRound").textContent = `Rodada ${battle.round}`;
   const bar = $("initiativeBar");

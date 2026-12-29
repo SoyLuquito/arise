@@ -1592,3 +1592,8 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
   border: 2px solid rgba(250,204,21,.9); box-shadow: 0 0 18px rgba(250,204,21,.55);
   animation: acting-pulse 1.1s ease-in-out infinite; pointer-events: none; }
 @keyframes acting-pulse { 50% { opacity: .45; } }
+.combatant.acting img { filter: drop-shadow(0 14px 18px rgba(0,0,0,.55)); }
+.combatant.acting::before { content: none; }
+.grid-cell.acting { border-color: rgba(250,204,21,.95) !important;
+  box-shadow: 0 0 22px rgba(250,204,21,.45), inset 0 0 18px rgba(250,204,21,.25);
+  animation: acting-pulse 1.1s ease-in-out infinite; }
