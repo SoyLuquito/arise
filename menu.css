@@ -1456,3 +1456,17 @@ img.nature-symbol.big { width: 46px; height: 46px; }
   background: #fbbf24; opacity: 0; animation: arrow-spark .45s ease-out .27s forwards; }
 @keyframes arrow-spark { 0% { transform: rotate(var(--a)) translateX(4px); opacity: 1; }
   100% { transform: rotate(var(--a)) translateX(38px); opacity: 0; } }
+
+.arrow-fx-arrow { width: 82px; top: -8px; }
+.arrow-fx-flash { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px;
+  border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.98), rgba(251,191,36,.75) 38%, transparent 70%);
+  animation: arrow-flash .42s ease-out .27s forwards; }
+@keyframes arrow-flash { 0% { transform: scale(.35); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; } }
+.arrow-fx-ring { animation-delay: .27s; border-width: 4px; }
+@keyframes arrow-ring { 0% { transform: scale(.4); opacity: 1; }
+  100% { transform: scale(5.5); opacity: 0; } }
+.arrow-fx-spark { width: 6px; height: 6px; }
+@keyframes arrow-spark { 0% { transform: rotate(var(--a)) translateX(4px); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(52px); opacity: 0; } }

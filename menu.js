@@ -1691,7 +1691,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
         <path d="M6 12h92" stroke="#d6b25e" stroke-width="4" stroke-linecap="round"/>
         <path d="M98 4l16 8-16 8z" fill="#e5e7eb"/>
         <path d="M6 12l-2-8 14 4zM6 12l-2 8 14-4z" fill="#ef4444"/>
-      </svg><span class="arrow-fx-ring"></span>
+      </svg><span class="arrow-fx-ring"></span><span class="arrow-fx-flash"></span>
       ${[0,1,2,3,4,5].map((i) => `<i class="arrow-fx-spark" style="--a:${i * 60}deg"></i>`).join("")}`;
     $("battleFloats").append(wrap);
     setTimeout(() => wrap.remove(), 950);
