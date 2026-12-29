@@ -1484,3 +1484,7 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 
 .scratch-effect { position: absolute; z-index: 9; pointer-events: none; width: 190px;
   transform: translate(-50%, -50%); image-rendering: pixelated; }
+
+.scratch-effect { width: 140px; }
+.sword-cut-effect { position: absolute; z-index: 9; pointer-events: none; width: 210px;
+  transform: translate(-50%, -50%); image-rendering: pixelated; }
