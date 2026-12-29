@@ -1654,3 +1654,8 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
     transform: translateX(0); transition: transform .75s cubic-bezier(.22,.9,.3,1); }
   .battle-view.cam-enemy .battle-bg { transform: translateX(-38%); }
 }
+@media (max-width: 820px) {
+  .battle-bg { left: 0; right: auto; width: 230%; height: 100%; object-fit: cover;
+    transform: translateX(0); }
+  .battle-view.cam-enemy .battle-bg { transform: translateX(-47%); }
+}
