@@ -1383,15 +1383,6 @@ async function wolfTurn(wolf) {
           playerAttack(el.dataset.enemy);
         }
       }));
-    const scene = $("battleScene").getBoundingClientRect();
-    const spot = $(`${pup.id}Sprite`).getBoundingClientRect();
-    const wind = document.createElement("img");
-    wind.src = "assets/wind.svg";
-    wind.className = "wind-effect";
-    wind.style.left = `${spot.left - scene.left + spot.width / 2}px`;
-    wind.style.top = `${spot.top - scene.top + spot.height / 2}px`;
-    $("battleFloats").append(wind);
-    setTimeout(() => wind.remove(), 1300);
     battleLog("Um Presa de Aço respondeu ao chamado!");
     battleHint("O reforço chegou. Termine os dois para fechar o tutorial.");
     renderBattle();
@@ -1454,14 +1445,30 @@ function floatSkillName(name, targetId = "heroSprite") {
 function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Dardo de Mana") {
     const scene = $("battleScene").getBoundingClientRect();
+    const from = $("heroSprite").getBoundingClientRect();
+    const to = $(targetId).getBoundingClientRect();
+    const orb = document.createElement("div");
+    orb.className = "mana-orb";
+    orb.style.left = `${from.left - scene.left + from.width / 2}px`;
+    orb.style.top = `${from.top - scene.top + from.height / 3}px`;
+    $("battleFloats").append(orb);
+    requestAnimationFrame(() => {
+      orb.style.left = `${to.left - scene.left + to.width / 2}px`;
+      orb.style.top = `${to.top - scene.top + to.height / 2}px`;
+    });
+    setTimeout(() => { orb.classList.add("burst"); setTimeout(() => orb.remove(), 380); }, 460);
+    return;
+  }
+  if (skillName === "Cajadada" || skillName === "Impacto Restaurador") {
+    const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
-    img.src = "assets/mana-bolt.svg";
-    img.className = "mana-bolt-effect";
+    img.src = skillName === "Cajadada" ? "assets/staff-hit.svg" : "assets/club-hit.svg";
+    img.className = "hit-gif-effect";
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
-    setTimeout(() => img.remove(), 900);
+    setTimeout(() => img.remove(), 800);
     return;
   }
   if (skillName === "Mordida") {

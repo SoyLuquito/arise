@@ -1304,3 +1304,21 @@
   transform: translate(-50%,-50%); mix-blend-mode: screen; }
 .wind-effect { position: absolute; z-index: 9; width: 280px; pointer-events: none;
   transform: translate(-50%,-50%) scaleX(-1); mix-blend-mode: screen; }
+
+/* Ícones por alfa, placa só com barra, projétil de mana */
+.nature-symbol { -webkit-mask-mode: alpha; mask-mode: alpha; background: #ffffff !important; }
+.enemy-plate { background: none !important; border: none !important; box-shadow: none !important;
+  padding: 0 !important; width: 150px; }
+.enemy-plate strong { display: block; opacity: 0; transition: .18s; text-align: center;
+  background: rgba(10,7,20,.88); border: 1px solid rgba(168,85,247,.45); border-radius: 10px;
+  padding: 4px 8px; margin-bottom: 5px; }
+.enemy-unit:hover .enemy-plate strong, .enemy-unit:active .enemy-plate strong { opacity: 1; }
+.enemy-plate .enemy-effects { min-height: 0; }
+.mana-orb { position: absolute; z-index: 9; width: 22px; height: 22px; border-radius: 50%;
+  pointer-events: none; transform: translate(-50%,-50%);
+  background: radial-gradient(circle, #fff 0 25%, #c084fc 45%, rgba(124,58,237,.15) 75%);
+  box-shadow: 0 0 24px #a855f7, 0 0 48px rgba(168,85,247,.6);
+  transition: left .45s cubic-bezier(.3,.6,.6,1), top .45s cubic-bezier(.3,.6,.6,1), width .35s, height .35s, opacity .35s; }
+.mana-orb.burst { width: 130px; height: 130px; opacity: 0; }
+.hit-gif-effect { position: absolute; z-index: 9; width: 190px; pointer-events: none;
+  transform: translate(-50%,-50%); mix-blend-mode: screen; }
