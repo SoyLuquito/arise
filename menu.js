@@ -1674,6 +1674,8 @@ async function wolfTurn(wolf) {
     await sleep(900);
     return;
   }
+  battle.camTarget = "hero";
+  renderBattle();
   const pattern = ["Mordida", "Arranhão", "Arranhão"];
   const attack = pattern[wolf.pattern % pattern.length];
   wolf.pattern += 1;
