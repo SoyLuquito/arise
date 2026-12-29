@@ -1560,10 +1560,11 @@ async function playerAttack(targetId) {
     renderBattle();
     await sleep(750);
   } else await sleep(420);
-  skillEffect(skill.name, spriteId);
-  $("heroSprite").classList.remove("attacking");
   const wolfDodge = dodgeChance(PRESA.attributes.agilidade) + PRESA.dodgeBonus;
-  if (chance(wolfDodge)) {
+  const dodged = chance(wolfDodge);
+  if (!dodged) skillEffect(skill.name, spriteId);
+  $("heroSprite").classList.remove("attacking");
+  if (dodged) {
     floatText(spriteId, "Esquivou");
     battleLog(`O Presa de Aço desviou do seu ${skill.name}.`);
   } else {
@@ -1714,10 +1715,11 @@ async function wolfTurn(wolf) {
     renderBattle();
     await sleep(750);
   } else await sleep(420);
-  skillEffect(attack, "heroSprite");
-  $(spriteId).classList.remove("attacking");
   const playerDodge = dodgeChance(currentHunter.attributes.agilidade ?? 1) + (battle.dodgeBuff || 0);
-  if (chance(playerDodge)) {
+  const dodged = chance(playerDodge);
+  if (!dodged) skillEffect(attack, "heroSprite");
+  $(spriteId).classList.remove("attacking");
+  if (dodged) {
     floatText("heroSprite", "Esquivou");
     battleLog(`Você desviou do ${attack} do Presa de Aço.`);
   } else {

@@ -1581,3 +1581,8 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
 .nature-square:active::after { opacity: 0; }
 .nature-square.show-tip::after { opacity: 1; }
 @media (hover: none) { .nature-square:hover::after { opacity: 0; } .nature-square.show-tip::after { opacity: 1; } }
+.nature-square::after { opacity: 0 !important; }
+.nature-square.show-tip::after { opacity: 1 !important; }
+@media (hover: hover) and (pointer: fine) {
+  .nature-square:hover::after { opacity: 1 !important; }
+}
