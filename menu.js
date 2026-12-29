@@ -923,7 +923,7 @@ function floatText(targetId, text, cls = "") {
   const target = $(targetId).getBoundingClientRect();
   const el = document.createElement("span");
   el.className = `float-dmg ${cls}`;
-  el.textContent = text;
+  el.innerHTML = text;
   el.style.left = `${target.left - scene.left + target.width / 2}px`;
   el.style.top = `${target.top - scene.top + 10}px`;
   $("battleFloats").append(el);
@@ -1254,14 +1254,11 @@ async function playerAttack(targetId) {
     const crit = chance(critChance(currentHunter.attributes.percepcao ?? 1));
     if (crit) dmg = Math.floor(dmg * 1.5);
     let natureBonus = 0;
-    if (nature) {
-      natureBonus = roll(2, 6);
-      dmg += natureBonus;
-    }
-    wolf.hp -= dmg;
+    if (nature) natureBonus = roll(2, 6);
+    wolf.hp -= dmg + natureBonus;
     $(spriteId).classList.add("hit");
-    floatText(spriteId, `-${dmg}`, crit ? "crit" : "");
-    battleLog(`Você usou ${skill.name} e causou ${dmg} de dano${crit ? " crítico" : ""}.`);
+    floatText(spriteId, `-${dmg}${natureBonus ? `<span class="bonus-dmg">-${natureBonus}</span>` : ""}`, crit ? "crit" : "");
+    battleLog(`Você usou ${skill.name} e causou ${dmg} de dano${crit ? " crítico" : ""}${natureBonus ? ` + ${natureBonus} mágico` : ""}.`);
     if (skill.name === "Apunhalar" && chance(10) && wolf.hp > 0) {
       wolf.bleed = { dmg: 3, turns: 2 };
       battleLog("O Presa de Aço está sangrando.");
