@@ -247,15 +247,19 @@ function applyRegen() {
   if (!hunter) return;
   const stats = derivedStats(hunter.attributes);
   const now = Date.now();
-  if (!hunter.lastRegenAt) hunter.lastRegenAt = now;
-  const ticks = Math.floor((now - hunter.lastRegenAt) / REGEN_MS);
-  if (ticks > 0) {
-    hunter.lastRegenAt += ticks * REGEN_MS;
-    const hpBefore = hunter.hp, manaBefore = hunter.mana;
-    hunter.hp = Math.min(stats.hpMax, hunter.hp + ticks * regenPerTick(hunter.attributes.vitalidade));
-    hunter.mana = Math.min(stats.manaMax, hunter.mana + ticks * regenPerTick(hunter.attributes.intelecto));
-    if (hunter.hp !== hpBefore || hunter.mana !== manaBefore) persistHunter();
+  // Âncora absoluta salva na ficha: o próximo tick tem hora marcada,
+  // então sair e voltar (ou recarregar) não reinicia a contagem.
+  if (!hunter.nextRegenAt) {
+    hunter.nextRegenAt = now + REGEN_MS;
+    persistHunter();
+    return;
   }
+  if (now < hunter.nextRegenAt) return;
+  const ticks = Math.floor((now - hunter.nextRegenAt) / REGEN_MS) + 1;
+  hunter.nextRegenAt += ticks * REGEN_MS;
+  hunter.hp = Math.min(stats.hpMax, hunter.hp + ticks * regenPerTick(hunter.attributes.vitalidade));
+  hunter.mana = Math.min(stats.manaMax, hunter.mana + ticks * regenPerTick(hunter.attributes.intelecto));
+  persistHunter();
 }
 function regenTooltip(kind) {
   const hunter = currentHunter;
@@ -264,10 +268,9 @@ function regenTooltip(kind) {
   const attr = isHp ? hunter.attributes.vitalidade : hunter.attributes.intelecto;
   const per = regenPerTick(attr);
   const full = isHp ? hunter.hp >= stats.hpMax : hunter.mana >= stats.manaMax;
-  const remain = Math.max(0, REGEN_MS - (Date.now() - (hunter.lastRegenAt || Date.now())));
+  const remain = Math.max(0, (hunter.nextRegenAt || Date.now()) - Date.now());
   const mm = Math.floor(remain / 60000), ss = String(Math.floor(remain % 60000 / 1000)).padStart(2, "0");
-  return full ? `${isHp ? "HP" : "MP"} cheio · regenera +${per} a cada 3:00`
-    : `+${per} ${isHp ? "HP" : "MP"} em ${mm}:${ss} · a cada 3:00`;
+  return full ? `${isHp ? "HP" : "MP"} cheio` : `+${per} ${isHp ? "HP" : "MP"} em ${mm}:${ss}`;
 }
 function setupRegen() {
   applyRegen();
@@ -906,7 +909,7 @@ async function persistHunter() {
     mastery: currentHunter.mastery, inventory: currentHunter.inventory,
     nature: currentHunter.nature || null,
     tutorialPotionGiven: !!currentHunter.tutorialPotionGiven,
-    lastRegenAt: currentHunter.lastRegenAt || Date.now(),
+    nextRegenAt: currentHunter.nextRegenAt || Date.now() + REGEN_MS,
     updatedAt: serverTimestamp()
   };
   const cleanFields = stripUndefined(fields);
