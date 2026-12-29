@@ -101,18 +101,18 @@ async function registerWeaponUse(item) {
   const leveledUp = entry.level > before;
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
   try {
-    await updateDoc(doc(db, "hunters", currentHunter.uid), {
+    await updateDoc(doc(db, "hunters", currentHunter.uid), stripUndefined({
       mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, tutorialPotionGiven: !!currentHunter.tutorialPotionGiven, updatedAt: serverTimestamp()
-    });
+    }));
   } catch { /* o uso fica na memória e salva na próxima escrita */ }
   return { level: entry.level, uses: entry.uses, leveledUp };
 }
 async function persistInventory() {
   if (currentHunter.localOnly) { saveLocalHunter(currentHunter); return; }
   try {
-    await updateDoc(doc(db, "hunters", currentHunter.uid), {
+    await updateDoc(doc(db, "hunters", currentHunter.uid), stripUndefined({
       inventory: currentHunter.inventory, updatedAt: serverTimestamp()
-    });
+    }));
   } catch { showToast("Não foi possível salvar agora."); }
 }
 
@@ -833,6 +833,14 @@ const chance = (pct) => Math.random() * 100 < pct;
 function equippedItem(slot) {
   return currentHunter.inventory.find((item) => item.equipped && item.slot === slot);
 }
+function stripUndefined(value) {
+  if (Array.isArray(value)) return value.map(stripUndefined);
+  if (value && typeof value === "object" && value.constructor === Object)
+    return Object.fromEntries(Object.entries(value)
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]) => [k, stripUndefined(v)]));
+  return value;
+}
 async function persistHunter() {
   const fields = {
     level: currentHunter.level, xp: currentHunter.xp, gold: currentHunter.gold,
@@ -843,20 +851,21 @@ async function persistHunter() {
     tutorialPotionGiven: !!currentHunter.tutorialPotionGiven,
     updatedAt: serverTimestamp()
   };
+  const cleanFields = stripUndefined(fields);
   try {
     if (currentHunter.localOnly) {
       const { localOnly, savedAtLocal, ...hunter } = currentHunter;
       try { await withTimeout(saveHunterToCloud(hunter), 9000); }
       catch (error) {
         if (error?.code !== "arise/hunter-exists") throw error;
-        await updateDoc(doc(db, "hunters", currentHunter.uid), fields);
+        await updateDoc(doc(db, "hunters", currentHunter.uid), cleanFields);
       }
       currentHunter.localOnly = false;
       localStorage.removeItem(localKey(currentHunter.uid));
       renderDashboard();
       return true;
     }
-    await updateDoc(doc(db, "hunters", currentHunter.uid), fields);
+    await updateDoc(doc(db, "hunters", currentHunter.uid), cleanFields);
     return true;
   } catch (error) {
     console.error("persistHunter", error);
