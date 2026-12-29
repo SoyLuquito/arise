@@ -1293,3 +1293,14 @@
   .battle-grid { top: 36%; height: 42%; }
   .nature-square { left: -56px; width: 46px; height: 46px; }
 }
+
+/* Fileiras de cima mais baixas, escudo cinza, gifs */
+.battle-grid { top: 45%; height: 39%; }
+@media (max-width: 820px) { .battle-grid { top: 42%; height: 36%; } }
+.bar-hp { position: relative; }
+#battleShieldFill { position: absolute; top: 0; height: 100%; background: #9ca3af;
+  border-radius: 99px; transition: left .3s, width .3s; }
+.mana-bolt-effect { position: absolute; z-index: 9; width: 230px; pointer-events: none;
+  transform: translate(-50%,-50%); mix-blend-mode: screen; }
+.wind-effect { position: absolute; z-index: 9; width: 280px; pointer-events: none;
+  transform: translate(-50%,-50%) scaleX(-1); mix-blend-mode: screen; }

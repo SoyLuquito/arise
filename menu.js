@@ -991,7 +991,14 @@ function renderBattle() {
   $("battlePlayerName").textContent =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}`;
   $("battleHpFill").style.width = pctBar(Math.max(0, currentHunter.hp), stats.hpMax);
-  $("battleHpText").textContent = `${Math.max(0, currentHunter.hp)}/${stats.hpMax}`;
+  $("battleHpText").textContent = `${Math.max(0, currentHunter.hp)}/${stats.hpMax}` +
+    (battle.shield > 0 ? ` +${battle.shield}` : "");
+  const shieldFill = $("battleShieldFill");
+  if (shieldFill) {
+    const hpPct = Math.max(0, currentHunter.hp) / stats.hpMax * 100;
+    shieldFill.style.left = `${hpPct}%`;
+    shieldFill.style.width = `${Math.min(100 - hpPct, battle.shield / stats.hpMax * 100)}%`;
+  }
   $("battleMpFill").style.width = pctBar(currentHunter.mana, stats.manaMax);
   $("battleMpText").textContent = `${currentHunter.mana}/${stats.manaMax}`;
   const xpNeed = xpForNextLevel(currentHunter.level);
@@ -1376,6 +1383,15 @@ async function wolfTurn(wolf) {
           playerAttack(el.dataset.enemy);
         }
       }));
+    const scene = $("battleScene").getBoundingClientRect();
+    const spot = $(`${pup.id}Sprite`).getBoundingClientRect();
+    const wind = document.createElement("img");
+    wind.src = "assets/wind.svg";
+    wind.className = "wind-effect";
+    wind.style.left = `${spot.left - scene.left + spot.width / 2}px`;
+    wind.style.top = `${spot.top - scene.top + spot.height / 2}px`;
+    $("battleFloats").append(wind);
+    setTimeout(() => wind.remove(), 1300);
     battleLog("Um Presa de Aço respondeu ao chamado!");
     battleHint("O reforço chegou. Termine os dois para fechar o tutorial.");
     renderBattle();
@@ -1436,6 +1452,18 @@ function floatSkillName(name, targetId = "heroSprite") {
   setTimeout(() => el.remove(), 1200);
 }
 function skillEffect(skillName, targetId = "wolf1Sprite") {
+  if (skillName === "Dardo de Mana") {
+    const scene = $("battleScene").getBoundingClientRect();
+    const target = $(targetId).getBoundingClientRect();
+    const img = document.createElement("img");
+    img.src = "assets/mana-bolt.svg";
+    img.className = "mana-bolt-effect";
+    img.style.left = `${target.left - scene.left + target.width / 2}px`;
+    img.style.top = `${target.top - scene.top + target.height / 2}px`;
+    $("battleFloats").append(img);
+    setTimeout(() => img.remove(), 900);
+    return;
+  }
   if (skillName === "Mordida") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();

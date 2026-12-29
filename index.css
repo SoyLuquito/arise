@@ -180,3 +180,4 @@
   background: none; animation: none; color: transparent;
 }
 .hero-logo, .wordmark { animation-duration: 9s; }
+.site-version { right: clamp(24px, 4vw, 54px); width: min(430px, 90vw); text-align: left; }
