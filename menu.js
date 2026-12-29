@@ -330,44 +330,15 @@ async function loadMail() {
   }
 }
 function renderMail() {
-  const unread = mailCache.filter((m) => !m.read).length;
-  const badge = $("mailBadge");
-  badge.textContent = unread ? `${unread} não lida${unread > 1 ? "s" : ""}` : "";
-  badge.classList.toggle("hidden", !unread);
-  $("mailList").innerHTML = mailCache.length ? mailCache.map((m) => `
-    <div class="mail-item ${m.read ? "" : "unread"}" data-mail="${m.id}">
+  renderMailBadgeOnly();
+  const unread = mailCache.filter((m) => !m.read);
+  $("mailList").innerHTML = unread.length ? unread.map((m) => `
+    <a class="mail-item unread" href="correio.html?msg=${m.id}">
       <div class="mail-head"><strong>${m.subject}</strong>
-      ${m.read ? "" : `<span class="mail-tag">Não lido</span>`}</div>
+      <span class="mail-tag">Não lido</span></div>
       <small>De: ${m.from}</small>
-      <div class="mail-body hidden">${(m.body || "").replace(/\n/g, "<br>")}
-        <div class="mail-actions">
-          <button type="button" class="btn-ghost" data-mail-delete="${m.id}">Apagar</button>
-        </div>
-      </div>
-    </div>`).join("")
-    : `<p class="card-text">Nenhuma mensagem.</p>`;
-  document.querySelectorAll("[data-mail]").forEach((el) =>
-    el.addEventListener("click", async (event) => {
-      if (event.target.closest("[data-mail-delete]")) return;
-      const mail = mailCache.find((m) => m.id === el.dataset.mail);
-      el.querySelector(".mail-body").classList.toggle("hidden");
-      if (mail && !mail.read) {
-        mail.read = true;
-        el.classList.remove("unread");
-        el.querySelector(".mail-tag")?.remove();
-        renderMailBadgeOnly();
-        await updateDoc(doc(db, "hunters", currentHunter.uid, "mail", mail.id), { read: true })
-          .catch((e) => console.error("mail read", e));
-      }
-    }));
-  document.querySelectorAll("[data-mail-delete]").forEach((btn) =>
-    btn.addEventListener("click", async (event) => {
-      event.stopPropagation();
-      await deleteDoc(doc(db, "hunters", currentHunter.uid, "mail", btn.dataset.mailDelete))
-        .catch((e) => console.error("mail delete", e));
-      mailCache = mailCache.filter((m) => m.id !== btn.dataset.mailDelete);
-      renderMail();
-    }));
+    </a>`).join("")
+    : `<p class="card-text">Nenhuma nova mensagem.</p>`;
 }
 function renderMailBadgeOnly() {
   const unread = mailCache.filter((m) => !m.read).length;
