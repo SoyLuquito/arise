@@ -1681,14 +1681,20 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Disparo") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
-    const img = document.createElement("img");
-    img.src = "assets/arrow-hit.svg?v=8";
-    img.className = "arrow-hit-effect";
-    // Borda direita do gif = centro do inimigo, onde a flecha acerta.
-    img.style.left = `${target.left - scene.left + target.width / 2}px`;
-    img.style.top = `${target.top - scene.top + target.height / 2}px`;
-    $("battleFloats").append(img);
-    setTimeout(() => img.remove(), 940);
+    const cx = target.left - scene.left + target.width / 2;
+    const cy = target.top - scene.top + target.height / 2;
+    const wrap = document.createElement("div");
+    wrap.className = "arrow-fx";
+    wrap.style.left = `${cx}px`;
+    wrap.style.top = `${cy}px`;
+    wrap.innerHTML = `<svg class="arrow-fx-arrow" viewBox="0 0 120 24" aria-hidden="true">
+        <path d="M6 12h92" stroke="#d6b25e" stroke-width="4" stroke-linecap="round"/>
+        <path d="M98 4l16 8-16 8z" fill="#e5e7eb"/>
+        <path d="M6 12l-2-8 14 4zM6 12l-2 8 14-4z" fill="#ef4444"/>
+      </svg><span class="arrow-fx-ring"></span>
+      ${[0,1,2,3,4,5].map((i) => `<i class="arrow-fx-spark" style="--a:${i * 60}deg"></i>`).join("")}`;
+    $("battleFloats").append(wrap);
+    setTimeout(() => wrap.remove(), 950);
     return;
   }
   if (skillName === "Mordida") {

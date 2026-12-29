@@ -1434,3 +1434,25 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 .arrow-hit-effect { position: absolute; z-index: 9; pointer-events: none;
   width: 300px; transform: translate(-100%, -50%); image-rendering: pixelated; }
 .init-chip { animation: none; }
+
+.arrow-fx { position: absolute; z-index: 9; pointer-events: none; width: 0; height: 0; }
+.arrow-fx-arrow { position: absolute; width: 150px; right: 0; top: -15px;
+  transform-origin: right center; animation: arrow-fly .38s cubic-bezier(.2,.7,.3,1) forwards;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+@keyframes arrow-fly {
+  0% { transform: translateX(-340px) rotate(-2deg); opacity: 0; }
+  15% { opacity: 1; }
+  72% { transform: translateX(0) rotate(0); opacity: 1; }
+  80% { transform: translateX(3px) rotate(1.5deg); }
+  88% { transform: translateX(0) rotate(-1deg); }
+  100% { transform: translateX(0) rotate(0); opacity: 0; }
+}
+.arrow-fx-ring { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px;
+  border: 3px solid rgba(253,224,171,.95); border-radius: 50%; opacity: 0;
+  animation: arrow-ring .5s ease-out .27s forwards; }
+@keyframes arrow-ring { 0% { transform: scale(.4); opacity: 1; }
+  100% { transform: scale(4.2); opacity: 0; } }
+.arrow-fx-spark { position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: #fbbf24; opacity: 0; animation: arrow-spark .45s ease-out .27s forwards; }
+@keyframes arrow-spark { 0% { transform: rotate(var(--a)) translateX(4px); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(38px); opacity: 0; } }
