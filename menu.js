@@ -1695,7 +1695,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
-    setTimeout(() => img.remove(), 1580);
+    setTimeout(() => img.remove(), 940);
     return;
   }
   if (skillName === "Corte") {
