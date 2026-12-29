@@ -847,10 +847,10 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   for (const wolf of wolves) {
     enemyCells[wolf.row] = `
     <div class="combatant wolf ${wolf.elite ? "elite" : ""}" id="${wolf.id}Sprite" data-enemy="${wolf.id}">
-      <div class="nameplate"><strong>${wolf.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}
-      <span id="${wolf.id}Channel"></span></strong>
-        <div class="bar bar-hp"><i id="${wolf.id}HpFill"></i></div>
-        <div class="enemy-effects" id="${wolf.id}Effects"></div></div>
+      <div class="nameplate">
+        <div class="enemy-effects" id="${wolf.id}Effects"></div>
+        <strong>${wolf.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}</strong>
+        <div class="bar bar-hp"><i id="${wolf.id}HpFill"></i></div></div>
       <img src="${wolf.sprite}" alt="${PRESA.name}">
     </div>`;
   }
@@ -921,6 +921,25 @@ function battleHint(text) {
   hint.textContent = text;
   hint.classList.remove("hidden");
 }
+function awardKillXp(wolf) {
+  if (!wolf || wolf.xpAwarded) return;
+  wolf.xpAwarded = true;
+  const xp = battle.phase === 1 ? 34 : battle.phase === 2 ? 33
+    : wolf.elite ? creatureXp(5, currentHunter.level, "elite")
+    : creatureXp(2, currentHunter.level);
+  battle.xpEarned = (battle.xpEarned || 0) + xp;
+  const levels = gainXp(currentHunter, xp);
+  battleLog(`+${xp} XP`);
+  if (levels > 0) {
+    const stats = derivedStats(currentHunter.attributes);
+    currentHunter.hp = stats.hpMax;
+    currentHunter.mana = stats.manaMax;
+    floatText("heroSprite", `Nível ${currentHunter.level}!`, "levelup");
+    battleLog(`Você subiu para o nível ${currentHunter.level} e recuperou todo o HP e MP.`);
+    showToast(`Você subiu para o nível ${currentHunter.level}! HP e MP restaurados.`);
+  }
+  renderBattle();
+}
 function floatText(targetId, text, cls = "") {
   const scene = $("battleScene").getBoundingClientRect();
   const target = $(targetId).getBoundingClientRect();
@@ -950,6 +969,7 @@ function enemyEffectIcons(wolf) {
   if (wolf.frozen) icons.push(effectIcon("🧊", 1, "#7dd3fc", "Congelado"));
   if (wolf.paralyzed) icons.push(effectIcon("⚡", 1, "#facc15", "Paralisado"));
   if (wolf.stunned) icons.push(effectIcon("💫", 1, "#d6b25e", "Atordoado"));
+  if (wolf.channeling) icons.push(`<span class="channel-icon" title="Chamado da Matilha"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fbbf24" aria-hidden="true"><path d="M4 3l3 4c2-1 5-1 7 1l6 2-5 2c0 3-2 5-5 6l-1 3h-2l-1-3c-2 0-4-1-5-3L3 9l2-2L4 3Zm3.5 6.5A1.3 1.3 0 1 0 7.5 12a1.3 1.3 0 0 0 0-2.5Z"/></svg></span>`);
   return icons.join("");
 }
 function effectiveAgi(entry) {
@@ -964,10 +984,12 @@ function renderBattle() {
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     before[chip.dataset.init] = chip.getBoundingClientRect().left;
   });
-  bar.innerHTML = battle.queue.map((entry, index) => `
+  const visible = battle.queue.slice(0, 4);
+  bar.innerHTML = visible.map((entry, index) => `
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
-      <span class="init-state">${index === 0 ? "Jogando" : "Próximo"}</span>
-      ${entry.name} <small>AGI ${effectiveAgi(entry)}</small></span>`).join("");
+      <span class="init-state">${index === 0 ? "Jogando" : index}</span>
+      ${entry.id === "hero" ? "Você" : entry.name}</span>`).join("")
+    + (battle.queue.length > 4 ? `<span class="init-chip init-more">+</span>` : "");
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     const oldLeft = before[chip.dataset.init];
     if (oldLeft === undefined) return;
@@ -1201,7 +1223,7 @@ function applyNatureEffect(nature, wolf, bonus) {
       target.hp -= bonus;
       floatText(`${target.id}Sprite`, `-${bonus}`, "crit");
       battleLog(`O raio saltou e causou ${bonus} de dano mágico em outro Presa.`);
-      if (target.hp <= 0) target.dead = true;
+      if (target.hp <= 0 && !target.dead) { target.dead = true; awardKillXp(target); }
       from = target;
       jumps += 1;
     }
@@ -1271,6 +1293,7 @@ async function playerAttack(targetId) {
   }
   if (wolf.hp <= 0 && !wolf.dead) {
     wolf.dead = true;
+    awardKillXp(wolf);
     battleLog("Um Presa de Aço caiu.");
   }
   battle.natureOn = false;
@@ -1304,6 +1327,7 @@ async function wolfTurn(wolf) {
     await sleep(600);
     if (wolf.hp <= 0) {
       wolf.dead = true;
+      awardKillXp(wolf);
       if (battle.enemies.every((w) => w.dead)) battleVictory();
       return;
     }
@@ -1326,6 +1350,7 @@ async function wolfTurn(wolf) {
     if (wolf.bleed.turns <= 0) wolf.bleed = null;
     if (wolf.hp <= 0) {
       wolf.dead = true;
+      awardKillXp(wolf);
       battleLog("Um Presa de Aço caiu.");
       renderBattle();
       await sleep(650);
@@ -1364,9 +1389,10 @@ async function wolfTurn(wolf) {
       cells[w.row] = `
       <div class="combatant wolf ${w.elite ? "elite" : ""} ${w.dead ? "dead" : ""}"
         id="${w.id}Sprite" data-enemy="${w.id}">
-        <div class="nameplate"><strong>${w.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}</strong>
-          <div class="bar bar-hp"><i id="${w.id}HpFill"></i></div>
-          <div class="enemy-effects" id="${w.id}Effects"></div></div>
+        <div class="nameplate">
+          <div class="enemy-effects" id="${w.id}Effects"></div>
+          <strong>${w.elite ? "Presa de Aço Elite" : PRESA.name} ${rankTag(PRESA.rank)}</strong>
+          <div class="bar bar-hp"><i id="${w.id}HpFill"></i></div></div>
         <img src="${w.sprite}" alt="${PRESA.name}">
       </div>`;
     }
@@ -1496,15 +1522,9 @@ async function battleVictory() {
   battleHint(null);
   renderBattle();
   const wolves = battle.enemies.length;
-  const xp = battle.phase === 1 ? 34 : battle.phase === 2 ? 33 * wolves
-    : creatureXp(5, currentHunter.level, "elite") + (battle.summoned ? creatureXp(2, currentHunter.level) : 0);
+  const xp = battle.xpEarned || 0;
   const gold = battle.phase === 3 ? 55 + (battle.summoned ? 15 : 0) : PRESA.gold * wolves;
-  const levels = gainXp(currentHunter, xp);
-  if (levels > 0) {
-    const stats = derivedStats(currentHunter.attributes);
-    currentHunter.hp = stats.hpMax;
-    currentHunter.mana = stats.manaMax;
-  }
+  const levels = 0;
   currentHunter.gold += gold;
   await persistHunter();
   await sleep(800);
