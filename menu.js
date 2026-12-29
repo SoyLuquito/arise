@@ -333,13 +333,20 @@ function renderAttributes() {
       </span>`;
     $("allocCancel").addEventListener("click", () => { pendingAlloc = null; renderAttributes(); });
     $("allocSave").addEventListener("click", async () => {
+      const before = { ...hunter.attributes };
       for (const [key, extra] of Object.entries(pendingAlloc))
         hunter.attributes[key] = (hunter.attributes[key] ?? 1) + extra;
       hunter.unspentPoints = points - used;
+      const saved = await persistHunter();
+      if (!saved) {
+        hunter.attributes = before;
+        hunter.unspentPoints = points;
+        renderAttributes();
+        return;
+      }
       pendingAlloc = null;
-      await persistHunter();
       renderDashboard();
-      showToast("Atributos salvos.");
+      showToast("Atributos salvos no Firestore.");
     });
     document.querySelectorAll("[data-alloc]").forEach((btn) =>
       btn.addEventListener("click", (event) => {
@@ -681,14 +688,8 @@ async function loadHunter(user) {
   try {
     const snapshot = await withTimeout(getDoc(doc(db, "hunters", user.uid)));
     if (snapshot.exists()) {
-      const cloud = snapshot.data();
-      const local = loadLocalHunter(user.uid);
-      const cloudAt = cloud.updatedAt?.toMillis ? cloud.updatedAt.toMillis() : 0;
-      // Cópia local mais nova que a nuvem = escrita que não chegou lá.
-      currentHunter = normalizeHunter(
-        local && (local.savedAtLocal || 0) > cloudAt ? { ...cloud, ...local } : cloud);
-      if (!local || (local.savedAtLocal || 0) <= cloudAt)
-        localStorage.removeItem(localKey(user.uid));
+      currentHunter = normalizeHunter(snapshot.data());
+      localStorage.removeItem(localKey(user.uid));
       renderDashboard();
       showScreen("dashboardScreen");
       return;
@@ -833,19 +834,33 @@ function equippedItem(slot) {
   return currentHunter.inventory.find((item) => item.equipped && item.slot === slot);
 }
 async function persistHunter() {
-  saveLocalHunter(currentHunter); // cópia local sempre, como rede de segurança
-  if (currentHunter.localOnly) return true;
+  const fields = {
+    level: currentHunter.level, xp: currentHunter.xp, gold: currentHunter.gold,
+    hp: currentHunter.hp, mana: currentHunter.mana,
+    attributes: currentHunter.attributes, unspentPoints: currentHunter.unspentPoints || 0,
+    mastery: currentHunter.mastery, inventory: currentHunter.inventory,
+    nature: currentHunter.nature || null,
+    tutorialPotionGiven: !!currentHunter.tutorialPotionGiven,
+    updatedAt: serverTimestamp()
+  };
   try {
-    await updateDoc(doc(db, "hunters", currentHunter.uid), {
-      level: currentHunter.level, xp: currentHunter.xp, gold: currentHunter.gold,
-      hp: currentHunter.hp, mana: currentHunter.mana,
-      attributes: currentHunter.attributes, unspentPoints: currentHunter.unspentPoints || 0,
-      mastery: currentHunter.mastery, inventory: currentHunter.inventory, nature: currentHunter.nature || null, tutorialPotionGiven: !!currentHunter.tutorialPotionGiven, updatedAt: serverTimestamp()
-    });
+    if (currentHunter.localOnly) {
+      const { localOnly, savedAtLocal, ...hunter } = currentHunter;
+      try { await withTimeout(saveHunterToCloud(hunter), 9000); }
+      catch (error) {
+        if (error?.code !== "arise/hunter-exists") throw error;
+        await updateDoc(doc(db, "hunters", currentHunter.uid), fields);
+      }
+      currentHunter.localOnly = false;
+      localStorage.removeItem(localKey(currentHunter.uid));
+      renderDashboard();
+      return true;
+    }
+    await updateDoc(doc(db, "hunters", currentHunter.uid), fields);
     return true;
   } catch (error) {
     console.error("persistHunter", error);
-    showToast("Não salvou na nuvem — ficou guardado neste aparelho.");
+    showToast(`Não salvou no Firestore (${error?.code || "erro"}).`);
     return false;
   }
 }

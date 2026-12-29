@@ -16,8 +16,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.uid == uid
-        && request.resource.data.nickname is string
-        && request.resource.data.level == 1;
+        && request.resource.data.nickname is string;
       allow update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.uid == uid;
