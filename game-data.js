@@ -85,7 +85,7 @@ export const APTITUDES = [
     title: "O protetor invisível",
     description: "O pilar de sustentação, canalizando magia restauradora para fechar feridas fatais, purificar maldições e fortalecer aliados (e a si mesmo).",
     starter: [
-      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Porrete", image: "assets/items/porrete-de-ferro.svg", rank: "E", damage: "3–7", skills: [{ name: "Impacto Restaurador", damage: "3–7", scaling: "forca", mpCost: 0, cooldown: 0, effect: "Realiza um golpe em um alvo da fileira da frente. Ao acertar, recupera 1 de MP." }] }
+      { id: "porrete-de-ferro", name: "Porrete de Ferro", type: "arma", slot: "arma1", category: "armas", weaponCategory: "Porrete", image: "assets/items/porrete-de-ferro.svg", rank: "E", damage: "4–8", skills: [{ name: "Porrada", damage: "4–8", scaling: "forca", mpCost: 0, cooldown: 0, effect: "Dá uma porrada em um alvo da fileira da frente." }] }
     ],
     color: "#facc15",
     bonus: { intelecto: 1, vitalidade: 1, percepcao: 1 }

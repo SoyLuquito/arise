@@ -1266,10 +1266,6 @@ async function playerAttack(targetId) {
       battleLog("O Presa de Aço está sangrando.");
     }
     if (nature && wolf.hp > 0) applyNatureEffect(nature, wolf, natureBonus);
-    if (skill.name === "Impacto Restaurador") {
-      const stats = derivedStats(currentHunter.attributes);
-      currentHunter.mana = Math.min(stats.manaMax, currentHunter.mana + 1);
-    }
     setTimeout(() => $(spriteId)?.classList.remove("hit"), 400);
   }
   if (wolf.hp <= 0 && !wolf.dead) {
@@ -1456,7 +1452,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     setTimeout(() => { orb.classList.add("burst"); setTimeout(() => orb.remove(), 380); }, 460);
     return;
   }
-  if (skillName === "Cajadada" || skillName === "Impacto Restaurador") {
+  if (skillName === "Cajadada" || skillName === "Porrada") {
     const scene = $("battleScene").getBoundingClientRect();
     const target = $(targetId).getBoundingClientRect();
     const img = document.createElement("img");
@@ -1465,7 +1461,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
-    setTimeout(() => img.remove(), skillName === "Cajadada" ? 420 : 800);
+    setTimeout(() => img.remove(), skillName === "Cajadada" ? 420 : 460);
     return;
   }
   if (skillName === "Mordida") {
@@ -1481,7 +1477,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     return;
   }
   const fx = { Corte: "fx-slash", Apunhalar: "fx-stab", Arranhão: "fx-slash",
-    Mordida: "fx-impact", Cajadada: "fx-impact", "Impacto Restaurador": "fx-impact",
+    Mordida: "fx-impact", Cajadada: "fx-impact", "Porrada": "fx-impact",
     "Dardo de Mana": "fx-magic", "Tiro Único": "fx-arrow" }[skillName] || "fx-impact";
   const scene = $("battleScene").getBoundingClientRect();
   const target = $(targetId).getBoundingClientRect();
