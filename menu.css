@@ -1565,3 +1565,7 @@ body.battle-active .bottomnav, body.battle-active .topnav { display: none !impor
 }
 .battle-scene picture { display: contents; }
 @media (max-width: 820px) { .battle-grid { top: 32%; } }
+@media (max-width: 820px) {
+  .battle-view.targeting .battle-actions { left: auto; right: 14px; transform: none; }
+  .cancel-target { padding: 12px 28px; }
+}

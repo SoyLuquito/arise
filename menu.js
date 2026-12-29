@@ -1236,7 +1236,8 @@ function renderBattle() {
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
       <span class="init-state">${index === 0 ? "Jogando" : index}</span>
       ${entry.id === "hero" ? "Você" : shortEnemyName(battle.enemies.find((w) => w.id === entry.id) || entry)}</span>`).join("")
-    + (battle.queue.length > visible.length ? `<span class="init-chip init-more">+</span>` : "");
+    + (battle.queue.length > visible.length && !window.matchMedia("(max-width: 820px)").matches
+        ? `<span class="init-chip init-more">+</span>` : "");
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     const oldLeft = before[chip.dataset.init];
     if (oldLeft === undefined) return;
@@ -1312,7 +1313,7 @@ function renderBattleActions() {
   const nature = NATURES.find((n) => n.id === currentHunter.nature);
   if (battle.targeting && window.matchMedia("(max-width: 820px)").matches) {
     $("battleActions").innerHTML =
-      `<button type="button" class="btn-ghost cancel-target" id="cancelTarget">Cancelar</button>`;
+      `<button type="button" class="btn-primary cancel-target" id="cancelTarget">Cancelar</button>`;
     $("cancelTarget").addEventListener("click", () => {
       battle.targeting = false;
       battle.selectedSkill = null;
@@ -1584,7 +1585,7 @@ heroTurnStart = async function () {
 };
 
 async function wolfTurn(wolf) {
-  battle.camTarget = "hero";
+  battle.camTarget = "enemy";
   renderBattle();
   const spriteId = `${wolf.id}Sprite`;
   if (wolf.burn) {
@@ -1679,14 +1680,17 @@ async function wolfTurn(wolf) {
     await sleep(900);
     return;
   }
-  battle.camTarget = "hero";
-  renderBattle();
   const pattern = ["Mordida", "Arranhão", "Arranhão"];
   const attack = pattern[wolf.pattern % pattern.length];
   wolf.pattern += 1;
   $(spriteId).classList.add("attacking");
   floatSkillName(attack, spriteId);
-  await sleep(window.matchMedia("(max-width: 820px)").matches ? 800 : 420);
+  if (window.matchMedia("(max-width: 820px)").matches) {
+    await sleep(750);
+    battle.camTarget = "hero";
+    renderBattle();
+    await sleep(750);
+  } else await sleep(420);
   skillEffect(attack, "heroSprite");
   $(spriteId).classList.remove("attacking");
   const playerDodge = dodgeChance(currentHunter.attributes.agilidade ?? 1) + (battle.dodgeBuff || 0);
