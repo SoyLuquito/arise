@@ -1683,7 +1683,7 @@ async function wolfTurn(wolf) {
     floatText("heroSprite", `-${dmg}`);
     battleLog(`O Presa de Aço usou ${attack} e causou ${dmg} de dano.`);
     if (attack === "Arranhão" && chance(20) && !battle.playerBleed) {
-      battle.playerBleed = { dmg: 2, turns: 1 };
+      battle.playerBleed = { dmg: 2, turns: 1 }; floatText("heroSprite", "Sangrando!", "fx-proc bleed");
       battleLog("Você está sangrando.");
     }
     setTimeout(() => $("heroSprite")?.classList.remove("hit"), 400);
