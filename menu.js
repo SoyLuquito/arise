@@ -1228,7 +1228,7 @@ function renderBattle() {
   };
   bar.onmouseleave = () => document.querySelectorAll(".combatant.init-highlight")
     .forEach((el) => el.classList.remove("init-highlight"));
-  const visible = battle.queue.slice(0, window.matchMedia("(max-width: 820px)").matches ? 3 : 4);
+  const visible = battle.queue.slice(0, window.matchMedia("(max-width: 820px)").matches ? 2 : 4);
   bar.innerHTML = visible.map((entry, index) => `
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
       <span class="init-state">${index === 0 ? "Jogando" : index}</span>

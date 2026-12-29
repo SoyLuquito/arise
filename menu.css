@@ -1564,3 +1564,4 @@ body.battle-active .bottomnav, body.battle-active .topnav { display: none !impor
   .action-panel, .action-scroll, .skill-button { width: 100%; box-sizing: border-box; }
 }
 .battle-scene picture { display: contents; }
+@media (max-width: 820px) { .battle-grid { top: 32%; } }
