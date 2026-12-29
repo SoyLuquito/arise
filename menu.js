@@ -1019,6 +1019,7 @@ function awardKillXp(wolf) {
   battle.xpEarned = (battle.xpEarned || 0) + xp;
   const levels = gainXp(currentHunter, xp);
   battleLog(`+${xp} XP`);
+  persistHunter();
   if (levels > 0) {
     const stats = derivedStats(currentHunter.attributes);
     currentHunter.hp = stats.hpMax;
@@ -1213,6 +1214,7 @@ async function useBattleItem(itemId) {
   battle.turn = "resolving";
   battleHint(null);
   currentHunter.inventory.splice(index, 1);
+  persistInventory();
   const stats = derivedStats(currentHunter.attributes);
   const healed = Math.min(item.heal || 0, stats.hpMax - currentHunter.hp);
   currentHunter.hp += healed;
