@@ -1470,3 +1470,12 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 .arrow-fx-spark { width: 6px; height: 6px; }
 @keyframes arrow-spark { 0% { transform: rotate(var(--a)) translateX(4px); opacity: 1; }
   100% { transform: rotate(var(--a)) translateX(52px); opacity: 0; } }
+
+.arrow-fx-ring, .arrow-fx-flash, .arrow-fx-spark { display: none; }
+.arrow-fx-arrow { animation: arrow-fly-simple .34s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes arrow-fly-simple {
+  0% { transform: translateX(-340px); opacity: 0; }
+  15% { opacity: 1; }
+  85% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
+}
