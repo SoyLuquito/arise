@@ -1128,7 +1128,7 @@ async function useBattleItem(itemId) {
   const healed = Math.min(item.heal || 0, stats.hpMax - currentHunter.hp);
   currentHunter.hp += healed;
   battle.lockPotion = false;
-  floatSkillName(item.name);
+  floatSkillName(item.name, "heroSprite", true);
   floatText("heroSprite", `+${healed}`, "heal");
   battleLog(`Você usou ${item.name} e recuperou ${healed} de HP.`);
   renderBattle();
@@ -1468,16 +1468,16 @@ async function wolfTurn(wolf) {
   if (currentHunter.hp <= 0) battleDefeat();
 }
 
-function floatSkillName(name, targetId = "heroSprite") {
+function floatSkillName(name, targetId = "heroSprite", slow = false) {
   const scene = $("battleScene").getBoundingClientRect();
   const target = $(targetId).getBoundingClientRect();
   const el = document.createElement("span");
-  el.className = "float-skill";
+  el.className = `float-skill ${slow ? "slow" : ""}`;
   el.textContent = name;
   el.style.left = `${target.left - scene.left + target.width / 2}px`;
   el.style.top = `${Math.max(8, target.top - scene.top - 34)}px`;
   $("battleFloats").append(el);
-  setTimeout(() => el.remove(), /heal|item/.test(cls) ? 2300 : 1200);
+  setTimeout(() => el.remove(), slow ? 2300 : 1200);
 }
 function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Dardo de Mana") {

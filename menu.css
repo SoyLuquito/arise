@@ -1398,3 +1398,4 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 .combatant.init-highlight img { filter: drop-shadow(0 0 18px rgba(168,85,247,.95)) brightness(1.25); }
 .init-chip[data-init] { cursor: default; }
 .float-dmg.heal, .float-dmg.item { animation-duration: 2.2s; }
+.float-skill.slow { animation-duration: 2.2s; }
