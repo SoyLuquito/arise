@@ -210,3 +210,9 @@ body::before { background: linear-gradient(0deg, rgba(5,2,14,.78), rgba(5,2,14,.
          background-position: center top; background-size: cover; }
   .hero-copy { margin-top: 44svh; }
 }
+
+/* Mobile: cena toda mais no topo, base escura menos importante */
+@media (max-width: 820px) {
+  body { background-size: 118% auto; background-position: center -13svh; background-color: #07040f; }
+  .hero-copy { margin-top: 50svh; }
+}
