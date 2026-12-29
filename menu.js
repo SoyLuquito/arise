@@ -1537,7 +1537,7 @@ async function battleVictory() {
     $("battleModalActions").innerHTML =
       `<button class="btn-primary" id="battleDestiny" type="button">Decidir meu destino</button>`;
     $("battleModal").classList.remove("hidden");
-    $("battleDestiny").addEventListener("click", showNatureDraw);
+    $("battleDestiny").addEventListener("click", showAwakeningIntro);
     return;
   }
   $("battleModalKicker").textContent = "Missão tutorial concluída";
@@ -1552,6 +1552,24 @@ async function battleVictory() {
   $("battleNextFloor").addEventListener("click", exitBattle);
 }
 
+function showAwakeningIntro() {
+  $("battleModalKicker").textContent = "Despertar";
+  $("battleModalTitle").textContent = "Você vai sortear seu despertar";
+  $("battleModalText").innerHTML = `
+    <p>Entre três despertares sorteados, você escolherá <strong>um para si</strong>.</p>
+    <p>O despertar representa as habilidades que o Sistema concede a você —
+    diferente da sua classe, que é o seu jeito de lutar. Com ele, você terá
+    acesso a diversas habilidades que seguem por rotas diferentes, e caberá
+    a você traçar o seu próprio caminho.</p>
+    <p>Independente do despertar, o caminho quem cria é o próprio jogador.
+    Você pode escolher o Fogo e usá-lo para dano em área, queimadura, cura,
+    buff em ataques — a natureza é o começo, não o limite.</p>`;
+  $("battleModalActions").innerHTML =
+    `<button class="btn-primary" id="battleDraw" type="button">Sortear meu despertar</button>`;
+  $("battleModal").classList.remove("hidden");
+  $("battleDraw").addEventListener("click", showNatureDraw);
+}
+
 async function showNatureDraw() {
   const drawn = [...NATURES].sort(() => Math.random() - 0.5).slice(0, 3);
   $("battleModalKicker").textContent = "Despertar";
@@ -1560,9 +1578,7 @@ async function showNatureDraw() {
     <div class="nature-slots">${[0, 1, 2].map((i) => `
       <div class="nature-slot" id="natureSlot${i}"><div class="nature-reel"></div></div>`).join("")}
     </div>
-    <p class="nature-note">Independente do despertar, o caminho quem cria é o próprio
-    jogador. Você pode escolher o Fogo e usá-lo para dano em área, queimadura, cura,
-    buff em ataques — a natureza é o começo, não o limite.</p>
+    <p class="nature-note hidden" id="natureHint">Toque em uma delas para ler mais sobre ela.</p>
     <div class="nature-detail" id="natureCards"></div>`;
   $("battleModalActions").innerHTML = "";
   $("battleModal").classList.remove("hidden");
@@ -1586,7 +1602,11 @@ async function showNatureDraw() {
     $(`natureSlot${slot}`).classList.add("locked");
     $(`natureSlot${slot}`).style.setProperty("--nature", drawn[slot].color);
   }
+  $("natureHint").classList.remove("hidden");
+  document.querySelectorAll(".nature-slot").forEach((slot) => slot.classList.add("awaiting-pick"));
   const openDetail = (nature) => {
+    $("natureHint").classList.add("hidden");
+    document.querySelectorAll(".nature-slot").forEach((slot) => slot.classList.remove("awaiting-pick"));
     $("natureCards").innerHTML = `
       <div class="nature-card open" style="--nature:${nature.color}">
         <div class="nature-card-head">

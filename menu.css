@@ -1377,3 +1377,8 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 
 .name-nature-icon { width: 30px; height: 30px; object-fit: contain; margin-right: 10px;
   vertical-align: -5px; filter: drop-shadow(0 0 7px rgba(255,255,255,.5)); }
+
+.nature-slot.awaiting-pick { cursor: pointer; animation: nature-pick-pulse 1.6s ease-in-out infinite; }
+@keyframes nature-pick-pulse {
+  50% { box-shadow: 0 0 26px var(--nature, rgba(168,85,247,.8)); transform: translateY(-3px); } }
+#natureHint { font-weight: 700; color: #e9d5ff; }
