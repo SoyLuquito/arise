@@ -1490,3 +1490,14 @@ img.nature-symbol.big { width: 46px; height: 46px; }
   transform: translate(-50%, -50%); image-rendering: pixelated; }
 .scratch-effect { width: 70px; }
 .scratch-effect { width: 110px; }
+
+.mail-list { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
+.mail-item { padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--border-soft); background: rgba(255,255,255,.03); }
+.mail-item.unread { border-color: rgba(168,85,247,.65); background: rgba(139,92,246,.10); }
+.mail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mail-tag { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: #fff; background: #7c3aed; padding: 2px 8px; border-radius: 999px; }
+.mail-item small { color: var(--muted); }
+.mail-body { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+.mail-actions { margin-top: 10px; text-align: right; }

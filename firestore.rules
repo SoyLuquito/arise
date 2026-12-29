@@ -23,6 +23,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /hunters/{uid}/mail/{mailId} {
+      allow read, update, delete: if request.auth != null
+        && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid;
+    }
+
     match /nicknames/{nickname} {
       allow read: if request.auth != null;
       allow create: if request.auth != null

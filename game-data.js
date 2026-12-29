@@ -306,7 +306,7 @@ export function gainXp(hunter, amount) {
 export const NATURES = [
   { id: "fogo", name: "Fogo", color: "#f97316",
     intro: "As chamas queimam dentro de você, buscando um caminho para fora. Queime: para atacar, para curar ou para transformar em cinzas o que está no seu caminho.",
-    effect: "20% de chance de Queimando, igual ao Sangramento." },
+    effect: "20% de chance de Queimando: 3 de dano por 2 turnos do alvo." },
   { id: "gelo", name: "Gelo", color: "#38bdf8",
     intro: "Seu toque é frio e agora é assim que o mundo responde à você. Que o mundo desacelere pois agora tudo seguirá o seu tempo.",
     effect: "25% de chance de Resfriado por 2 rodadas (Agilidade pela metade); reaplicar vira Congelado e pula 1 rodada." },

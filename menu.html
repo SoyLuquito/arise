@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="menu.css?v=21">
+  <link rel="stylesheet" href="menu.css?v=22">
   <script type="module" src="menu.js"></script>
 </head>
 <body>
@@ -153,18 +153,12 @@
       </div>
 
       <div class="dashboard-column">
-        <section class="card portal-card" aria-label="Próximo portal">
+        <section class="card mail-card" aria-label="Correio">
           <div class="card-title">
-            <h3>Portais</h3>
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+            <h3>Correio <span class="points-badge hidden" id="mailBadge"></span></h3>
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
           </div>
-          <p class="card-text">Envie seu caçador para uma caçada, feche o jogo e volte para colher XP, ouro e drops.</p>
-          <div class="portal-options">
-            <div class="portal-option"><strong class="rank-tag" style="color:#ffffff">E</strong><small>5 min · seguro</small></div>
-            <div class="portal-option"><strong class="rank-tag" style="color:#fde68a">D</strong><small>15 min · risco médio</small></div>
-            <div class="portal-option"><strong class="rank-tag" style="color:#fdba74">C</strong><small>60 min · risco alto</small></div>
-          </div>
-          <button class="btn-primary portal-button" type="button" data-soon="Portais">Entrar no portal</button>
+          <div class="mail-list" id="mailList"><p class="card-text">Carregando mensagens...</p></div>
           <button class="btn-ghost portal-button" id="replayTutorialButton" type="button">Repetir missão do metrô (temporário)</button>
         </section>
 
