@@ -1520,3 +1520,5 @@ a.mail-item { display: block; text-decoration: none; color: inherit; }
 .float-dmg.fx-proc.light { color: #fde68a; }
 .float-dmg.fx-proc.shadow { color: #a78bfa; }
 .float-dmg.fx-proc.posture { color: #f472b6; }
+.mail-open-button { display: flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 20px; line-height: 1; }
