@@ -1356,6 +1356,17 @@ function renderBattleActions() {
     }));
   document.querySelectorAll("[data-skill]").forEach((button) =>
     button.addEventListener("click", () => selectSkill(Number(button.dataset.skill))));
+  document.querySelectorAll("[data-nature-toggle]").forEach((button) => {
+    let pressTimer = null;
+    button.addEventListener("pointerdown", () => {
+      pressTimer = setTimeout(() => button.classList.add("show-tip"), 550);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) =>
+      button.addEventListener(ev, () => {
+        clearTimeout(pressTimer);
+        button.classList.remove("show-tip");
+      }));
+  });
   document.querySelectorAll("[data-nature-toggle]").forEach((button) =>
     button.addEventListener("click", () => {
       battle.natureOn = !battle.natureOn;
