@@ -1563,3 +1563,4 @@ body.battle-active .bottomnav, body.battle-active .topnav { display: none !impor
   .battle-view.cam-enemy .battle-grid { transform: translateX(-34vw); }
   .action-panel, .action-scroll, .skill-button { width: 100%; box-sizing: border-box; }
 }
+.battle-scene picture { display: contents; }
