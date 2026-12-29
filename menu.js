@@ -1732,7 +1732,11 @@ function preloadBattleAnimations() {
     "assets/staff-hit.svg", "assets/club-hit.svg", "assets/scratch.svg", "assets/sword-cut.svg"];
   for (const url of urls) { const img = new Image(); img.src = url; }
 }
-function skillEffect(skillName, targetId = "wolf1Sprite") {
+function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
+  if (!delayed && window.matchMedia("(max-width: 820px)").matches) {
+    setTimeout(() => skillEffect(skillName, targetId, true), 520);
+    return;
+  }
   if (skillName === "Dardo de Mana") {
     const scene = $("battleScene").getBoundingClientRect();
     const from = $("heroSprite").getBoundingClientRect();
