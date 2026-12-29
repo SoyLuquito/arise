@@ -1370,3 +1370,7 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 .combatant.targetable:hover .nameplate strong { display: block; opacity: 1; }
 .combatant .nameplate .bar { background: none !important; box-shadow: none !important; margin-top: 0 !important; }
 .float-dmg .bonus-dmg { font-size: .62em; color: #7dd3fc; margin-left: 5px; vertical-align: .35em; }
+
+.title-nature-icon { width: 20px; height: 20px; object-fit: contain; margin-left: 8px;
+  vertical-align: -4px; filter: drop-shadow(0 0 6px rgba(255,255,255,.45)); }
+.nature-square.on img.nature-symbol { filter: drop-shadow(0 0 10px var(--nature)); }
