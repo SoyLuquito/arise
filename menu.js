@@ -1205,6 +1205,12 @@ function enemyEffectIcons(wolf) {
   if (wolf.channeling) icons.push(`<span class="channel-icon" title="Chamado da Matilha"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fbbf24" aria-hidden="true"><path d="M4 3l3 4c2-1 5-1 7 1l6 2-5 2c0 3-2 5-5 6l-1 3h-2l-1-3c-2 0-4-1-5-3L3 9l2-2L4 3Zm3.5 6.5A1.3 1.3 0 1 0 7.5 12a1.3 1.3 0 0 0 0-2.5Z"/></svg></span>`);
   return icons.join("");
 }
+function resortQueue() {
+  if (!battle?.queue?.length) return;
+  const [current, ...rest] = battle.queue;
+  rest.sort((a, b) => effectiveAgi(b) - effectiveAgi(a));
+  battle.queue = [current, ...rest];
+}
 function effectiveAgi(entry) {
   const wolf = battle.enemies.find((w) => w.id === entry.id);
   return wolf?.chilled ? Math.floor(entry.agi / 2) : entry.agi;
@@ -1494,10 +1500,10 @@ function applyNatureEffect(nature, wolf, bonus) {
   } else if (nature.id === "gelo" && chance(25)) {
     if (wolf.chilled) {
       wolf.chilled = 0; wolf.frozen = true;
-      battleLog("Congelado: o Presa de Aço virou uma estátua de gelo."); floatText(`${wolf.id}Sprite`, "Congelado!", "fx-proc frozen");
+      battleLog("Congelado: o Presa de Aço virou uma estátua de gelo."); floatText(`${wolf.id}Sprite`, "Congelado!", "fx-proc frozen"); resortQueue();
     } else {
       wolf.chilled = 2;
-      battleLog("Resfriado: a Agilidade do Presa de Aço caiu pela metade."); floatText(`${wolf.id}Sprite`, "Lento!", "fx-proc chilled");
+      battleLog("Resfriado: a Agilidade do Presa de Aço caiu pela metade."); floatText(`${wolf.id}Sprite`, "Lento!", "fx-proc chilled"); resortQueue();
     }
   } else if (nature.id === "raio") {
     if (chance(10)) {
@@ -1832,7 +1838,7 @@ function skillEffect(skillName, targetId = "wolf1Sprite") {
     img.style.left = `${target.left - scene.left + target.width / 2}px`;
     img.style.top = `${target.top - scene.top + target.height / 2}px`;
     $("battleFloats").append(img);
-    setTimeout(() => img.remove(), 880);
+    setTimeout(() => img.remove(), 740);
     return;
   }
   if (skillName === "Arranhão") {
