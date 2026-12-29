@@ -801,7 +801,7 @@ function battleGrid(gridId, combatantHtml, side) {
 }
 
 function makeWolf(id, sprite, row) {
-  return { id, sprite, row, hp: PRESA.hpMax, bleed: null, pattern: 0, dead: false };
+  return { id, sprite, row, col: "front", name: PRESA.name, hp: PRESA.hpMax, bleed: null, pattern: 0, dead: false };
 }
 function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   const stats = derivedStats(currentHunter.attributes);
@@ -949,7 +949,7 @@ function floatText(targetId, text, cls = "") {
   el.style.left = `${target.left - scene.left + target.width / 2}px`;
   el.style.top = `${target.top - scene.top + 10}px`;
   $("battleFloats").append(el);
-  setTimeout(() => el.remove(), 1200);
+  setTimeout(() => el.remove(), /heal|item/.test(cls) ? 2300 : 1200);
 }
 
 function effectDrop(turns, color = "#ef4444") {
@@ -976,6 +976,14 @@ function effectiveAgi(entry) {
   const wolf = battle.enemies.find((w) => w.id === entry.id);
   return wolf?.chilled ? Math.floor(entry.agi / 2) : entry.agi;
 }
+function shortEnemyName(wolf) {
+  const base = (wolf.name || PRESA.name).split(" ")[0];
+  const same = battle.enemies.filter((w) => (w.name || PRESA.name) === (wolf.name || PRESA.name));
+  if (same.length < 2) return base;
+  const order = (w) => (w.col === "back" ? 5 - w.row : w.row);
+  const sorted = [...same].sort((a, b) => order(a) - order(b));
+  return `${base} ${sorted.indexOf(wolf) + 1}`;
+}
 function renderBattle() {
   const stats = derivedStats(currentHunter.attributes);
   $("battleRound").textContent = `Rodada ${battle.round}`;
@@ -984,11 +992,20 @@ function renderBattle() {
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     before[chip.dataset.init] = chip.getBoundingClientRect().left;
   });
+  bar.onmouseover = (event) => {
+    const chip = event.target.closest("[data-init]");
+    document.querySelectorAll(".combatant.init-highlight")
+      .forEach((el) => el.classList.remove("init-highlight"));
+    if (chip && chip.dataset.init !== "hero")
+      $(`${chip.dataset.init}Sprite`)?.classList.add("init-highlight");
+  };
+  bar.onmouseleave = () => document.querySelectorAll(".combatant.init-highlight")
+    .forEach((el) => el.classList.remove("init-highlight"));
   const visible = battle.queue.slice(0, 4);
   bar.innerHTML = visible.map((entry, index) => `
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
       <span class="init-state">${index === 0 ? "Jogando" : index}</span>
-      ${entry.id === "hero" ? "Você" : entry.name}</span>`).join("")
+      ${entry.id === "hero" ? "Você" : shortEnemyName(battle.enemies.find((w) => w.id === entry.id) || entry)}</span>`).join("")
     + (battle.queue.length > 4 ? `<span class="init-chip init-more">+</span>` : "");
   bar.querySelectorAll("[data-init]").forEach((chip) => {
     const oldLeft = before[chip.dataset.init];
@@ -1460,7 +1477,7 @@ function floatSkillName(name, targetId = "heroSprite") {
   el.style.left = `${target.left - scene.left + target.width / 2}px`;
   el.style.top = `${Math.max(8, target.top - scene.top - 34)}px`;
   $("battleFloats").append(el);
-  setTimeout(() => el.remove(), 1200);
+  setTimeout(() => el.remove(), /heal|item/.test(cls) ? 2300 : 1200);
 }
 function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Dardo de Mana") {
