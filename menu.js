@@ -741,6 +741,7 @@ document.querySelectorAll("[data-section]").forEach((button) =>
     showToast(`${names[section]} em construção.`);
     $("perfilMenu")?.classList.add("hidden");
   }));
+$("replayTutorialButton")?.addEventListener("click", () => startTutorialBattle(true));
 $("perfilToggle")?.addEventListener("click", (event) => {
   event.stopPropagation();
   const menu = $("perfilMenu");
