@@ -1706,6 +1706,7 @@ async function wolfTurn(wolf) {
       </div>`;
     }
     battleGrid("enemyGrid", cells, "enemy");
+    $("wolfPupSprite")?.classList.add("summoning");
     document.querySelectorAll("[data-enemy]").forEach((el) =>
       el.addEventListener("click", () => {
         if (battle?.turn === "hero" && battle.selectedSkill !== null && !battle.lockPotion) {
