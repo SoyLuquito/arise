@@ -1772,11 +1772,7 @@ async function gifSrc(img, file) {
   }
   img.src = gifCache[file];
 }
-function skillEffect(skillName, targetId = "wolf1Sprite", delayed = false) {
-  if (!delayed && window.matchMedia("(max-width: 820px)").matches) {
-    setTimeout(() => skillEffect(skillName, targetId, true), 520);
-    return;
-  }
+function skillEffect(skillName, targetId = "wolf1Sprite") {
   if (skillName === "Dardo de Mana") {
     const scene = $("battleScene").getBoundingClientRect();
     const from = $("heroSprite").getBoundingClientRect();
