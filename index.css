@@ -203,3 +203,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-event
 /* Uma escurecida só, tela inteira, sem divisão em áreas */
 .hero::before, .hero-shade { display: none !important; }
 body::before { background: linear-gradient(0deg, rgba(5,2,14,.78), rgba(5,2,14,.34) 55%, rgba(5,2,14,.42)); }
+
+/* Wallpaper exclusivo do mobile: personagem no topo, base escura */
+@media (max-width: 820px) {
+  body { background-image: url("assets/hero-wallpaper-mobile.svg");
+         background-position: center top; background-size: cover; }
+  .hero-copy { margin-top: 44svh; }
+}
