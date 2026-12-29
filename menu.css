@@ -1501,3 +1501,4 @@ img.nature-symbol.big { width: 46px; height: 46px; }
 .mail-item small { color: var(--muted); }
 .mail-body { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--text); }
 .mail-actions { margin-top: 10px; text-align: right; }
+.sword-cut-effect { width: 160px; transform: translate(-62%, -50%); }
