@@ -1226,7 +1226,7 @@ function renderBattle() {
   document.querySelectorAll(".grid-cell.acting").forEach((el) => el.classList.remove("acting"));
   const actingId = battle.queue?.[0]?.id;
   if (actingId && battle.turn) {
-    document.getElementById(actingId === "hero" ? "heroSprite" : `${actingId}Sprite")
+    document.getElementById(actingId === "hero" ? "heroSprite" : `${actingId}Sprite`)
       ?.closest(".grid-cell")?.classList.add("acting");
   }
   $("battleRound").textContent = `Rodada ${battle.round}`;
