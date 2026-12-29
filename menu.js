@@ -1223,6 +1223,7 @@ function renderBattle() {
     : battle.targeting || (battle.turn && battle.turn !== "hero" && battle.turn !== "resolving");
   $("battleView").classList.toggle("cam-enemy", !!camEnemy);
   $("battleView").classList.toggle("targeting", !!battle.targeting);
+  $("battleView").classList.toggle("attack-selected", battle.selectedSkill !== null && battle.selectedSkill !== undefined);
   document.querySelectorAll(".battle-cell.acting").forEach((el) => el.classList.remove("acting"));
   const actingId = battle.queue?.[0]?.id;
   if (actingId && battle.turn) {
@@ -1355,6 +1356,7 @@ function renderBattleActions() {
   document.querySelectorAll("[data-menu]").forEach((button) =>
     button.addEventListener("click", () => {
       battle.menu = battle.menu === button.dataset.menu ? null : button.dataset.menu;
+      if (battle.menu !== "arma") { battle.selectedSkill = null; battle.targeting = false; }
       if (battle.tutorial && battle.menu === "arma") {
         battleHint("Escolha o golpe da sua arma.");
       }
