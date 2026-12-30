@@ -1468,7 +1468,7 @@ async function heroTurnStart() {
     if (currentHunter.hp <= 0) return battleDefeat();
     await sleep(650);
   }
-  battle.selectedSkill = battle.lastSkill ?? null;
+  battle.selectedSkill = null;
   battle.dodgeBuff = 0;
   battle.shield = 0;
   const stats = derivedStats(currentHunter.attributes);
