@@ -185,7 +185,7 @@ $("nicknameCheck").addEventListener("click", async () => {
     }
     pendingNickname = name;
     $("nicknameConfirmText").innerHTML =
-      `Trocar <strong>${esc(hunter.nickname)}</strong> por <strong>${esc(name)}</strong>?` +
+      `Você tem certeza?<br>Trocar <strong>${esc(hunter.nickname)}</strong> por <strong>${esc(name)}</strong>?` +
       (name.toLowerCase() !== hunter.nicknameLower
         ? `<br>O nickname antigo fica livre para outro caçador usar.`
         : "");
