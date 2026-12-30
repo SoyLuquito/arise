@@ -2059,6 +2059,8 @@ function battleDefeat() {
 }
 
 function exitBattle() {
+  const nav = document.querySelector(".bottomnav");
+  if (nav && nav.parentElement !== document.body) document.body.append(nav);
   document.body.classList.remove("battle-active");
   $("battleModal").classList.add("hidden");
   $("battleView").classList.add("hidden");
