@@ -226,7 +226,7 @@ async function handleCreateHunter(localOnly = false) {
     currentHunter = hunter;
     renderDashboard();
     showScreen("dashboardScreen");
-    startTutorialBattle(true);
+    startTutorialBattle(true, 1, false, false);
     showToast(localOnly
       ? `Bem-vindo, ${nickname} (modo local).`
       : `Bem-vindo ao Sistema, ${nickname}.`);
@@ -1008,7 +1008,7 @@ function battleGrid(gridId, combatantHtml, side) {
 function makeWolf(id, sprite, row) {
   return { id, sprite, row, col: "front", name: PRESA.name, hp: PRESA.hpMax, bleed: null, pattern: 0, dead: false };
 }
-function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
+function startTutorialBattle(withIntro, phase = 1, keepVitals = false, repeat = battle?.repeat ?? true) {
   const stats = derivedStats(currentHunter.attributes);
   if (!keepVitals) {
     currentHunter.hp = stats.hpMax;
@@ -1036,7 +1036,7 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
            elite: true, level: 5, hp: 48, hpMax: 48, agi: 7, dmgBonus: 2 }];
   battle = {
     phase, round: 1, acts: 0, turn: null, selectedSkill: null,
-    menu: battle?.menu || null, tutorial: true, over: false,
+    menu: battle?.menu || null, tutorial: true, over: false, repeat,
     enemies: wolves, playerBleed: null, cooldowns: {}, lockPotion: false, natureOn: false, shield: 0, dodgeBuff: 0,
     queue: [
       ...wolves.map((w) => ({ id: w.id, name: w.elite ? "Presa de Aço Elite" : PRESA.name,
@@ -1366,7 +1366,7 @@ function renderBattleActions() {
       <button type="button" class="action-button ${battle.menu === "itens" ? "selected" : ""}"
         data-menu="itens" ${heroTurn ? "" : "disabled"}
         ${""}><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5l-3.5 6a4.5 4.5 0 1 0 9 0L13 8V3"/><path d="M8 15h8"/></svg></span><span class="action-label">Itens</span></button>
-      <button type="button" class="action-button" disabled title="Impossível fugir desta missão"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M4 16c4 0 6-1 8-4l2-3 2 2-1 3h5v4H9l-1-2H4v-4Z"/></svg></span><span class="action-label">Fugir</span></button>
+      <button type="button" class="action-button" data-flee ${battle.repeat && heroTurn ? "" : "disabled"} title="${battle.repeat ? "Fugir da batalha" : "Impossível fugir desta missão"}"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M4 16c4 0 6-1 8-4l2-3 2 2-1 3h5v4H9l-1-2H4v-4Z"/></svg></span><span class="action-label">Fugir</span></button>
     </div>${panel}`;
   document.querySelectorAll("[data-menu]").forEach((button) =>
     button.addEventListener("click", () => {
@@ -1397,6 +1397,7 @@ function renderBattleActions() {
       battleHint(null);
       renderBattle();
     }));
+  document.querySelector("[data-flee]")?.addEventListener("click", () => { if (battle.repeat) exitBattle(); });
   document.querySelectorAll("[data-use-item]").forEach((button) =>
     button.addEventListener("click", () => useBattleItem(button.dataset.useItem)));
 }
