@@ -1579,7 +1579,7 @@ function applyNatureEffect(nature, wolf, bonus) {
     wolf.hp -= cut;
     floatText(`${wolf.id}Sprite`, `-${cut}`);
     battle.dodgeBuff = 10;
-    battleLog(`Impulso: corte de vento de ${cut} e +10% de esquiva até sua próxima rodada.`); floatText("heroSprite", "Impulso!", "fx-proc wind");
+    battleLog(`Impulsionado: corte de vento de ${cut} e +10% de esquiva até sua próxima rodada.`); floatText("heroSprite", "Impulsionado!", "fx-proc wind");
   } else if (nature.id === "luz" && chance(20)) {
     heal(Math.ceil(bonus / 2));
     if (battle.playerBleed) {
@@ -1592,7 +1592,7 @@ function applyNatureEffect(nature, wolf, bonus) {
     battleLog("Dreno: as sombras roubaram vida para você."); floatText("heroSprite", "Dreno!", "fx-proc shadow");
   } else if (nature.id === "reforco" && chance(20)) {
     battle.shield = bonus;
-    battleLog(`Postura: escudo de ${bonus} até a próxima rodada.`); floatText("heroSprite", "Posturado!", "fx-proc posture");
+    battleLog(`Posturado: escudo de ${bonus} até a próxima rodada.`); floatText("heroSprite", "Posturado!", "fx-proc posture");
   }
 }
 

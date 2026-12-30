@@ -312,13 +312,13 @@ export const NATURES = [
     effect: "Ao reforçar um golpe, 25% de chance de aplicar Resfriado por 2 rodadas, reduzindo a Agilidade do alvo pela metade. Aplicar Resfriado em quem já está resfriado congela o alvo, que perde 1 rodada." },
   { id: "raio", name: "Raio", color: "#facc15",
     intro: "Há uma tempestade presa sob a sua pele, esperando o menor sinal para escapar. Não espere o trovão: seja o relâmpago que chega primeiro e salta de um inimigo ao outro.",
-    effect: "Ao reforçar um golpe, 10% de chance de Paralisar o alvo, que perde 1 rodada. Além disso, 20% de chance de o bônus mágico saltar para um inimigo adjacente, com 15% de saltar uma segunda vez e 10% uma terceira." },
+    effect: "Ao reforçar um golpe, 10% de chance de deixar o alvo Paralisado, que perde 1 rodada. Além disso, 20% de chance de o bônus mágico saltar para um inimigo adjacente, com 15% de saltar uma segunda vez e 10% uma terceira." },
   { id: "terra", name: "Terra", color: "#a16207",
     intro: "Seus pés conhecem o peso do mundo e nada mais consegue tirar você do lugar. Seja a montanha no caminho deles: quem quiser passar, terá que quebrar você primeiro.",
-    effect: "Ao reforçar um golpe, 15% de chance de Atordoar o alvo, que perde 1 rodada sem agir." },
+    effect: "Ao reforçar um golpe, 15% de chance de deixar o alvo Atordoado, que perde 1 rodada sem agir." },
   { id: "vento", name: "Vento", color: "#34d399",
     intro: "O ar se move ao seu redor como se reconhecesse um velho amigo. Ninguém prende o vento: esteja em todos os lugares, ataque de onde menos esperam e desapareça antes da resposta.",
-    effect: "Ao reforçar um golpe, 15% de chance de Impulso: um segundo corte de vento causa 1–3 de dano mágico no alvo e você ganha +10% de esquiva até a sua próxima rodada." },
+    effect: "Ao reforçar um golpe, 15% de chance de ficar Impulsionado: um segundo corte de vento causa 1–3 de dano mágico no alvo e você ganha +10% de esquiva até a sua próxima rodada." },
   { id: "luz", name: "Luz", color: "#fde68a",
     intro: "Onde você passa, a escuridão aprende a recuar. Cure os feridos, revele o que se esconde e faça as sombras queimarem só por ousarem se aproximar.",
     effect: "Ao reforçar um golpe, 20% de chance de Benção: você se cura em metade do bônus mágico causado e remove 1 efeito negativo seu." },
@@ -327,7 +327,7 @@ export const NATURES = [
     effect: "Ao reforçar um golpe, 20% de chance de Dreno: você se cura no mesmo valor do bônus mágico causado ao alvo." },
   { id: "reforco", name: "Marcial", color: "#f472b6",
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
-    effect: "Ao reforçar um golpe, 20% de chance de Postura: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada." }
+    effect: "Ao reforçar um golpe, 20% de chance de ficar Posturado: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada." }
 ];
 
 // Mitigação: defesa vira % de redução com retorno decrescente.
