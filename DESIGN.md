@@ -126,3 +126,8 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 - Efeitos fixos: Fogo 20% Queimando (= Sangramento); Gelo 25% Resfriado 2 rodadas (AGI metade), reaplicar = Congelado pula 1; Raio 10% Paralisado pula 1 e cadeia 20%/15%/10% até 3 saltos; Terra 15% Atordoado pula 1; Vento 15% Impulso 1–3 mágico +10% esquiva até próxima rodada; Luz 20% Benção cura metade do bônus e remove 1 efeito negativo; Sombras 20% Dreno cura o bônus; Reforço 20% Postura escudo igual ao bônus até próxima rodada.
 - Terceira batalha: Presa de Aço Elite nível 5 no B1, sprite 1 maior, mais forte; XP pela regra geral de Elite (base ×3 com diferença de nível).
 - Subir de nível restaura todo HP e MP na hora.
+
+
+## Combate mobile — valores aprovados (29/12/2026)
+- Câmera: grids deslizam -34vw ao focar inimigos (perfeito, não mexer).
+- Fundo: largura 230%, desliza -15% ao focar inimigos, sem zoom. Vale para todas as telas de batalha.

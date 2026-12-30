@@ -1130,6 +1130,7 @@ function battleLog(text) {
   while (log.children.length > 4) log.firstChild.remove();
 }
 function battleHint(text) {
+  if (battle?.levelUpPending && text) { battle.pendingHint = text; return; }
   const hint = $("battleHint");
   if (!text) { hint.classList.add("hidden"); return; }
   hint.textContent = text;
@@ -1151,7 +1152,9 @@ function awardKillXp(wolf) {
     currentHunter.hp = stats.hpMax;
     currentHunter.mana = stats.manaMax;
     battleLog(`Você subiu para o nível ${currentHunter.level} e recuperou todo o HP e MP.`);
+    battle.levelUpPending = true;
     battle.levelUpWait = new Promise((resolve) => {
+      setTimeout(() => {
       $("battleModalKicker").textContent = "Sistema";
       $("battleModalTitle").textContent = `Você subiu para o nível ${currentHunter.level}!`;
       $("battleModalText").innerHTML =
@@ -1161,8 +1164,11 @@ function awardKillXp(wolf) {
       $("battleModal").classList.remove("hidden");
       $("levelUpOk").addEventListener("click", () => {
         $("battleModal").classList.add("hidden");
+        battle.levelUpPending = false;
+        if (battle.pendingHint) { const h = battle.pendingHint; battle.pendingHint = null; battleHint(h); }
         resolve();
       }, { once: true });
+      }, 1750);
     });
   }
   renderBattle();
