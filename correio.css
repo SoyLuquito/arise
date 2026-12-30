@@ -162,3 +162,4 @@ body.standalone .mail-page { padding-top: calc(env(safe-area-inset-top, 0px) + 5
   .reader-back { display: inline-flex; margin-bottom: 18px; }
   .reader-subject { font-size: 20px; }
 }
+.mail-page, .mail-reading { padding-bottom: 150px; }
