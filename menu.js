@@ -1901,6 +1901,7 @@ async function battleVictory() {
   const levels = 0;
   currentHunter.gold += gold;
   await persistHunter();
+  if (battle.levelUpWait) { await battle.levelUpWait; battle.levelUpWait = null; }
   await sleep(800);
   const rewards = `<p><strong>Recompensas:</strong> XP ${xp} · Ouro ${gold}</p>${
     levels ? `<p><strong>Você subiu para o nível ${currentHunter.level} e recuperou todo o HP e MP.</strong></p>` : ""}`;
