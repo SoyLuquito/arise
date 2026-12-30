@@ -2005,14 +2005,14 @@ function showAwakeningIntro() {
 }
 
 function showNatureStar() {
-  const order = ["fogo", "terra", "luz", "raio", "vento", "gelo", "sombras", "reforco"];
+  const order = ["fogo", "raio", "luz", "terra", "vento", "gelo", "sombras", "reforco"];
   const natures = order.map((id) => NATURES.find((n) => n.id === id));
   $("battleModalKicker").textContent = "Despertar";
   $("battleModalTitle").textContent = "Escolha seu caminho";
   const lines = natures.map((nature, i) => {
     const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
-    const x = 50 + Math.cos(angle) * 38;
-    const y = 50 + Math.sin(angle) * 38;
+    const x = 50 + Math.cos(angle) * 31;
+    const y = 50 + Math.sin(angle) * 31;
     return `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke="${nature.color}" />`;
   }).join("");
   const nodes = natures.map((nature, i) => {

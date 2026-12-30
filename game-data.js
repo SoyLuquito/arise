@@ -325,7 +325,7 @@ export const NATURES = [
   { id: "sombras", name: "Sombras", color: "#8b5cf6",
     intro: "A escuridão não teme você, ela reconhece você. Faça o medo lutar ao seu lado, tome a força dos caídos e suma antes que saibam que você esteve ali.",
     effect: "20% de chance de Dreno: você se cura no valor do bônus mágico." },
-  { id: "reforco", name: "Reforço Corporal", color: "#f472b6",
+  { id: "reforco", name: "Marcial", color: "#f472b6",
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
     effect: "20% de chance de Postura: escudo no valor do bônus mágico até a próxima rodada." }
 ];
