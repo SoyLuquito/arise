@@ -1298,7 +1298,7 @@ function renderBattle() {
   const visible = battle.queue.slice(0, window.matchMedia("(max-width: 820px)").matches ? 2 : 4);
   bar.innerHTML = visible.map((entry, index) => `
     <span class="init-chip ${index === 0 && battle.turn ? "current" : ""}" data-init="${entry.id}">
-      <span class="init-state">${index === 0 ? "Jogando" : index}</span>
+      <span class="init-state">${index === 0 ? "Jogando" : index === 1 ? "Próximo" : index}</span>
       ${entry.id === "hero" ? "Você" : shortEnemyName(battle.enemies.find((w) => w.id === entry.id) || entry)}</span>`).join("")
     + (battle.queue.length > visible.length && !window.matchMedia("(max-width: 820px)").matches
         ? `<span class="init-chip init-more">+</span>` : "");
