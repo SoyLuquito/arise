@@ -2048,13 +2048,13 @@ function showNatureStar() {
         <div class="nature-pages" id="naturePages">
           <div class="nature-page">
             <span>${nature.intro}</span>
-            <small>${nature.effect}</small>
+            <small class="nature-effect">${nature.effect}</small>
             <small class="nature-swipe-hint">Deslize para ver os caminhos →</small>
           </div>
           <div class="nature-page">
             <strong class="nature-paths-title">Caminhos de ${nature.name}</strong>
             ${(nature.paths || []).map((path) => `
-              <div class="nature-path">
+              <div class="nature-path" style="--path:${path.color || nature.color}">
                 <strong>${path.name}</strong>
                 <small>${path.principle}</small>
               </div>`).join("")}
