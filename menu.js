@@ -1073,6 +1073,7 @@ function startTutorialBattle(withIntro, phase = 1, keepVitals = false) {
   battleGrid("playerGrid", `
     <div class="combatant hero" id="heroSprite">
       <div class="hero-effects" id="heroEffects"></div>
+      <div class="bar bar-hp hero-hpbar"><i id="heroHpFill"></i></div>
       <img src="assets/hunter-neutral.svg" alt="">
     </div>`, "player");
   document.querySelectorAll("[data-enemy]").forEach((el) =>
@@ -1291,6 +1292,8 @@ function renderBattle() {
   $("battlePlayerName").textContent =
     `${currentHunter.nickname} · Nv. ${currentHunter.level}`;
   $("battleHpFill").style.width = pctBar(Math.max(0, currentHunter.hp), stats.hpMax);
+  const heroFill = $("heroHpFill");
+  if (heroFill) heroFill.style.width = pctBar(Math.max(0, currentHunter.hp), stats.hpMax);
   $("battleHpText").textContent = `${Math.max(0, currentHunter.hp)}/${stats.hpMax}` +
     (battle.shield > 0 ? ` +${battle.shield}` : "");
   const shieldFill = $("battleShieldFill");

@@ -1705,3 +1705,4 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
 @media (max-width: 820px) {
   .battle-view.cam-enemy .battle-bg { transform: translateX(-15%) !important; }
 }
+.hero-hpbar { width: 120px; height: 6px; margin-bottom: 6px; background: none; }
