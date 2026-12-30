@@ -131,3 +131,10 @@ missão/evento). Inventário no desktop cabe na tela, só o grid rola.
 ## Combate mobile — valores aprovados (29/12/2026)
 - Câmera: grids deslizam -34vw ao focar inimigos (perfeito, não mexer).
 - Fundo: largura 230%, desliza -15% ao focar inimigos, sem zoom. Vale para todas as telas de batalha.
+
+## Defesa e mitigação
+
+Defesa não subtrai dano fixo. Ela vira percentual de redução com retorno
+decrescente: **redução = defesa ÷ (defesa + 30)**, dano final arredondado
+para baixo, mínimo 1. Broquel de Madeira (defesa 3) ≈ 9% de redução.
+Teto de mitigação (ex.: 40%) ainda a definir.

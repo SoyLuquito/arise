@@ -7,7 +7,7 @@ import { auth, db, friendlyFirestoreError } from "./firebase.js";
 import {
   APTITUDES, ATTRIBUTES, EQUIP_SLOTS, ITEM_CATALOG, ITEM_CATEGORIES, aptitudeById,
   baseAttributes, critChance, damageBonusPct, derivedStats, dodgeChance, masteryLevel, masteryProgress,
-  gainXp, newHunter, regenPerTick, rollSkillDamage, skillDps,
+  gainXp, newHunter, regenPerTick, rollSkillDamage, applyDefense, skillDps,
   rankColor, validateNickname,
   xpForNextLevel, NATURES, creatureXp
 } from "./game-data.js";
@@ -1791,7 +1791,7 @@ async function wolfTurn(wolf) {
     if (attack === "Mordida" && battle.playerBleed) dmg += 2;
     if (attack === "Arranhão" && wolf.hp < 8) dmg += 1; // Frenesi
     const defense = equippedItem("arma2")?.defense || 0;
-    dmg = Math.max(1, dmg - defense);
+    dmg = applyDefense(dmg, defense);
     if (battle.shield > 0) {
       const absorbed = Math.min(battle.shield, dmg);
       battle.shield -= absorbed;

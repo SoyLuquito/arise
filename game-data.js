@@ -329,3 +329,13 @@ export const NATURES = [
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
     effect: "Ao reforçar um golpe, 20% de chance de Postura: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada." }
 ];
+
+// Mitigação: defesa vira % de redução com retorno decrescente.
+// redução = defesa / (defesa + 30). Teto de mitigação a definir depois.
+export function mitigation(defense) {
+  if (!defense || defense <= 0) return 0;
+  return defense / (defense + 30);
+}
+export function applyDefense(damage, defense) {
+  return Math.max(1, Math.floor(damage * (1 - mitigation(defense))));
+}
