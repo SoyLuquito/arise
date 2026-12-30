@@ -306,28 +306,68 @@ export function gainXp(hunter, amount) {
 export const NATURES = [
   { id: "fogo", name: "Fogo", color: "#f97316",
     intro: "As chamas queimam dentro de você, buscando um caminho para fora. Queime: para atacar, para curar ou para transformar em cinzas o que está no seu caminho.",
-    effect: "Ao reforçar um golpe, 20% de chance de aplicar Queimando no alvo: ele sofre 3 de dano no início de cada um dos próximos 2 turnos dele. Não acumula." },
+    effect: "Ao reforçar um golpe, 20% de chance de aplicar Queimando no alvo: ele sofre 3 de dano no início de cada um dos próximos 2 turnos dele. Não acumula.",
+    paths: [
+      { name: "Ídolo Solar", principle: "Maior dano e duração por queimadura." },
+      { name: "Plasma", principle: "Dano em área elevado." },
+      { name: "A Fênix", principle: "Efeitos curativos." }
+    ] },
   { id: "gelo", name: "Gelo", color: "#38bdf8",
     intro: "Seu toque é frio e agora é assim que o mundo responde à você. Que o mundo desacelere pois agora tudo seguirá o seu tempo.",
-    effect: "Ao reforçar um golpe, 25% de chance de aplicar Resfriado por 2 rodadas, reduzindo a Agilidade do alvo pela metade. Aplicar Resfriado em quem já está resfriado congela o alvo, que perde 1 rodada." },
+    effect: "Ao reforçar um golpe, 25% de chance de aplicar Resfriado por 2 rodadas, reduzindo a Agilidade do alvo pela metade. Aplicar Resfriado em quem já está resfriado congela o alvo, que perde 1 rodada.",
+    paths: [
+      { name: "Zero Absoluto", principle: "Maior chance e duração de congelamento." },
+      { name: "Gelo Negro", principle: "Dano por congelamento." },
+      { name: "Nevasca Eterna", principle: "Controle em área: desacelera todos os inimigos." }
+    ] },
   { id: "raio", name: "Raio", color: "#facc15",
     intro: "Há uma tempestade presa sob a sua pele, esperando o menor sinal para escapar. Não espere o trovão: seja o relâmpago que chega primeiro e salta de um inimigo ao outro.",
-    effect: "Ao reforçar um golpe, 10% de chance de deixar o alvo Paralisado, que perde 1 rodada. Além disso, 20% de chance de o bônus mágico saltar para um inimigo adjacente, com 15% de saltar uma segunda vez e 10% uma terceira." },
+    effect: "Ao reforçar um golpe, 10% de chance de deixar o alvo Paralisado, que perde 1 rodada. Além disso, 20% de chance de o bônus mágico saltar para um inimigo adjacente, com 15% de saltar uma segunda vez e 10% uma terceira.",
+    paths: [
+      { name: "Para-raios", principle: "Dano por ricochete elevado." },
+      { name: "Relâmpago Amarelo", principle: "Foco em atacar mais de uma vez na mesma rodada." },
+      { name: "Coração da Tempestade", principle: "Iniciativa e dano crítico elevados." }
+    ] },
   { id: "terra", name: "Terra", color: "#a16207",
     intro: "Seus pés conhecem o peso do mundo e nada mais consegue tirar você do lugar. Seja a montanha no caminho deles: quem quiser passar, terá que quebrar você primeiro.",
-    effect: "Ao reforçar um golpe, 15% de chance de deixar o alvo Atordoado, que perde 1 rodada sem agir." },
+    effect: "Ao reforçar um golpe, 15% de chance de deixar o alvo Atordoado, que perde 1 rodada sem agir.",
+    paths: [
+      { name: "Montanha Viva", principle: "Defesa e escudos elevados." },
+      { name: "Terremoto", principle: "Dano em área e atordoamento." },
+      { name: "Raiz Ancestral", principle: "Regeneração e sustentação em lutas longas." }
+    ] },
   { id: "vento", name: "Vento", color: "#34d399",
     intro: "O ar se move ao seu redor como se reconhecesse um velho amigo. Ninguém prende o vento: esteja em todos os lugares, ataque de onde menos esperam e desapareça antes da resposta.",
-    effect: "Ao reforçar um golpe, 15% de chance de ficar Impulsionado: um segundo corte de vento causa 1–3 de dano mágico no alvo e você ganha +10% de esquiva até a sua próxima rodada." },
+    effect: "Ao reforçar um golpe, 15% de chance de ficar Impulsionado: um segundo corte de vento causa 1–3 de dano mágico no alvo e você ganha +10% de esquiva até a sua próxima rodada.",
+    paths: [
+      { name: "Lâmina do Vendaval", principle: "Cortes de vento extras e dano elevado." },
+      { name: "Dança do Céu", principle: "Esquiva e mobilidade elevadas." },
+      { name: "Olho do Furacão", principle: "Controle em área: empurra e desorganiza os inimigos." }
+    ] },
   { id: "luz", name: "Luz", color: "#fde68a",
     intro: "Onde você passa, a escuridão aprende a recuar. Cure os feridos, revele o que se esconde e faça as sombras queimarem só por ousarem se aproximar.",
-    effect: "Ao reforçar um golpe, 20% de chance de Benção: você se cura em metade do bônus mágico causado e remove 1 efeito negativo seu." },
+    effect: "Ao reforçar um golpe, 20% de chance de Benção: você se cura em metade do bônus mágico causado e remove 1 efeito negativo seu.",
+    paths: [
+      { name: "Aurora", principle: "Cura elevada para você e aliados." },
+      { name: "Julgamento", principle: "Dano sagrado elevado contra as sombras." },
+      { name: "Farol", principle: "Fortalecimento e purificação de efeitos negativos." }
+    ] },
   { id: "sombras", name: "Sombras", color: "#8b5cf6",
     intro: "A escuridão não teme você, ela reconhece você. Faça o medo lutar ao seu lado, tome a força dos caídos e suma antes que saibam que você esteve ali.",
-    effect: "Ao reforçar um golpe, 20% de chance de Dreno: você se cura no mesmo valor do bônus mágico causado ao alvo." },
+    effect: "Ao reforçar um golpe, 20% de chance de Dreno: você se cura no mesmo valor do bônus mágico causado ao alvo.",
+    paths: [
+      { name: "Senhor dos Caídos", principle: "Invoca sombras dos inimigos derrotados." },
+      { name: "Véu da Noite", principle: "Furtividade e dano crítico elevados." },
+      { name: "Fome do Abismo", principle: "Dreno de vida elevado a cada golpe." }
+    ] },
   { id: "reforco", name: "Marcial", color: "#f472b6",
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
-    effect: "Ao reforçar um golpe, 20% de chance de ficar Posturado: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada." }
+    effect: "Ao reforçar um golpe, 20% de chance de ficar Posturado: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada.",
+    paths: [
+      { name: "Punho de Ferro", principle: "Dano corpo a corpo elevado." },
+      { name: "Corpo Imortal", principle: "Vida e escudos elevados." },
+      { name: "Fluxo Perfeito", principle: "Contra-ataques e combos em sequência." }
+    ] }
 ];
 
 // Mitigação: defesa vira % de redução com retorno decrescente.

@@ -1758,3 +1758,22 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
   text-shadow: 0 1px 6px rgba(0,0,0,.9); white-space: nowrap; }
 .nature-star-node:hover, .nature-star-node:focus-visible { transform: translate(-50%,-50%) scale(1.18); outline: none; }
 .nature-star-node img { border: 2px solid var(--nature); border-radius: 50%; padding: 7px; box-sizing: border-box; background: rgba(7,5,14,.72); }
+
+/* Modal de batalha sempre centralizado */
+.battle-modal { left: 0; right: 0; width: 100dvw; max-width: 100dvw; padding: 20px 16px; justify-items: center; }
+.battle-modal-card { width: min(520px, calc(100vw - 32px)); margin-inline: auto; justify-self: center; }
+
+/* Despertar: páginas do detalhe (natureza / caminhos) */
+.nature-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nature-pages::-webkit-scrollbar { display: none; }
+.nature-page { flex: 0 0 100%; scroll-snap-align: center; display: grid; gap: 10px; align-content: start; padding: 2px 4px; }
+.nature-swipe-hint { color: var(--nature); font-weight: 700; }
+.nature-paths-title { font-family: Rajdhani, sans-serif; font-size: 18px; letter-spacing: .04em; color: var(--nature); }
+.nature-path { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--nature) 45%, transparent);
+  border-radius: 14px; background: rgba(7,5,14,.5); text-align: center; }
+.nature-path strong { font-family: Rajdhani, sans-serif; font-size: 16px; letter-spacing: .03em; }
+.nature-pages-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.nature-page-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--nature) 55%, transparent);
+  background: rgba(7,5,14,.6); color: var(--nature); font-size: 20px; line-height: 1; cursor: pointer; }
+.nature-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); transition: .2s; }
+.nature-dot.active { background: var(--nature); box-shadow: 0 0 8px var(--nature); }

@@ -2045,9 +2045,25 @@ function showNatureStar() {
           <img class="nature-symbol" src="assets/natures/icon-c-${nature.id}.svg" alt="">
           <strong>${nature.name}</strong>
         </div>
-        <div class="nature-card-body">
-          <span>${nature.intro}</span>
-          <small>${nature.effect}</small>
+        <div class="nature-pages" id="naturePages">
+          <div class="nature-page">
+            <span>${nature.intro}</span>
+            <small>${nature.effect}</small>
+            <small class="nature-swipe-hint">Deslize para ver os caminhos →</small>
+          </div>
+          <div class="nature-page">
+            <strong class="nature-paths-title">Caminhos de ${nature.name}</strong>
+            ${(nature.paths || []).map((path) => `
+              <div class="nature-path">
+                <strong>${path.name}</strong>
+                <small>${path.principle}</small>
+              </div>`).join("")}
+          </div>
+        </div>
+        <div class="nature-pages-nav">
+          <button type="button" class="nature-page-arrow" id="naturePagePrev" aria-label="Página anterior">‹</button>
+          <span class="nature-dot active"></span><span class="nature-dot"></span>
+          <button type="button" class="nature-page-arrow" id="naturePageNext" aria-label="Ver caminhos">›</button>
         </div>
       </div>`;
     $("battleModalActions").innerHTML = `
@@ -2055,7 +2071,16 @@ function showNatureStar() {
       <button type="button" class="btn-primary" id="natureChoose">
         Tomar ${nature.name} para mim</button>`;
     $("natureBack").addEventListener("click", renderStar);
-    document.querySelector(".nature-card").addEventListener("click", renderStar);
+    const pages = $("naturePages");
+    const dots = document.querySelectorAll(".nature-dot");
+    const goPage = (i) => pages.scrollTo({ left: i * pages.clientWidth, behavior: "smooth" });
+    $("naturePagePrev").addEventListener("click", (e) => { e.stopPropagation(); goPage(0); });
+    $("naturePageNext").addEventListener("click", (e) => { e.stopPropagation(); goPage(1); });
+    pages.addEventListener("scroll", () => {
+      const i = Math.round(pages.scrollLeft / pages.clientWidth);
+      dots.forEach((d, j) => d.classList.toggle("active", i === j));
+    }, { passive: true });
+    document.querySelector(".nature-card-head").addEventListener("click", renderStar);
     $("natureChoose").addEventListener("click", async (event) => {
       event.stopPropagation();
       currentHunter.nature = nature.id;
