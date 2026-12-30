@@ -334,7 +334,7 @@ export const NATURES = [
     paths: [
       { name: "Montanha Viva", color: "#b45309", principle: "Defesa e escudos elevados." },
       { name: "Terremoto", color: "#9a3412", principle: "Dano em área e atordoamento." },
-      { name: "Raiz Ancestral", color: "#65a30d", principle: "Regeneração e sustentação em lutas longas." }
+      { name: "Raiz Ancestral", color: "#65a30d", principle: "Regeneração e Sustentação." }
     ] },
   { id: "vento", name: "Vento", color: "#34d399",
     intro: "O ar se move ao seu redor como se reconhecesse um velho amigo. Ninguém prende o vento: esteja em todos os lugares, ataque de onde menos esperam e desapareça antes da resposta.",
@@ -364,7 +364,7 @@ export const NATURES = [
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
     effect: "Ao reforçar um golpe, 20% de chance de ficar Posturado: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada.",
     paths: [
-      { name: "Punho de Ferro", color: "#be123c", principle: "Dano corpo a corpo elevado." },
+      { name: "Forma Feral", color: "#be123c", principle: "Dano corpo a corpo elevado." },
       { name: "Corpo Imortal", color: "#f9a8d4", principle: "Vida e escudos elevados." },
       { name: "Fluxo Perfeito", color: "#e879f9", principle: "Contra-ataques e combos em sequência." }
     ] }

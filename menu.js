@@ -1355,7 +1355,7 @@ function renderBattleActions() {
   const heroTurn = battle.turn === "hero" && !battle.over;
   const weapon = equippedItem("arma1");
   let panel = "";
-  if (battle.menu === "arma") {
+  if (heroTurn && battle.menu === "arma") {
     panel = `<div class="action-panel"><div class="action-scroll">${(weapon?.skills || []).map((skill, index) => {
       const cd = battle.cooldowns[skill.name] || 0;
       const noMp = skill.mpCost && currentHunter.mana < skill.mpCost;
