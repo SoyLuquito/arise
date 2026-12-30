@@ -364,7 +364,7 @@ export const NATURES = [
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
     effect: "Ao reforçar um golpe, 20% de chance de ficar Posturado: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada.",
     paths: [
-      { name: "Forma Feral", color: "#be123c", principle: "Dano corpo a corpo elevado." },
+      { name: "Forma Feral", color: "#be123c", principle: "Assume a forma de uma fera em combate." },
       { name: "Corpo Imortal", color: "#f9a8d4", principle: "Vida e escudos elevados." },
       { name: "Fluxo Perfeito", color: "#e879f9", principle: "Contra-ataques e combos em sequência." }
     ] }
