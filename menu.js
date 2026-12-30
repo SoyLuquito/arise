@@ -1365,9 +1365,9 @@ function renderBattleActions() {
         <small>Dano ${skillDps(skill, currentHunter.attributes).dps}${skill.mpCost ? ` · ${skill.mpCost} MP` : ""}${cd > 0 ? ` · recarga ${cd}` : ""} · ${skill.effect.includes("qualquer fileira") ? "qualquer fileira" : "fileira da frente"}</small>
       </button></div>`;
     }).join("")}</div></div>`;
-  } else if (battle.menu === "habilidades") {
+  } else if (heroTurn && battle.menu === "habilidades") {
     panel = `<div class="action-panel"><div class="action-empty">Nenhuma habilidade registrada ainda.</div></div>`;
-  } else if (battle.menu === "itens") {
+  } else if (heroTurn && battle.menu === "itens") {
     const consumables = currentHunter.inventory.filter((item) => item.category === "consumiveis");
     panel = `<div class="action-panel"><div class="action-scroll">${consumables.length
       ? consumables.map((item) => `<button type="button" class="skill-button ${battle.lockPotion ? "tutorial-glow" : ""}"
