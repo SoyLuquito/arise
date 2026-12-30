@@ -194,3 +194,20 @@ onAuthStateChanged(auth, async (user) => {
   render();
   if (openId && mails.some((m) => m.id === openId)) openMail(openId);
 });
+
+document.querySelectorAll("[data-go]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const sec = b.dataset.go;
+    if (sec === "correio") return;
+    location.href = `menu.html#${sec}`;
+  }));
+for (const [toggle, menuId] of [["perfilToggle","perfilMenu"],["socialToggle","socialMenu"]]) {
+  document.getElementById(toggle)?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById(menuId)?.classList.toggle("hidden");
+  });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".bottomnav-group"))
+    document.querySelectorAll(".perfil-menu").forEach((m) => m.classList.add("hidden"));
+});

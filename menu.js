@@ -350,6 +350,11 @@ function renderMailBadgeOnly() {
   badge.classList.toggle("hidden", !unread);
 }
 function renderDashboard() {
+  const hashSection = location.hash.replace("#", "");
+  if (hashSection && hashSection !== "inicio") {
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => document.querySelector(`[data-section="${hashSection}"]`)?.click(), 50);
+  }
   const navEl = document.querySelector(".bottomnav");
   if (navEl && navEl.parentElement !== document.body) document.body.append(navEl);
   loadMail();
