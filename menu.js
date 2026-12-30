@@ -2065,4 +2065,6 @@ function exitBattle() {
   battle = null;
   renderDashboard();
   showDashboardView("inicio");
+  document.body.classList.remove("battle-active");
+  document.querySelectorAll(".bottomnav, .topnav").forEach((el) => el.style.removeProperty("display"));
 }
