@@ -20,7 +20,9 @@ service cloud.firestore {
       allow update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.uid == uid;
-      allow delete: if false;
+      // Excluir a conta (perfil.html) apaga a própria ficha.
+      allow delete: if request.auth != null
+        && request.auth.uid == uid;
     }
 
     match /hunters/{uid}/mail/{mailId} {

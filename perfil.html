@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07050e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/app-icon.svg">
+  <link rel="icon" href="assets/app-icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Arise — perfil e dados da sua conta.">
+  <title>Arise — Perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="menu.css?v=71">
+  <link rel="stylesheet" href="perfil.css">
+  <script type="module" src="perfil.js"></script>
+</head>
+<body>
+  <main class="profile-page">
+    <header class="profile-header">
+      <span class="wordmark">ARISE</span>
+    </header>
+
+    <div class="profile-title">
+      <span class="card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg>
+      </span>
+      <h1>Perfil</h1>
+    </div>
+
+    <div class="profile-state" id="profileLoading">
+      <div class="spinner"></div>
+      <p>Lendo sua ficha de caçador...</p>
+    </div>
+
+    <div class="profile-layout hidden" id="profileLayout">
+      <!-- Dados do caçador -->
+      <section class="profile-panel hunter-panel" aria-label="Dados do caçador">
+        <div class="hunter-head">
+          <span class="hunter-avatar" id="hunterAvatar">?</span>
+          <div class="hunter-meta">
+            <h2 class="hunter-name" id="hunterNickname">—</h2>
+            <p class="hunter-class">
+              <img class="hunter-class-icon hidden" id="hunterClassIcon" src="" alt="" aria-hidden="true">
+              <span id="hunterClass">—</span>
+            </p>
+          </div>
+          <span class="hunter-rank" id="hunterRank" title="Rank do caçador">E</span>
+        </div>
+        <dl class="hunter-data">
+          <div><dt>Nível</dt><dd id="dataLevel">—</dd></div>
+          <div class="hidden" id="dataNatureRow"><dt>Despertar</dt><dd id="dataNature">—</dd></div>
+          <div><dt>E-mail da conta</dt><dd id="dataEmail">—</dd></div>
+          <div><dt>Acesso</dt><dd id="dataProvider">—</dd></div>
+          <div><dt>Conta criada em</dt><dd id="dataCreated">—</dd></div>
+        </dl>
+        <p class="profile-note hidden" id="noHunterNote">Sua conta ainda não tem um caçador. Crie o seu no menu para liberar a troca de nickname.</p>
+      </section>
+
+      <div class="profile-column">
+        <!-- Mudar nickname -->
+        <section class="profile-panel" aria-label="Mudar nickname">
+          <div class="panel-title">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/></svg></span>
+            <h3>Mudar nickname</h3>
+          </div>
+          <p class="panel-text">O nickname é único entre todos os caçadores. Ao trocar, o antigo fica livre para outro jogador usar.</p>
+          <div class="field-group">
+            <label for="newNickname">Novo nickname</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a8 8 0 0 0-16 0m8-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+              <input id="newNickname" type="text" placeholder="Escreva o novo nickname" autocomplete="nickname" maxlength="20">
+            </div>
+            <p class="field-hint" id="nicknameHint">De 3 a 20 caracteres: letras, números, espaços, hífen ou underline.</p>
+          </div>
+          <div class="confirm-bar hidden" id="nicknameConfirm">
+            <span id="nicknameConfirmText"></span>
+            <div class="confirm-buttons">
+              <button type="button" class="btn-ghost" id="nicknameCancel">Cancelar</button>
+              <button type="button" class="btn-primary btn-small-primary confirm-primary" id="nicknameApply">Confirmar troca</button>
+            </div>
+          </div>
+          <p class="form-feedback" id="nicknameFeedback" role="alert" aria-live="polite"></p>
+          <button type="button" class="btn-primary panel-submit" id="nicknameCheck">Verificar e trocar</button>
+        </section>
+
+        <!-- Alterar senha -->
+        <section class="profile-panel" aria-label="Alterar senha">
+          <div class="panel-title">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            <h3>Alterar senha</h3>
+          </div>
+          <p class="panel-text hidden" id="googlePasswordNote">Você entra com a conta do Google, então sua senha é gerenciada pelo Google — não há senha do Arise para alterar aqui.</p>
+          <form id="passwordForm" novalidate>
+            <div class="field-group">
+              <label for="currentPassword">Senha atual</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                <input id="currentPassword" type="password" placeholder="Sua senha de hoje" autocomplete="current-password">
+                <button type="button" class="eye-toggle" data-eye="currentPassword" aria-label="Mostrar ou esconder a senha">
+                  <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="newPassword">Nova senha</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                <input id="newPassword" type="password" placeholder="Pelo menos 6 caracteres" autocomplete="new-password">
+                <button type="button" class="eye-toggle" data-eye="newPassword" aria-label="Mostrar ou esconder a senha">
+                  <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="confirmPassword">Confirmar nova senha</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                <input id="confirmPassword" type="password" placeholder="Repita a nova senha" autocomplete="new-password">
+              </div>
+            </div>
+            <p class="form-feedback" id="passwordFeedback" role="alert" aria-live="polite"></p>
+            <button type="submit" class="btn-primary panel-submit" id="passwordSubmit">Alterar senha</button>
+          </form>
+        </section>
+
+        <!-- Excluir conta -->
+        <section class="profile-panel danger-panel" aria-label="Excluir conta">
+          <div class="panel-title">
+            <span class="card-icon danger-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4m0 3v.5"/></svg></span>
+            <h3>Excluir conta</h3>
+          </div>
+          <p class="panel-text">Isso apaga <strong>para sempre</strong> sua conta, seu caçador, inventário, correio e libera seu nickname. Não há como desfazer nem recuperar depois.</p>
+          <div class="field-group">
+            <label for="deleteConfirmName" id="deleteConfirmLabel">Digite seu nickname para confirmar</label>
+            <div class="input-wrap danger-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a8 8 0 0 0-16 0m8-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+              <input id="deleteConfirmName" type="text" placeholder="Seu nickname exato" autocomplete="off">
+            </div>
+          </div>
+          <div class="field-group" id="deletePasswordGroup">
+            <label for="deletePassword">Sua senha</label>
+            <div class="input-wrap danger-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <input id="deletePassword" type="password" placeholder="Confirme com sua senha" autocomplete="current-password">
+            </div>
+          </div>
+          <p class="panel-text hidden" id="googleDeleteNote">Como você entra com o Google, a confirmação final abre a janela do Google para provar que é você.</p>
+          <p class="form-feedback" id="deleteFeedback" role="alert" aria-live="polite"></p>
+          <button type="button" class="btn-danger panel-submit" id="deleteAccountButton">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
+            <span id="deleteAccountLabel">Excluir minha conta para sempre</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottomnav" aria-label="Navegação">
+    <button class="bottomnav-item" type="button" data-go="inicio"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg><span>Início</span></button>
+    <div class="bottomnav-group">
+      <button class="bottomnav-item" type="button" id="perfilToggle" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg><span>Caçador</span></button>
+      <div class="perfil-menu hidden" id="perfilMenu">
+        <button type="button" data-go="habilidades">Habilidades</button>
+        <button type="button" data-go="inventario">Inventário</button>
+      </div>
+    </div>
+    <button class="bottomnav-item" type="button" data-go="portais"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Portais</span></button>
+    <button class="bottomnav-item" type="button" data-go="mercado"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-4h13L20 9M4 9h16M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9.5 20v-6h5v6"/></svg><span>Mercado</span></button>
+    <button class="bottomnav-item" type="button" data-go="arena"><svg viewBox="0 0 24 24"><path d="M5 4v6a7 7 0 0 0 14 0V4M5 4H3v3h2M19 4h2v3h-2M12 17v3m-4 1h8"/></svg><span>Arena</span></button>
+    <div class="bottomnav-group">
+      <button class="bottomnav-item" type="button" id="socialToggle" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 4 4V20"/></svg><span>Social</span></button>
+      <div class="perfil-menu hidden" id="socialMenu">
+        <button type="button" data-go="correio">Correio</button>
+        <button type="button" data-go="guilda">Guilda</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span></div>
+</body>
+</html>

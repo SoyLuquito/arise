@@ -900,6 +900,26 @@ async function handleLogout() {
 $("logoutButton").addEventListener("click", handleLogout);
 $("creationLogout").addEventListener("click", handleLogout);
 
+// Menu da conta no topo (Perfil / Sair): abre e fecha no botão,
+// fecha clicando fora ou com Esc.
+const accountToggle = $("accountToggle");
+const accountMenu = $("accountMenu");
+function closeAccountMenu() {
+  accountMenu?.classList.add("hidden");
+  accountToggle?.setAttribute("aria-expanded", "false");
+}
+accountToggle?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const open = accountMenu.classList.toggle("hidden") === false;
+  accountToggle.setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".account-menu-wrap")) closeAccountMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeAccountMenu();
+});
+
 function showDashboardView(view) {
   document.querySelector(".dashboard-grid").classList.toggle("hidden", view !== "inicio");
   $("inventoryView").classList.toggle("hidden", view !== "inventario");
