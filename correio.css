@@ -166,3 +166,6 @@ body.standalone .mail-page { padding-top: calc(env(safe-area-inset-top, 0px) + 5
 .mail-page, .mail-reading { padding-bottom: 340px; }
 body.reading .mail-reader { padding-bottom: 340px !important; }
 body.reading .mail-reader { padding-bottom: 170px !important; }
+.confirm-bar { flex-direction: column; align-items: center; text-align: center; justify-content: center; }
+.confirm-bar .spacer { display: none; }
+.confirm-buttons { display: flex; gap: 10px; justify-content: center; }

@@ -120,8 +120,10 @@ function renderReader() {
         <div class="confirm-bar" style="flex:1">
           <span>Apagar esta mensagem de vez?</span>
           <span class="spacer"></span>
-          <button type="button" class="btn-ghost" id="deleteCancel">Cancelar</button>
-          <button type="button" class="btn-danger" id="deleteConfirm">Apagar</button>
+          <div class="confirm-buttons">
+            <button type="button" class="btn-ghost" id="deleteCancel">Cancelar</button>
+            <button type="button" class="btn-danger" id="deleteConfirm">Apagar</button>
+          </div>
         </div>` : `
         <button type="button" class="btn-danger" id="deleteStart">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
