@@ -1706,3 +1706,6 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
   .battle-view.cam-enemy .battle-bg { transform: translateX(-15%) !important; }
 }
 .hero-hpbar { width: 120px; height: 6px; margin-bottom: 6px; background: none; }
+@media (max-width: 820px) {
+  body:not(.battle-active) .bottomnav { display: grid !important; z-index: 999; }
+}
