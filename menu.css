@@ -1740,3 +1740,20 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
 .account-menu a:hover, .account-menu button:hover,
 .account-menu a:active, .account-menu button:active { background: rgba(139, 92, 246, .22); }
 .account-menu svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--lilac); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Despertar: estrela de 8 símbolos */
+.nature-star { position: relative; width: min(78vw, 380px); aspect-ratio: 1; margin: 6px auto 2px; }
+.nature-star-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nature-star-lines line { stroke-width: .7; opacity: .75; filter: drop-shadow(0 0 3px currentColor); }
+.nature-star-core { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%,-50%);
+  border-radius: 50%; background: radial-gradient(circle, #fff 0%, #c4b5fd 35%, rgba(139,92,246,.0) 72%);
+  box-shadow: 0 0 26px 8px rgba(167,139,250,.55); animation: star-core-pulse 2.6s ease-in-out infinite; }
+@keyframes star-core-pulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.25); } }
+.nature-star-node { position: absolute; transform: translate(-50%,-50%); display: grid; justify-items: center; gap: 2px;
+  background: none; border: 0; padding: 4px; cursor: pointer; color: var(--nature);
+  transition: transform .18s ease; -webkit-tap-highlight-color: transparent; }
+.nature-star-node img { width: clamp(40px, 11vw, 56px); height: clamp(40px, 11vw, 56px); object-fit: contain;
+  filter: drop-shadow(0 0 10px var(--nature)); }
+.nature-star-node span { font: 700 10px Rajdhani, sans-serif; letter-spacing: .04em; color: var(--nature);
+  text-shadow: 0 1px 6px rgba(0,0,0,.9); white-space: nowrap; }
+.nature-star-node:hover, .nature-star-node:focus-visible { transform: translate(-50%,-50%) scale(1.18); outline: none; }

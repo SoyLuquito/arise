@@ -1987,9 +1987,10 @@ async function battleVictory() {
 
 function showAwakeningIntro() {
   $("battleModalKicker").textContent = "Despertar";
-  $("battleModalTitle").textContent = "Você vai sortear seu despertar";
+  $("battleModalTitle").textContent = "Oito caminhos diante de você";
   $("battleModalText").innerHTML = `
-    <p>Entre três despertares sorteados, você escolherá <strong>um para si</strong>.</p>
+    <p>O Sistema apresenta os <strong>oito despertares</strong>. Toque em cada
+    símbolo para conhecer seu caminho e escolha livremente <strong>um para si</strong>.</p>
     <p>O despertar representa as habilidades que o Sistema concede a você —
     diferente da sua classe, que é o seu jeito de lutar. Com ele, você terá
     acesso a diversas habilidades que seguem por rotas diferentes, e caberá
@@ -1998,49 +1999,47 @@ function showAwakeningIntro() {
     Você pode escolher o Fogo e usá-lo para dano em área, queimadura, cura,
     buff em ataques — a natureza é o começo, não o limite.</p>`;
   $("battleModalActions").innerHTML =
-    `<button class="btn-primary" id="battleDraw" type="button">Sortear meu despertar</button>`;
+    `<button class="btn-primary" id="battleDraw" type="button">Ver os oito caminhos</button>`;
   $("battleModal").classList.remove("hidden");
-  $("battleDraw").addEventListener("click", showNatureDraw);
+  $("battleDraw").addEventListener("click", showNatureStar);
 }
 
-async function showNatureDraw() {
-  const drawn = [...NATURES].sort(() => Math.random() - 0.5).slice(0, 3);
+function showNatureStar() {
+  const order = ["fogo", "terra", "luz", "raio", "vento", "gelo", "sombras", "reforco"];
+  const natures = order.map((id) => NATURES.find((n) => n.id === id));
   $("battleModalKicker").textContent = "Despertar";
-  $("battleModalTitle").textContent = "Os deuses decidem";
-  $("battleModalText").innerHTML = `
-    <div class="nature-slots">${[0, 1, 2].map((i) => `
-      <div class="nature-slot" id="natureSlot${i}"><div class="nature-reel"></div></div>`).join("")}
-    </div>
-    <p class="nature-note hidden" id="natureHint">Toque em uma delas para ler mais sobre ela.</p>
-    <div class="nature-detail" id="natureCards"></div>`;
-  $("battleModalActions").innerHTML = "";
-  $("battleModal").classList.remove("hidden");
-  const reelItem = (nature) => `
-    <div class="nature-reel-item" style="--nature:${nature.color}">
-      <img class="nature-symbol big" src="assets/natures/icon-c-${nature.id}.svg" alt="">
-      <strong>${nature.name}</strong></div>`;
-  for (let slot = 0; slot < 3; slot += 1) {
-    const reel = $(`natureSlot${slot}`).querySelector(".nature-reel");
-    const sequence = Array.from({ length: 18 },
-      () => NATURES[Math.floor(Math.random() * NATURES.length)]);
-    sequence.push(drawn[slot]);
-    reel.innerHTML = sequence.map(reelItem).join("");
-    reel.style.transition = "none";
-    reel.style.transform = "translateY(0)";
-    requestAnimationFrame(() => {
-      reel.style.transition = `transform ${1.5 + slot * 0.55}s cubic-bezier(.12,.75,.18,1)`;
-      reel.style.transform = `translateY(-${(sequence.length - 1) * 92}px)`;
-    });
-    await sleep(1550 + slot * 550);
-    $(`natureSlot${slot}`).classList.add("locked");
-    $(`natureSlot${slot}`).style.setProperty("--nature", drawn[slot].color);
-  }
-  $("natureHint").classList.remove("hidden");
-  document.querySelectorAll(".nature-slot").forEach((slot) => slot.classList.add("awaiting-pick"));
+  $("battleModalTitle").textContent = "Escolha seu caminho";
+  const lines = natures.map((nature, i) => {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const x = 50 + Math.cos(angle) * 38;
+    const y = 50 + Math.sin(angle) * 38;
+    return `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke="${nature.color}" />`;
+  }).join("");
+  const nodes = natures.map((nature, i) => {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const x = 50 + Math.cos(angle) * 38;
+    const y = 50 + Math.sin(angle) * 38;
+    return `<button type="button" class="nature-star-node" data-star="${nature.id}"
+      style="--nature:${nature.color};left:${x}%;top:${y}%" title="${nature.name}"
+      aria-label="Ver ${nature.name}">
+      <img src="assets/natures/icon-c-${nature.id}.svg" alt="">
+      <span>${nature.name}</span></button>`;
+  }).join("");
+  const renderStar = () => {
+    $("battleModalText").innerHTML = `
+      <div class="nature-star">
+        <svg class="nature-star-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+        <span class="nature-star-core" aria-hidden="true"></span>
+        ${nodes}
+      </div>
+      <p class="nature-note">Toque em um símbolo para conhecer seu caminho.</p>`;
+    $("battleModalActions").innerHTML = "";
+    document.querySelectorAll("[data-star]").forEach((node) =>
+      node.addEventListener("click", () =>
+        openDetail(natures.find((n) => n.id === node.dataset.star))));
+  };
   const openDetail = (nature) => {
-    $("natureHint").classList.add("hidden");
-    document.querySelectorAll(".nature-slot").forEach((slot) => slot.classList.remove("awaiting-pick"));
-    $("natureCards").innerHTML = `
+    $("battleModalText").innerHTML = `
       <div class="nature-card open" style="--nature:${nature.color}">
         <div class="nature-card-head">
           <img class="nature-symbol" src="assets/natures/icon-c-${nature.id}.svg" alt="">
@@ -2049,30 +2048,25 @@ async function showNatureDraw() {
         <div class="nature-card-body">
           <span>${nature.intro}</span>
           <small>${nature.effect}</small>
-          <button type="button" class="btn-primary nature-choose" data-nature="${nature.id}">
-            Tomar ${nature.name} para mim</button>
         </div>
       </div>`;
-    document.querySelectorAll("[data-nature]").forEach((button) =>
-      button.addEventListener("click", async () => {
-        currentHunter.nature = button.dataset.nature;
-        await persistHunter();
-        $("battleModal").classList.add("hidden");
-        startTutorialBattle(false, 3, true);
-        const chosen = NATURES.find((n) => n.id === currentHunter.nature);
-        battleHint(`Presa de Aço Elite! O botão quadrado ao lado da caixa de ações ativa ${chosen.name}: +2–6 de dano mágico no golpe por 10 MP. ${chosen.effect}`);
-      }));
-  };
-  drawn.forEach((nature, i) => {
-    const slot = $(`natureSlot${i}`);
-    slot.classList.add("clickable");
-    slot.title = `Ver ${nature.name}`;
-    slot.addEventListener("click", () => {
-      document.querySelectorAll(".nature-slot").forEach((el) => el.classList.remove("selected"));
-      slot.classList.add("selected");
-      openDetail(nature);
+    $("battleModalActions").innerHTML = `
+      <button type="button" class="btn-ghost" id="natureBack">Ver todos</button>
+      <button type="button" class="btn-primary" id="natureChoose">
+        Tomar ${nature.name} para mim</button>`;
+    $("natureBack").addEventListener("click", renderStar);
+    document.querySelector(".nature-card").addEventListener("click", renderStar);
+    $("natureChoose").addEventListener("click", async (event) => {
+      event.stopPropagation();
+      currentHunter.nature = nature.id;
+      await persistHunter();
+      $("battleModal").classList.add("hidden");
+      startTutorialBattle(false, 3, true);
+      battleHint(`Presa de Aço Elite! O botão quadrado ao lado da caixa de ações ativa ${nature.name}: +2–6 de dano mágico no golpe por 10 MP. ${nature.effect}`);
     });
-  });
+  };
+  renderStar();
+  $("battleModal").classList.remove("hidden");
   battleHint(null);
 }
 
