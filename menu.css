@@ -1692,3 +1692,6 @@ body.standalone .creation { padding-top: calc(env(safe-area-inset-top, 0px) + 58
 @media (max-width: 820px) {
   .battle-view.cam-enemy .battle-grid { transform: translateX(-25vw); }
 }
+@media (max-width: 820px) {
+  .battle-view.cam-enemy .battle-grid { transform: translateX(-17vw); }
+}
