@@ -137,3 +137,5 @@ body.standalone .profile-page { padding-top: calc(env(safe-area-inset-top, 0px) 
   .profile-panel { padding: 20px 18px; }
   .hunter-name { font-size: 22px; }
 }
+.hunter-data > div { display: grid; gap: 2px; text-align: left; justify-items: start; }
+.hunter-data dt, .hunter-data dd { text-align: left; margin: 0; }
