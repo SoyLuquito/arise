@@ -2011,8 +2011,8 @@ function showNatureStar() {
   $("battleModalTitle").textContent = "Escolha seu caminho";
   const lines = natures.map((nature, i) => {
     const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
-    const x = 50 + Math.cos(angle) * 31;
-    const y = 50 + Math.sin(angle) * 31;
+    const x = 50 + Math.cos(angle) * 34.5;
+    const y = 50 + Math.sin(angle) * 34.5;
     return `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke="${nature.color}" />`;
   }).join("");
   const nodes = natures.map((nature, i) => {

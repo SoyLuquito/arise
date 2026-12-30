@@ -302,30 +302,30 @@ export function gainXp(hunter, amount) {
   return levels;
 }
 
-// Naturezas do despertar: sorteio de 3, jogador escolhe 1. Efeitos fixos.
+// Naturezas do despertar: os 8 caminhos na estrela, jogador escolhe 1. Efeitos fixos.
 export const NATURES = [
   { id: "fogo", name: "Fogo", color: "#f97316",
     intro: "As chamas queimam dentro de você, buscando um caminho para fora. Queime: para atacar, para curar ou para transformar em cinzas o que está no seu caminho.",
-    effect: "20% de chance de Queimando: 3 de dano por 2 turnos do alvo." },
+    effect: "Ao reforçar um golpe, 20% de chance de aplicar Queimando no alvo: ele sofre 3 de dano no início de cada um dos próximos 2 turnos dele. Não acumula." },
   { id: "gelo", name: "Gelo", color: "#38bdf8",
     intro: "Seu toque é frio e agora é assim que o mundo responde à você. Que o mundo desacelere pois agora tudo seguirá o seu tempo.",
-    effect: "25% de chance de Resfriado por 2 rodadas (Agilidade pela metade); reaplicar vira Congelado e pula 1 rodada." },
+    effect: "Ao reforçar um golpe, 25% de chance de aplicar Resfriado por 2 rodadas, reduzindo a Agilidade do alvo pela metade. Aplicar Resfriado em quem já está resfriado congela o alvo, que perde 1 rodada." },
   { id: "raio", name: "Raio", color: "#facc15",
     intro: "Há uma tempestade presa sob a sua pele, esperando o menor sinal para escapar. Não espere o trovão: seja o relâmpago que chega primeiro e salta de um inimigo ao outro.",
-    effect: "10% de chance de Paralisado (pula 1 rodada); 20% de o bônus saltar pra um adjacente, 15% um segundo salto e 10% um terceiro." },
+    effect: "Ao reforçar um golpe, 10% de chance de Paralisar o alvo, que perde 1 rodada. Além disso, 20% de chance de o bônus mágico saltar para um inimigo adjacente, com 15% de saltar uma segunda vez e 10% uma terceira." },
   { id: "terra", name: "Terra", color: "#a16207",
     intro: "Seus pés conhecem o peso do mundo e nada mais consegue tirar você do lugar. Seja a montanha no caminho deles: quem quiser passar, terá que quebrar você primeiro.",
-    effect: "15% de chance de Atordoado, pulando 1 rodada." },
+    effect: "Ao reforçar um golpe, 15% de chance de Atordoar o alvo, que perde 1 rodada sem agir." },
   { id: "vento", name: "Vento", color: "#34d399",
     intro: "O ar se move ao seu redor como se reconhecesse um velho amigo. Ninguém prende o vento: esteja em todos os lugares, ataque de onde menos esperam e desapareça antes da resposta.",
-    effect: "15% de chance de Impulso: corte de vento de 1–3 mágico e +10% de esquiva até sua próxima rodada." },
+    effect: "Ao reforçar um golpe, 15% de chance de Impulso: um segundo corte de vento causa 1–3 de dano mágico no alvo e você ganha +10% de esquiva até a sua próxima rodada." },
   { id: "luz", name: "Luz", color: "#fde68a",
     intro: "Onde você passa, a escuridão aprende a recuar. Cure os feridos, revele o que se esconde e faça as sombras queimarem só por ousarem se aproximar.",
-    effect: "20% de chance de Benção: cura metade do bônus mágico e remove 1 efeito negativo seu." },
+    effect: "Ao reforçar um golpe, 20% de chance de Benção: você se cura em metade do bônus mágico causado e remove 1 efeito negativo seu." },
   { id: "sombras", name: "Sombras", color: "#8b5cf6",
     intro: "A escuridão não teme você, ela reconhece você. Faça o medo lutar ao seu lado, tome a força dos caídos e suma antes que saibam que você esteve ali.",
-    effect: "20% de chance de Dreno: você se cura no valor do bônus mágico." },
+    effect: "Ao reforçar um golpe, 20% de chance de Dreno: você se cura no mesmo valor do bônus mágico causado ao alvo." },
   { id: "reforco", name: "Marcial", color: "#f472b6",
     intro: "Seu corpo é a sua arma, a sua armadura e o seu limite, até você decidir quebrá-lo. Cada golpe recebido é só um convite para voltar mais forte.",
-    effect: "20% de chance de Postura: escudo no valor do bônus mágico até a próxima rodada." }
+    effect: "Ao reforçar um golpe, 20% de chance de Postura: você ganha um escudo no mesmo valor do bônus mágico causado, que absorve dano até a sua próxima rodada." }
 ];
