@@ -922,6 +922,13 @@ document.querySelectorAll("[data-section]").forEach((button) =>
     $("perfilMenu")?.classList.add("hidden");
   }));
 $("replayTutorialButton")?.addEventListener("click", () => startTutorialBattle(true));
+$("socialToggle")?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const menu = $("socialMenu");
+  const open = menu.classList.toggle("hidden") === false;
+  $("socialToggle").setAttribute("aria-expanded", String(open));
+  $("perfilMenu")?.classList.add("hidden");
+});
 $("perfilToggle")?.addEventListener("click", (event) => {
   event.stopPropagation();
   const menu = $("perfilMenu");
@@ -929,7 +936,10 @@ $("perfilToggle")?.addEventListener("click", (event) => {
   $("perfilToggle").setAttribute("aria-expanded", String(open));
 });
 document.addEventListener("click", (event) => {
-  if (!event.target.closest(".bottomnav-group")) $("perfilMenu")?.classList.add("hidden");
+  if (!event.target.closest(".bottomnav-group")) {
+    $("perfilMenu")?.classList.add("hidden");
+    $("socialMenu")?.classList.add("hidden");
+  }
 });
 document.querySelectorAll("[data-soon]").forEach((button) =>
   button.addEventListener("click", () =>

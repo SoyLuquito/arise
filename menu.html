@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="menu.css?v=69">
+  <link rel="stylesheet" href="menu.css?v=70">
   <script type="module" src="menu.js"></script>
 </head>
 <body>
@@ -247,17 +247,22 @@
     <nav class="bottomnav" aria-label="Navegação">
       <button class="bottomnav-item active" type="button" data-section="inicio"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg><span>Início</span></button>
       <div class="bottomnav-group">
-        <button class="bottomnav-item" type="button" id="perfilToggle" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg><span>Perfil</span></button>
+        <button class="bottomnav-item" type="button" id="perfilToggle" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg><span>Caçador</span></button>
         <div class="perfil-menu hidden" id="perfilMenu">
           <button type="button" data-section="habilidades">Habilidades</button>
           <button type="button" data-section="inventario">Inventário</button>
-          <button type="button" data-section="correio">Correio</button>
         </div>
       </div>
       <button class="bottomnav-item" type="button" data-section="portais"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Portais</span></button>
             <button class="bottomnav-item" type="button" data-section="mercado"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-4h13L20 9M4 9h16M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9.5 20v-6h5v6"/></svg><span>Mercado</span></button>
       <button class="bottomnav-item" type="button" data-section="arena"><svg viewBox="0 0 24 24"><path d="M5 4v6a7 7 0 0 0 14 0V4M5 4H3v3h2M19 4h2v3h-2M12 17v3m-4 1h8"/></svg><span>Arena</span></button>
-      <button class="bottomnav-item" type="button" data-section="guilda"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 4 4V20"/></svg><span>Guilda</span></button>
+      <div class="bottomnav-group">
+        <button class="bottomnav-item" type="button" id="socialToggle" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a4 4 0 0 1 0 7.8m2 3.2a4 4 0 0 1 4 4V20"/></svg><span>Social</span></button>
+        <div class="perfil-menu hidden" id="socialMenu">
+          <button type="button" data-section="correio">Correio</button>
+          <button type="button" data-section="guilda">Guilda</button>
+        </div>
+      </div>
     </nav>
   </main>
 
