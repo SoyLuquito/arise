@@ -3,7 +3,6 @@
 // nicknames/{nicknameLower}. Trocar de nickname move a reserva na mesma
 // transação e libera o nome antigo.
 import { auth, db, googleProvider, friendlyAuthError, friendlyFirestoreError } from "./firebase.js";
-import { aptitudeById, rankColor, validateNickname, NATURES } from "./game-data.js";
 import {
   onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential,
   reauthenticateWithPopup, updatePassword, updateProfile, deleteUser
@@ -74,26 +73,8 @@ function renderProfile() {
   $("hunterNickname").textContent = nickname;
 
   if (hunter) {
-    const aptitude = aptitudeById(hunter.aptitude);
-    $("hunterClass").textContent = aptitude.name;
-    const icon = $("hunterClassIcon");
-    icon.src = aptitude.icon;
-    icon.classList.remove("hidden");
-    const rank = hunter.rank || "E";
-    $("hunterRank").textContent = rank;
-    $("hunterRank").style.color = rankColor(rank);
-    $("dataLevel").textContent = `Nv. ${hunter.level || 1}`;
-    const nature = NATURES.find((n) => n.id === hunter.nature);
-    if (nature) {
-      $("dataNature").textContent = nature.name;
-      $("dataNature").style.color = nature.color;
-      $("dataNatureRow").classList.remove("hidden");
-    }
     $("newNickname").value = hunter.nickname;
   } else {
-    $("hunterClass").textContent = "Sem caçador ainda";
-    $("hunterRank").textContent = "—";
-    $("dataLevel").textContent = "—";
     $("noHunterNote").classList.remove("hidden");
     $("newNickname").disabled = true;
     $("nicknameCheck").disabled = true;
