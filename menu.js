@@ -350,6 +350,8 @@ function renderMailBadgeOnly() {
   badge.classList.toggle("hidden", !unread);
 }
 function renderDashboard() {
+  const navEl = document.querySelector(".bottomnav");
+  if (navEl && navEl.parentElement !== document.body) document.body.append(navEl);
   loadMail();
   setupRegen();
   const hunter = currentHunter;
